@@ -43,3 +43,30 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   data-quality findings (not code bugs): `target`/`text` column encoding inconsistencies for
   non-breaking space (bbj/fon/ibo, now normalized) and ellipsis character vs `"..."` (wol/yor,
   documented as a known small residual gap, not fixed — see `VALIDATION.md`).
+
+### Added (Kaggle GPU infrastructure)
+
+- `scripts/kaggle/push_code_dataset.py` — packages `src/`/`configs/`/`pyproject.toml` as a
+  private Kaggle Dataset, so a Kaggle kernel gets our code without a GitHub credential ever
+  touching Kaggle's side.
+- `scripts/kaggle/run_kernel.py` — generic push/poll/pull for any Kaggle kernel (reusable for
+  the real Phase 1 training job, not just the smoke test).
+- `scripts/kaggle/smoke_test/` — end-to-end infrastructure proof: dataset attaches, package
+  installs, a **real CUDA op actually runs** (not just `torch.cuda.is_available()`), the eval
+  harness and real language configs work. Verified live on a Tesla T4.
+- New `kaggle` optional dependency group in `pyproject.toml`.
+
+### Fixed (found while building the above)
+
+- `push_code_dataset.py`'s dataset-existence check used `kaggle datasets list -m`, which
+  paginates (20/page) with no ordering guarantee — silently missed an existing dataset and
+  tried `create` again instead of `version`. Fixed to query the specific dataset ref directly
+  via `kaggle datasets metadata`, a real existence check (exit 0 vs. non-zero).
+- `torch.cuda.is_available()` returning `True` is not proof a GPU actually works: Kaggle
+  assigned a Tesla P100 by default, whose compute capability (sm_60) the pre-installed
+  PyTorch build no longer supports — every real op would have failed silently past the
+  naive check. The smoke test now runs an actual CUDA matmul, and `kernel-metadata.json`
+  pins `"machine_shape": "NvidiaTeslaT4"` rather than leaving the GPU type to chance.
+- Kaggle's own `kernels output` command hit the same Windows cp1252 console-encoding crash
+  as `scripts/inspect_afriadr.py` when pulling logs containing diacritics — `PYTHONIOENCODING`
+  alone didn't fix it for file writes; `PYTHONUTF8=1` does. Documented in the README.

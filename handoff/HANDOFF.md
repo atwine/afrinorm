@@ -9,6 +9,65 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (5) — Claude (Claude Code)
+
+**Branch:** `feature/kaggle-setup` (off `development`, not yet merged)
+
+**What changed:**
+- Built and **verified end-to-end** the Kaggle GPU infrastructure so Phase 1 training
+  doesn't need the team's A100s reconfigured (the MLOps engineer who set those up was
+  unavailable). Full path: `scripts/kaggle/push_code_dataset.py` (packages code as a
+  private Kaggle Dataset — no GitHub credential ever touches Kaggle) →
+  `scripts/kaggle/run_kernel.py` (generic push/poll/pull, reusable for the real training
+  kernel later) → `scripts/kaggle/smoke_test/` (proves the whole pipeline works before
+  any training code exists).
+- **Real infrastructure bug found and fixed along the way**: the dataset-exists check used
+  `kaggle datasets list -m`, which paginates and doesn't guarantee a newly-created dataset
+  appears — silently missed it and tried `create` again instead of `version`, erroring on
+  "title already in use." Fixed to query the specific dataset directly via
+  `kaggle datasets metadata` (a real exit-code-based existence check).
+- **Real GPU correctness bug found and fixed**: the first smoke-test run showed
+  `torch.cuda.is_available() == True` on a Kaggle-assigned Tesla P100, but the pre-installed
+  PyTorch build no longer supports the P100's compute capability (sm_60) — any real op
+  would fail despite the naive check passing. Fixed two ways: (1) pinned
+  `"machine_shape": "NvidiaTeslaT4"` in `kernel-metadata.json` instead of leaving GPU
+  assignment to chance, (2) the smoke test now runs an actual CUDA matmul, not just the
+  availability check. **Re-verified live on a real Tesla T4 — genuine CUDA compute
+  confirmed working, not just "GPU visible."**
+- Also found: `kaggle.json` credentials had been downloaded directly into the repo folder
+  (caught immediately — confirmed via `git log --all` it never touched any commit, moved
+  to the standard `~/.kaggle/` location, added a `.gitignore` safety net for credential
+  files in general). See the separate `chore/gitignore-credential-safety-net` branch (not
+  yet merged) for that specific fix.
+- Windows gotcha: `kaggle kernels output`'s log-pulling hit the same cp1252 console-encoding
+  crash seen before with diacritic text, but `PYTHONIOENCODING=utf-8` alone didn't fix it
+  this time (that mainly affects stdout, not file writes) — `PYTHONUTF8=1` does. Documented
+  in the README's new Kaggle section.
+- Added `kaggle` as a new optional dependency group in `pyproject.toml`.
+
+**What's next (Phase 1):**
+1. Write the actual training script (`src/afrinorm/models/` is still an empty stub) —
+   fine-tune ByT5-small per AfriADR language.
+2. Package it as a Kaggle kernel (same pattern as `smoke_test/`) and run it via
+   `scripts/kaggle/run_kernel.py`.
+3. Train the BiLSTM-CRF and zero-shot-LLM baselines for comparison.
+4. Run the Cohen et al. complexity-profiling pass and compare predicted vs actual
+   difficulty ranking.
+
+**Open decisions / things to know:**
+- `~/.kaggle/kaggle.json` exists on this machine now (outside the repo, correctly). Whoever
+  picks this up on a different machine needs their own copy there before
+  `scripts/kaggle/*.py` will authenticate.
+- The `afrinorm-code` Kaggle dataset and `afrinorm-smoke-test` kernel both exist under the
+  `atwine` Kaggle account now (private). Re-running `push_code_dataset.py` after further
+  code changes pushes a new dataset version automatically.
+- Two small fix branches are still sitting unmerged, parked at the user's request
+  ("we can merge it later"): `chore/handoff-post-merge` (records the PR #1 merge in this
+  log) and `chore/gitignore-credential-safety-net` (the kaggle.json-adjacent `.gitignore`
+  hardening). Worth merging before they drift further from `development`.
+
+---
+
 ## 2026-09-03 (3) — Claude (Claude Code)
 
 **Branch:** `fix/phase0-code-review-findings` (off `development`, not yet merged)

@@ -56,11 +56,35 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
       and validated against real AfriADR data across all 5 languages. See
       [VALIDATION.md](VALIDATION.md).
 - [ ] **Phase 1 — Baseline on AfriADR.** Fine-tune ByT5-small per language, train the
-      comparison baselines, run the complexity-profiling pass. Needs real GPU memory —
-      done on the A100 machine, not this repo's dev laptop.
+      comparison baselines, run the complexity-profiling pass. GPU infrastructure is
+      ready (see below) — the training script itself is the next thing to write.
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
+
+## GPU (Kaggle)
+
+Training runs on Kaggle rather than requiring the team's A100s to be reconfigured. Setup:
+
+1. Download `kaggle.json` from [kaggle.com/settings/api](https://www.kaggle.com/settings/api)
+   and place it at `~/.kaggle/kaggle.json` — **never inside this repo.**
+2. `pip install -e ".[kaggle]"`
+3. `python scripts/kaggle/push_code_dataset.py` — packages `src/`, `configs/`, and
+   `pyproject.toml` as a private Kaggle Dataset (`<you>/afrinorm-code`). Re-run any time
+   the code changes.
+4. `python scripts/kaggle/run_kernel.py scripts/kaggle/smoke_test` — pushes a kernel,
+   polls until it finishes, pulls the log back. The smoke test proves the whole pipeline
+   (dataset attaches → package installs → GPU actually runs a real op, not just
+   `is_available()` → the eval harness and configs work) before any training code exists.
+   Verified working end-to-end on a real Tesla T4.
+5. On Windows, run with `PYTHONUTF8=1` set — the `kaggle` CLI's own file-writing hits the
+   same cp1252 console-encoding issue as `scripts/inspect_afriadr.py` otherwise.
+
+**Kernels default to whatever GPU Kaggle assigns**, which can be a Tesla P100 —
+found the hard way that Kaggle's current default image ships a PyTorch build that no
+longer supports the P100's compute capability (sm_60), so `torch.cuda.is_available()`
+returns `True` while every real op fails. Pin `"machine_shape": "NvidiaTeslaT4"` in
+`kernel-metadata.json` (as the smoke test does) rather than leaving it to chance.
 
 ## More
 
