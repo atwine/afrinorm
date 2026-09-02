@@ -1,0 +1,22 @@
+# Ghomálá'. Derived from real masakhane/AfriADR data via scripts/inspect_afriadr.py
+# — see VALIDATION.md for the full derivation and no-op baseline numbers.
+
+language: ghomala
+iso_code: bbj
+script: latin_extended
+
+diacritic_inventory:
+  - "̀"  # COMBINING GRAVE ACCENT
+  - "́"  # COMBINING ACUTE ACCENT
+  - "̂"  # COMBINING CIRCUMFLEX ACCENT
+  - "̈"  # COMBINING DIAERESIS
+  - "̌"  # COMBINING CARON
+  - "̣"  # COMBINING DOT BELOW
+  - "̧"  # COMBINING CEDILLA
+  - "̩"  # COMBINING VERTICAL LINE BELOW
+  - "᷅"  # COMBINING GRAVE-MACRON
+  - "᷆"  # COMBINING MACRON-GRAVE
+
+source_corpus: afriadr
+skeleton_preserving: true
+eval_metrics: [cer, wer, der, wder, bleu, chrf]

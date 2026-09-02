@@ -1,0 +1,23 @@
+# Yorùbá. Derived from real masakhane/AfriADR data via scripts/inspect_afriadr.py
+# — see VALIDATION.md for the full derivation and no-op baseline numbers.
+
+language: yoruba
+iso_code: yor
+script: latin_extended
+
+diacritic_inventory:
+  - "̀"  # COMBINING GRAVE ACCENT
+  - "́"  # COMBINING ACUTE ACCENT
+  - "̂"  # COMBINING CIRCUMFLEX ACCENT
+  - "̃"  # COMBINING TILDE
+  - "̆"  # COMBINING BREVE
+  - "̈"  # COMBINING DIAERESIS
+  - "̌"  # COMBINING CARON
+  - "̣"  # COMBINING DOT BELOW
+  - "̧"  # COMBINING CEDILLA
+  - "̨"  # COMBINING OGONEK
+  - "̩"  # COMBINING VERTICAL LINE BELOW
+
+source_corpus: afriadr
+skeleton_preserving: true
+eval_metrics: [cer, wer, der, wder, bleu, chrf]

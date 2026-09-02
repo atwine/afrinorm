@@ -15,7 +15,8 @@ venv/
 # (uv.lock IS committed intentionally — remove this line if you decide not to track it)
 
 # Data & model artifacts — never commit raw data or trained weights
-data/
+# (anchored to repo root so it doesn't also match src/afrinorm/data/, the Python package)
+/data/
 *.ckpt
 *.pt
 *.pth

@@ -1,0 +1,19 @@
+# Template for a per-language AfriNorm config.
+# Copy this file to <iso_code>.yaml and fill in for each new language.
+# Schema matches docs/design.html, Section 4.2.
+
+language: TEMPLATE            # e.g. yoruba
+iso_code: TEMPLATE            # e.g. yor
+script: latin_extended        # or: arabic | geez | ...
+
+# Combining Unicode diacritic marks this language uses.
+diacritic_inventory: []
+
+# Which prepared data source this language's training pairs come from.
+# One of: afriadr | mafand_mt | bloom_library | african_storybook | custom
+source_corpus: TEMPLATE
+
+# Skeleton preservation is a hard constraint, not a suggestion — see Section 4.2.
+skeleton_preserving: true
+
+eval_metrics: [cer, wer, der, wder, chrf]

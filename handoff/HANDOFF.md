@@ -1,0 +1,175 @@
+# Handoff Log
+
+Shared status log for switching between Claude (Claude Code) and Devin on this project.
+Whichever agent is picking up work, read the top entry first. Whichever agent just made
+progress, add a new entry at the top before ending the session — don't wait to be asked.
+
+Each entry: date, agent, branch worked on, what changed, what's next, anything the other
+agent needs to know before touching the repo (open decisions, things mid-flight, gotchas).
+
+---
+
+## 2026-09-03 (3) — Claude (Claude Code)
+
+**Branch:** `fix/phase0-code-review-findings` (off `development`, not yet merged)
+
+**What changed:**
+- Ran an 8-angle code review (`staging..development`) before that diff could promote toward
+  `main`, per the standing branching rules — 8 findings reported (6 CONFIRMED, 2 PLAUSIBLE),
+  all fixed. See CHANGELOG's "Fixed" section for the full list; highlights: a silently-discarded
+  orphan combining mark, a silent length-mismatch truncation in DER/WDER, unvalidated config
+  fields that silently corrupted instead of raising, duplicated diacritic-scanning logic between
+  `metrics.py` and the inspection script (now one shared public function), redundant per-pair
+  computation in `evaluate_all` (now one shared pass), and no error resilience in the inspection
+  script's main loop (one language failing used to lose every language's results).
+- Added `skeleton_violation_rate` as a new diagnostic in `evaluate_all`'s output — surfaces how
+  often DER/WDER hit the known over-penalization edge case, rather than that risk staying silent.
+- **That new diagnostic immediately found two real, previously-invisible AfriADR data-quality
+  issues** on live data, not synthetic: bbj/fon/ibo's `target` column used U+00A0 (non-breaking
+  space) where `text` used a plain space at the same position — fixed by normalizing whitespace
+  variants in `_to_letter_units`. wol/yor have a smaller residual (U+2026 ellipsis vs literal
+  `"..."`, ~1.8%/0.26% of rows) — documented as a known, understood, deliberately-not-fixed gap
+  in `VALIDATION.md` rather than either silently ignored or over-engineered away.
+- All 29 tests pass (up from 22), `ruff check` clean, `scripts/inspect_afriadr.py` re-run
+  end-to-end against live data with the fixes in place — `VALIDATION.md` and
+  `phase0_validation_raw.json` regenerated.
+
+**What's next:** merge this into `development` (pending user go-ahead), then continue the
+promotion workflow: `development` → `staging` (already reviewed via this pass) → a second,
+independent review (`open-code-review-delegate`) right before → PR `staging` → `main`, merge
+only on the user's explicit approval. Then Phase 1 (see the entry below).
+
+**Open decisions / things to know:**
+- The wol/yor ellipsis-encoding gap is a real, if small, residual — worth a look before Phase 1
+  scores real model hypotheses on those two languages if it turns out to matter more once
+  hypotheses (not a no-op) are involved.
+- GPU research done separately (Kaggle vs Colab for Phase 1) — see the user-facing summary in
+  this session; not written into this repo since it's an infra decision, not code, but worth a
+  note here so it isn't lost: recommendation was Kaggle's `kaggle kernels push/status/output`
+  API over Colab, since Colab has no mature first-party headless path yet.
+
+---
+
+## 2026-09-03 (2) — Claude (Claude Code)
+
+**Branch:** `development` (housekeeping only — no new feature work this entry)
+
+**What changed:**
+- Merged and pushed `feature/phase0-eval-harness` → `development` (now at commit
+  `c20519e`). Phase 0 is fully live on `origin/development`, not just local.
+- Did a documentation pass across README, CHANGELOG, and this log to make sure nothing
+  reads as stale relative to the merged state (branch names, "not yet merged" language,
+  etc.) — see the entry below for the Phase 0 work itself, which is unedited/historical.
+
+**What's next:** unchanged — Phase 1 on the A100 machine. See the entry below for detail.
+
+**Open decisions / things to know:** unchanged from the entry below.
+
+---
+
+## 2026-09-03 — Claude (Claude Code)
+
+**Branch:** `feature/phase0-eval-harness` (off `development` — merged and pushed as of the
+entry above; kept as-written below since it's a historical record of the branch state at
+the time this work was done, not a live status)
+
+**What changed — Phase 0 complete:**
+- Set up a project venv (`.venv/`, Python 3.12, **not** committed). CPU-only torch 2.7.1
+  installed deliberately (not the default CUDA-bundled PyPI wheel, which is ~2.5GB vs
+  ~200MB for CPU) — this laptop has only a 6GB GPU, real training happens on the A100
+  machine. See README's Install section for the exact commands.
+- Built and validated the eval harness (`src/afrinorm/eval/metrics.py`): CER/WER via
+  `jiwer`, BLEU/ChrF via `sacrebleu`, and DER/WDER implemented from scratch (no library
+  has them) — full definition and reasoning in the module docstring.
+- Built the config loader (`src/afrinorm/data/config.py`) and the real AfriADR data
+  loader (`src/afrinorm/data/afriadr.py`).
+- **Pulled real AfriADR data and inspected it directly** rather than trusting the paper
+  description — confirmed columns (`text`/`target`), real per-split row counts, and that
+  the top-level `diacritics/{lang}.tsv` file is a duplicate of the `test` split, not a
+  combined file (would have silently double-counted data if assumed otherwise).
+- Wrote real `configs/languages/{bbj,fon,ibo,wol,yor}.yaml`, with diacritic inventories
+  derived by actually scanning the real diacritized text, not guessed.
+- 22 unit tests (hand-computed expected values) + a real-data sanity pass
+  (`scripts/inspect_afriadr.py` → `VALIDATION.md`): a "no-op" baseline against real
+  AfriADR test data gives DER=1.0000 exactly across all 5 languages (mathematically
+  correct for "restore nothing") and CER that tracks known linguistics — Yorùbá highest
+  (34.2%), Wolof lowest (4.8%). All tests pass, `ruff check` clean.
+- Caught and fixed two real bugs along the way: a WDER aggregation bug (was counting
+  1 error per *sentence* instead of per actual *word*), and an unanchored `data/` rule
+  in `.gitignore` from the scaffolding step that was silently excluding the
+  `src/afrinorm/data/` package.
+
+**What's next (Phase 1, see `docs/design.html` Section 7):**
+1. Fine-tune ByT5-small per-language on the 5 AfriADR languages — this needs real GPU
+   memory, do it on the A100 machine, not this laptop.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines for comparison.
+3. Run the Cohen et al. complexity-profiling pass and compare predicted vs actual
+   difficulty ranking.
+
+**Open decisions / things to know:**
+- No `HF_TOKEN` set — pulls from HuggingFace Hub are unauthenticated (slower, rate
+  limited). Fine for Phase 0's small TSV files; worth setting one before Phase 1 pulls
+  model weights or larger data.
+- `.venv/` is gitignored, not committed — whoever picks this up (including on the A100
+  machine) needs to run the Install steps in README fresh. Consider a `uv.lock` once `uv`
+  is set up somewhere, for fully reproducible installs.
+- Windows console encoding gotcha: printing diacritic-heavy text directly to a Windows
+  terminal can crash with `UnicodeEncodeError` (cp1252). Scripts write UTF-8 to files
+  instead of relying on console printing for anything with real diacritics.
+
+---
+
+## 2026-09-02 (2) — Claude (Claude Code)
+
+**Branch:** `development` (no branch work this entry — repo housekeeping only)
+
+**What changed:**
+- Corrected the branch model. It's `development` → `staging` → `main`, not just
+  `development` → `main` as originally set up — `staging` was missing. Added it (branched
+  off `development`, pushed to `origin/staging`). All three branches currently point at the
+  same commit (the scaffolding commit) since nothing has diverged yet.
+- Repo pushed to GitHub: https://github.com/atwine/afrinorm (private). Default branch is
+  `main`. `gh` auth needed a scope refresh (`workflow`) to push `.github/workflows/` — done.
+
+**What's next:** unchanged — Phase 0 (pull AfriADR, build the eval harness). See the entry
+below for full detail.
+
+**Open decisions / things to know:**
+- Branching rule, now accurate: new work branches off `development`, gets reviewed, merges
+  to `development`. Promotion `development` → `staging` → `main` happens later, each step
+  needs the user's explicit go-ahead — never push any of the three directly.
+
+---
+
+## 2026-09-02 — Claude (Claude Code)
+
+**Branch:** `feature/project-scaffolding` (off `development`, not yet merged)
+
+**What changed:**
+- Repo initialized. Branching model in place: `main` (production, untouched beyond an
+  initial placeholder commit) → `development` (integration branch) → feature branches.
+- Full project scaffolding created: `src/afrinorm/` package (`cli.py`, `data/`, `eval/`,
+  `models/`, `api/` — all empty stubs, no real logic yet), `configs/languages/TEMPLATE.yaml`,
+  `pyproject.toml` (deps: torch, transformers, datasets, evaluate, sacrebleu, pyyaml, typer;
+  optional groups `api` and `dev`), `tests/`, `docs/design.html` (copy of the full design doc —
+  problem statement, methodology, dataset survey, phased plan), LICENSE (Apache-2.0),
+  README, CHANGELOG.
+- Nothing installed yet, no dependencies pulled, no data downloaded, no model code written.
+  This commit is structure only.
+
+**What's next (Phase 0 of the build plan, see `docs/design.html` Section 7):**
+1. Pull the AfriADR benchmark (masakhane/AfriADR on HuggingFace) and inspect it directly.
+2. Build the CER/WER/DER/WDER/BLEU/ChrF eval harness in `src/afrinorm/eval/` and validate it
+   by reproducing a published number (mT5_base_yoruba_adr scores from Ayoola et al. 2026)
+   before writing any training code.
+3. Fill in the YAML config schema against all 5 AfriADR languages.
+
+**Open decisions / things to know:**
+- Package/env tool: using `uv` conventions in pyproject.toml (no `uv.lock` committed yet —
+  hasn't been run). If picking this up in an environment without `uv`, plain
+  `pip install -e .` from repo root works too.
+- GitHub remote: not yet created. Repo is local-git-only so far — confirm with the user
+  before pushing anywhere.
+- Branching rule to keep following: no direct commits to `development` or `main`. New work
+  in its own branch, merge to `development` only after the user has seen the diff and said
+  go, `main` only reachable via a reviewed PR the user explicitly approves.
