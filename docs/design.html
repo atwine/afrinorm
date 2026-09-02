@@ -1,0 +1,397 @@
+<title>AfriNorm: An Open Toolkit for African-Language Text Normalization</title>
+<style>
+:root{
+  --paper:#f1efe7; --paper-raised:#ffffff; --ink:#1b2420; --ink-soft:#3f4a44;
+  --line:#d8d3c4; --teal:#1f4b49; --teal-soft:#e6efee; --gold:#b5842a; --gold-soft:#f3e6cb;
+  --good:#3d7a4a; --bad:#a13a2c; --bad-soft:#f4e3df; --good-soft:#e4f0e6;
+  --code-bg:#eae6d8; --code-ink:#3a3226;
+  --shadow: 0 1px 2px rgba(27,36,32,0.06), 0 6px 20px -8px rgba(27,36,32,0.12);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#161c19; --paper-raised:#1e2622; --ink:#eae6da; --ink-soft:#b7bdb5;
+    --line:#333f39; --teal:#7fc4bc; --teal-soft:#20302d; --gold:#e0b354; --gold-soft:#332a15;
+    --good:#7cc98e; --bad:#e08a78; --bad-soft:#3a231e; --good-soft:#1f2e22;
+    --code-bg:#20261f; --code-ink:#d8d0b8;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -10px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161c19; --paper-raised:#1e2622; --ink:#eae6da; --ink-soft:#b7bdb5;
+  --line:#333f39; --teal:#7fc4bc; --teal-soft:#20302d; --gold:#e0b354; --gold-soft:#332a15;
+  --good:#7cc98e; --bad:#e08a78; --bad-soft:#3a231e; --good-soft:#1f2e22;
+  --code-bg:#20261f; --code-ink:#d8d0b8;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -10px rgba(0,0,0,0.5);
+}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;}
+html,body{background:var(--paper);}
+body{color:var(--ink);font-family:'Karla',system-ui,sans-serif;line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px 96px;}
+.masthead{border-bottom:1px solid var(--line);padding:56px 0 32px;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+.eyebrow::before{content:"";width:7px;height:7px;background:var(--gold);border-radius:50%;display:inline-block;}
+h1{font-size:2.3rem;font-weight:700;line-height:1.12;margin:0 0 14px;letter-spacing:-0.01em;}
+.dek{font-size:1.06rem;color:var(--ink-soft);max-width:700px;margin:0;}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);}
+
+.toc{background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:20px 26px;margin:36px 0 0;box-shadow:var(--shadow);font-size:0.92rem;}
+.toc .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:0.06em;text-transform:uppercase;}
+.toc ol{margin:10px 0 0;padding-left:20px;columns:2;column-gap:28px;}
+.toc li{margin-bottom:6px;break-inside:avoid;}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);}
+.toc a:hover{border-color:var(--teal);color:var(--teal);}
+
+.section{margin:56px 0 0;}
+.section-head{margin:0 0 20px;}
+.section-head .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal);letter-spacing:0.06em;}
+.section-head h2{font-size:1.55rem;margin:4px 0 8px;font-weight:600;}
+.section-head p.sub{color:var(--ink-soft);max-width:700px;margin:0;font-size:0.97rem;}
+
+.prose p{margin:0 0 14px;font-size:0.98rem;}
+.prose p:last-child{margin-bottom:0;}
+.prose b{color:var(--ink);}
+.prose a{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--line);}
+.prose a:hover{border-color:var(--teal);}
+
+.callout{background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:22px 26px;box-shadow:var(--shadow);margin:20px 0;}
+.callout.gold{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold), var(--shadow);}
+.callout h4{font-size:1rem;margin:0 0 10px;font-weight:600;}
+.callout h4 .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:4px;}
+
+.gapgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+@media(max-width:640px){.gapgrid{grid-template-columns:1fr;}}
+.gapcard{background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow);}
+.gapcard label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--teal);margin-bottom:6px;}
+.gapcard div{font-size:0.9rem;color:var(--ink);}
+
+table.datatable{width:100%;border-collapse:collapse;font-size:0.87rem;background:var(--paper-raised);}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin:20px 0;}
+table.datatable thead th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-soft);padding:12px 14px;border-bottom:1px solid var(--line);background:var(--teal-soft);white-space:nowrap;}
+table.datatable tbody td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+table.datatable tbody tr:last-child td{border-bottom:none;}
+table.datatable tbody tr:hover{background:var(--teal-soft);}
+table.datatable a{color:var(--teal);}
+
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:16px 18px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;font-size:0.82rem;line-height:1.55;border:1px solid var(--line);margin:16px 0;}
+code{font-family:'IBM Plex Mono',monospace;font-size:0.85em;background:var(--code-bg);color:var(--code-ink);padding:1px 5px;border-radius:4px;}
+pre code{background:none;padding:0;}
+
+.phases{display:flex;flex-direction:column;gap:16px;margin:20px 0;}
+.phase{background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:22px 26px;box-shadow:var(--shadow);position:relative;}
+.phase.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold), var(--shadow);}
+.phase-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
+.phase-head h3{font-size:1.12rem;margin:0;font-weight:600;}
+.phase-when{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--teal);white-space:nowrap;}
+.phase p.goal{color:var(--ink-soft);font-size:0.93rem;margin:0 0 12px;}
+.phase ul{margin:0;padding-left:20px;}
+.phase li{margin-bottom:5px;font-size:0.9rem;}
+.phase .deliverable{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:0.86rem;color:var(--ink-soft);}
+.phase .deliverable b{color:var(--ink);}
+
+.risklist{display:flex;flex-direction:column;gap:10px;margin:20px 0;}
+.riskrow{display:flex;gap:14px;background:var(--paper-raised);border:1px solid var(--line);border-radius:8px;padding:14px 18px;align-items:flex-start;}
+.riskrow .rtag{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 8px;border-radius:20px;white-space:nowrap;background:var(--bad-soft);color:var(--bad);font-weight:600;margin-top:1px;}
+.riskrow div.rtext{font-size:0.9rem;color:var(--ink-soft);}
+.riskrow div.rtext b{color:var(--ink);}
+
+.sources{font-size:0.85rem;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:12px;margin-top:14px;}
+.sources a{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--line);}
+
+.closing{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);font-size:0.95rem;color:var(--ink-soft);}
+.closing b{color:var(--ink);}
+::selection{background:var(--gold-soft);}
+</style>
+
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="eyebrow">Project scoping · v4 · Sep 2026</div>
+    <h1>AfriNorm: an open, language-agnostic toolkit for African text normalization and diacritic restoration</h1>
+    <p class="dek">A deep dive on the idea flagged in v3's follow-up discussion: not a 21st bespoke diacritic model for a single language, but the missing reusable infrastructure layer underneath all of them — built once, extended per-language by config, released and published the way Masakhane releases its benchmarks.</p>
+    <div class="tag-row">
+      <span class="tag">Python · PyTorch · HuggingFace Transformers</span>
+      <span class="tag">2× A100 80GB, 180GB RAM</span>
+      <span class="tag">Target: AfricaNLP workshop + arXiv + HF release</span>
+      <span class="tag">No bioinformatics dependency</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <div class="n">Contents</div>
+    <ol>
+      <li><a href="#problem">1. The problem</a></li>
+      <li><a href="#landscape">2. What already exists — the actual gap</a></li>
+      <li><a href="#thesis">3. Thesis: what AfriNorm claims to contribute</a></li>
+      <li><a href="#methodology">4. Proposed methodology</a></li>
+      <li><a href="#datasets">5. Datasets — what's usable today</a></li>
+      <li><a href="#publication">6. Publication and release strategy</a></li>
+      <li><a href="#plan">7. Phased build plan</a></li>
+      <li><a href="#risks">8. Risks and open questions</a></li>
+      <li><a href="#sources">9. Sources</a></li>
+    </ol>
+  </div>
+
+  <div class="section" id="problem">
+    <div class="section-head">
+      <div class="n">01</div>
+      <h2>The problem</h2>
+      <p class="sub">Most African-language digital text is written without the marks that carry its meaning — and every language currently gets its own from-scratch fix.</p>
+    </div>
+    <div class="prose">
+      <p>Many African languages are written with diacritics — tone marks, underdots, accents — that are essential to meaning, not decorative. In Yorùbá, <i>"Sugbon sibesibe, Mama o gbagbo"</i> and its correctly diacritized form <i>"Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́"</i> are different sentences to a reader, and to any downstream model, even though a typed keyboard without Yorùbá key support produces only the first <a href="https://huggingface.co/datasets/masakhane/AfriADR" target="_blank" rel="noopener">[AfriADR benchmark, Masakhane/AfroBench]</a>. The same problem holds for Hausa (diacritic-bearing homographs collapse into each other once marks are dropped — <a href="https://consensus.app/papers/details/dcbd05d7844f50af815dc56bc8352e7f/?utm_source=claude_desktop" target="_blank" rel="noopener">Abubakar et al., 2024</a>), Igbo, Wolof, Fon, and Ghomálá'. Because most typing environments, keyboards, and social-media habits favor the undiacritized form, the vast majority of African-language digital text in the wild is missing exactly the information that later NLP steps — translation, sentiment analysis, search, speech synthesis — depend on.</p>
+      <p>This isn't a minor inconvenience. Missing diacritics measurably degrade every downstream task that touches the text: translation quality, text-to-speech naturalness, and disambiguation all suffer, which is why diacritic restoration keeps reappearing as a named prerequisite in reviews of African NLP rather than a solved side-quest (<a href="https://consensus.app/papers/details/135cfb4d3c8c5eda88dd6513ca8735a9/?utm_source=claude_desktop" target="_blank" rel="noopener">Jimoh et al., 2025</a> names "diacritic dependency" as a persistent structural obstacle for Yorùbá NLP specifically).</p>
+      <p>The deeper problem is <b>fragmentation, not difficulty</b>. Diacritic restoration is a solved-enough problem at the level of any single language — the literature is full of working models. What's missing is anyone treating it as shared infrastructure. Section 2 makes this case in detail with the actual papers.</p>
+    </div>
+  </div>
+
+  <div class="section" id="landscape">
+    <div class="section-head">
+      <div class="n">02</div>
+      <h2>What already exists — the actual gap</h2>
+      <p class="sub">Being precise here matters: overclaiming novelty is the fastest way to lose credibility with reviewers who know this literature. Here is exactly what's already been done, and exactly what hasn't.</p>
+    </div>
+    <div class="prose">
+      <p><b>A benchmark already exists — AfriADR.</b> As part of the AfroBench evaluation suite, Masakhane released <a href="https://huggingface.co/datasets/masakhane/AfriADR" target="_blank" rel="noopener">AfriADR</a>, a diacritic-restoration benchmark for five languages — Ghomálá', Fon, Igbo, Wolof, and Yorùbá — built by stripping diacritics from the existing <a href="https://github.com/masakhane-io/lafand-mt" target="_blank" rel="noopener">MAFAND-MT</a> news-translation corpus. This is important prior art and we should not duplicate it. But its purpose is to <i>score how well large language models happen to perform</i> on this task <a href="https://consensus.app/papers/details/597b8fb144f154d09e03710abd7973a5/?utm_source=claude_desktop" target="_blank" rel="noopener">(Ojo et al., 2023/2025, AfroBench)</a> — it is an evaluation set, not a deployable tool, and it stops at five languages.</p>
+      <p><b>Every deployable model that does exist is single-language and bespoke.</b> Yorùbá alone has at least four independently engineered systems with no shared codebase: the 2018 seq2seq baseline and its 2024 successor <a href="https://arxiv.org/abs/2412.20218" target="_blank" rel="noopener">YAD</a> (built on the <a href="https://github.com/Niger-Volta-LTI/yoruba-adr" target="_blank" rel="noopener">Niger-Volta-LTI/yoruba-adr</a> line of work), an LSTM+syllable model <a href="https://consensus.app/papers/details/fba57255ade95a93a5e925278ca5fc7e/?utm_source=claude_desktop" target="_blank" rel="noopener">(Ogheneruemu et al., 2023)</a>, and a 2026 systematic comparison against GPT-5.2 and Gemini 3.1 Pro <a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop" target="_blank" rel="noopener">(Ayoola et al., 2026)</a>. Northern Sotho has its own rule-based morphological system <a href="https://consensus.app/papers/details/07317186e91b5b979fed1196a0f179de/?utm_source=claude_desktop" target="_blank" rel="noopener">(Malema et al., 2022)</a>, unrelated in architecture to the Yorùbá work. Hausa has its own diacritic-aware ASR pipeline <a href="https://consensus.app/papers/details/dcbd05d7844f50af815dc56bc8352e7f/?utm_source=claude_desktop" target="_blank" rel="noopener">(Abubakar et al., 2024)</a>. None of these share code, a training harness, or an evaluation protocol with each other.</p>
+      <p><b>The architecture that would unify them already has evidence behind it, just not applied here at scale.</b> <a href="https://consensus.app/papers/details/297e93ba724e5f029fb72fd7d51fc9a8/?utm_source=claude_desktop" target="_blank" rel="noopener">Stankevičius et al. (2022)</a> showed a single byte-level ByT5 model restores diacritics across 12 unrelated languages simultaneously — "no direct competitors," outperforming dictionary and rule-based approaches, with >76% accuracy on words never seen in training. <a href="https://consensus.app/papers/details/9639f2a80cd453b29588a60d0ab5d39f/?utm_source=claude_desktop" target="_blank" rel="noopener">Coto-Solano et al. (2025)</a> confirm the same pattern on two unrelated extremely-low-resource languages (Bribri and Cook Islands Māori): fine-tuned character/byte-level models win, reliable performance emerges around a 10,000-word data budget, and massively multilingual models actually do <i>worse</i> under these data constraints — a specific, falsifiable, and encouraging finding for a team with real compute but modest per-language data. Most tellingly, the most recent Kashmiri diacritizer, <a href="https://consensus.app/papers/details/b072f0d3592753658553bc2712f096d1/?utm_source=claude_desktop" target="_blank" rel="noopener">Koshur Diacritizer (2026)</a>, is exactly this recipe — ByT5-small, byte-level, released as model + dataset + code — applied to one more unrelated language, again from scratch, again with no shared package. Nobody has taken the last step: packaging this recipe as reusable infrastructure that a language can be added to by supplying a config and a corpus, rather than a new paper.</p>
+      <p><b>Even the theory for prioritizing languages already exists.</b> <a href="https://consensus.app/papers/details/ee93015e43225697a72335ea755c32ca/?utm_source=claude_desktop" target="_blank" rel="noopener">Cohen et al. (2026)</a> propose a corpus-level, information-theoretic framework for quantifying how much a writing system actually depends on its diacritics, and show this predicts restoration difficulty across 15 languages. Nobody has applied it to decide which African languages are worth tackling first, or with what expected ceiling.</p>
+    </div>
+    <div class="gapgrid">
+      <div class="gapcard"><label>What's solved</label><div>The core modeling technique (byte-level seq2seq generalizes across unrelated scripts with modest data) and a five-language benchmark to measure against.</div></div>
+      <div class="gapcard"><label>What's missing</label><div>A single, reusable, documented, pip-installable implementation of that technique — config-driven per language, not re-derived per paper.</div></div>
+      <div class="gapcard"><label>What's missing</label><div>Coverage past five languages — MAFAND-MT alone already has usable text in 21, and Bloom/African Storybook cover far more (Section 5).</div></div>
+      <div class="gapcard"><label>What's missing</label><div>A standardized, defensible evaluation harness — current papers mix WER, CER, DER, WDER, BLEU and ChrF inconsistently, which is itself flagged as a problem in the ASR literature <a href="https://consensus.app/papers/details/2cdd8eab62b45a3e9bd77b83394cb3c0/?utm_source=claude_desktop" target="_blank" rel="noopener">(Imam et al., 2025)</a>.</div></div>
+    </div>
+    <div class="callout">
+      <h4><span class="label">Honesty check</span>Where AfriNorm is <i>not</i> the first</h4>
+      <p style="margin:0;font-size:0.9rem;color:var(--ink-soft);">Restoring diacritics is not a novel task, ByT5 is not a novel architecture, and Masakhane's AfriADR is not a novel benchmark. The claim to defend in any write-up is narrower and more defensible: <b>the first open, reusable, multi-language, config-extensible engineering package</b> for this task, evaluated against the existing benchmark and extended past it — infrastructure, not a new model architecture. This framing also happens to be true, checkable, and hard for a reviewer to dismiss as "why didn't you just use ByT5" — because the answer is: we did, and packaged it so the next language doesn't need a new paper.</p>
+    </div>
+  </div>
+
+  <div class="section" id="thesis">
+    <div class="section-head">
+      <div class="n">03</div>
+      <h2>Thesis: what AfriNorm claims to contribute</h2>
+    </div>
+    <div class="prose">
+      <p>Three concrete, falsifiable contributions, each independently useful even if the others underdeliver:</p>
+    </div>
+    <div class="gapgrid">
+      <div class="gapcard"><label>Contribution 1 — the package</label><div>An open-source Python library (<code>pip install afrinorm</code>) that restores diacritics and normalizes orthographic variation for any African language with a supplied config + aligned corpus, built on the byte-level seq2seq recipe validated across unrelated scripts.</div></div>
+      <div class="gapcard"><label>Contribution 2 — the coverage</label><div>Benchmarked results on all 5 AfriADR languages (for direct comparability to existing published numbers) plus a genuinely new set of languages pulled from MAFAND-MT and Bloom/African Storybook — a real, citable extension of the public benchmark, not just a reimplementation.</div></div>
+      <div class="gapcard"><label>Contribution 3 — the methodology</label><div>Applying the Cohen et al. diacritic-complexity framework to the target language set <i>before</i> training, to predict and explain per-language performance ceilings rather than just reporting them post-hoc — a genuine methodological addition, not just an engineering one.</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="methodology">
+    <div class="section-head">
+      <div class="n">04</div>
+      <h2>Proposed methodology</h2>
+      <p class="sub">Python throughout. Every architectural choice below is backed by a specific finding from Section 2 — nothing here is a guess.</p>
+    </div>
+
+    <div class="prose"><p><b>4.1 — Core model: byte-level sequence-to-sequence, not per-language subword models.</b></p></div>
+    <div class="callout">
+      <p style="margin:0 0 10px;font-size:0.92rem;">Base architecture: <b>ByT5-small</b> (300M params) as the default, with ByT5-base as an ablation for languages with more data. Byte-level input/output is the deliberate choice, for three converging reasons found in the literature:</p>
+      <ul style="margin:0;padding-left:20px;font-size:0.9rem;color:var(--ink-soft);">
+        <li>It requires <b>no language-specific vocabulary or tokenizer</b> — every African script, including combining diacritic marks, is representable as UTF-8 bytes with no out-of-vocabulary risk, which is exactly the property that makes a single codebase extensible to a new language by data alone <a href="https://consensus.app/papers/details/297e93ba724e5f029fb72fd7d51fc9a8/?utm_source=claude_desktop" target="_blank" rel="noopener">(Stankevičius et al., 2022)</a>.</li>
+        <li>It performs <b>best under exactly our data conditions</b> — modest per-language corpora, not billions of tokens — where massively multilingual subword models are shown to actually underperform <a href="https://consensus.app/papers/details/9639f2a80cd453b29588a60d0ab5d39f/?utm_source=claude_desktop" target="_blank" rel="noopener">(Coto-Solano et al., 2025)</a>.</li>
+        <li>It's the architecture the most recent, most rigorous single-language papers in this exact space converged on independently — Kashmiri <a href="https://consensus.app/papers/details/b072f0d3592753658553bc2712f096d1/?utm_source=claude_desktop" target="_blank" rel="noopener">(Malik et al., 2026)</a> and Yorùbá's own best-performing specialized model, <code>mT5_base_yoruba_adr</code>, which slightly <i>beat</i> GPT-5.2 and Gemini 3.1 Pro on every metric in a same-day 2026 comparison <a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop" target="_blank" rel="noopener">(Ayoola et al., 2026)</a> — direct evidence that a targeted small model still beats frontier LLMs here, and is far cheaper to run at scale.</li>
+      </ul>
+    </div>
+    <div class="prose"><p>Baselines to report against, for credibility and completeness rather than as the main system: a BiLSTM-CRF sequence tagger (transparent, fast, the standard prior-generation baseline), zero/few-shot prompting of a frontier LLM (as an upper-bound reference point, expected to lose to the fine-tuned model per Ayoola et al. above), and — where AfriADR numbers already exist — a direct reproduction to confirm the harness is correctly calibrated before trusting new-language results.</p></div>
+
+    <div class="prose"><p><b>4.2 — Config-driven language extension, the actual engineering contribution.</b></p></div>
+    <div class="prose"><p>Adding a language should require a YAML config plus an aligned (undiacritized → diacritized) corpus — nothing else. A minimal config:</p></div>
+<pre><code>language: yoruba
+iso_code: yor
+script: latin_extended
+diacritic_inventory: ["́", "̀", "̣", "̌"]   # tone marks + underdot, as combining Unicode marks
+source_corpus: mafand_mt   # or: afriadr | bloom_library | custom
+skeleton_preserving: true   # base letters must never change, only marks
+eval_metrics: [cer, wer, der, wder, chrf]
+</code></pre>
+    <div class="prose"><p>Two implementation details the literature flags as easy to get wrong, both engineered as hard constraints rather than hoped-for behavior:</p></div>
+    <div class="gapgrid">
+      <div class="gapcard"><label>Skeleton preservation</label><div>The model must never alter base letters — only add/remove/change diacritic marks. Malik et al.'s Kashmiri work builds this in explicitly via "skeleton-preserving inference" <a href="https://consensus.app/papers/details/b072f0d3592753658553bc2712f096d1/?utm_source=claude_desktop" target="_blank" rel="noopener">(2026)</a>; without this constraint, byte-level models can silently corrupt words that were already correct.</div></div>
+      <div class="gapcard"><label>Unicode normalization first</label><div>Precompose vs. decompose forms (NFC vs. NFD) must be normalized before training, or the same visual character trains as two different byte sequences — the exact ambiguity problem documented for Indic abugida scripts <a href="https://consensus.app/papers/details/ef9399ecc14b554eb4b70d5e26af7fca/?utm_source=claude_desktop" target="_blank" rel="noopener">(Reasat et al., 2023)</a>, directly transferable here.</div></div>
+    </div>
+
+    <div class="prose"><p><b>4.3 — Language prioritization via diacritic-complexity profiling.</b> Before committing training runs, compute Cohen et al.'s corpus-level information-theoretic complexity metrics <a href="https://consensus.app/papers/details/ee93015e43225697a72335ea755c32ca/?utm_source=claude_desktop" target="_blank" rel="noopener">(2026)</a> — diacritic frequency, ambiguity, and structural diversity — for every candidate language's available corpus. Their finding (higher complexity correlates with lower restoration accuracy, and single- vs. multi-diacritic scripts behave differently) becomes a pre-registered prediction: report it before training, then check whether the trained models' actual error rates track it. This turns "here's a table of scores" into "here's a table of scores, and here's whether we predicted them correctly" — the difference between an engineering release and a paper.</p></div>
+
+    <div class="prose"><p><b>4.4 — Evaluation harness.</b> Report all of CER, WER, DER (diacritic-only error rate), WDER (word-level diacritic error rate), BLEU, and ChrF — the exact set used in the most rigorous recent comparison paper <a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop" target="_blank" rel="noopener">(Ayoola et al., 2026)</a> — but lead with <b>CER</b> as the headline metric, not WER. This isn't arbitrary: a dedicated 2024 study found CER correlates more closely with human judgment than WER across morphologically distinct languages, including for English, and explicitly recommends CER as the primary multilingual metric <a href="https://consensus.app/papers/details/f66296db2f545da38cbd2e2e6bef14b6/?utm_source=claude_desktop" target="_blank" rel="noopener">(K et al., 2024)</a>. Ship the eval harness itself as a standalone, importable module — this is the piece other African-NLP projects can adopt even if they never touch the model.</p></div>
+
+    <div class="prose"><p><b>4.5 — Stack.</b> Python 3.11, PyTorch, HuggingFace <code>transformers</code> + <code>datasets</code> for training and data handling, HuggingFace <code>evaluate</code> (extended with DER/WDER, which aren't built-in) for the metrics harness, a thin <code>typer</code>-based CLI (<code>afrinorm restore --lang yor input.txt</code>), and an optional FastAPI wrapper for a demo endpoint — consistent with your existing default stack. Training on one A100 per language run; the second A100 and remaining RAM headroom support running several languages' training and the complexity-profiling pass in parallel, plus keeping Llama 3.3 available for any synthetic-data augmentation experiments (Section 8 flags this as a stretch, not a dependency).</p></div>
+  </div>
+
+  <div class="section" id="datasets">
+    <div class="section-head">
+      <div class="n">05</div>
+      <h2>Datasets — what's usable today</h2>
+      <p class="sub">Checked directly against publisher pages, not inferred. Licensing is called out explicitly because two of the obvious sources have real caveats.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="datatable">
+        <thead><tr><th>Dataset</th><th>Languages relevant here</th><th>Size</th><th>License / caveat</th><th>Role in AfriNorm</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://huggingface.co/datasets/masakhane/AfriADR" target="_blank" rel="noopener">AfriADR</a> (Masakhane / AfroBench)</td><td>Ghomálá', Fon, Igbo, Wolof, Yorùbá</td><td>Derived from MAFAND-MT, ~1.5k–7.8k sentence pairs per language</td><td>Open, Masakhane-released</td><td><b>Primary benchmark</b> — train + evaluate here first, to be directly comparable to published AfroBench numbers.</td></tr>
+          <tr><td><a href="https://github.com/masakhane-io/lafand-mt" target="_blank" rel="noopener">MAFAND-MT</a> (Masakhane)</td><td>21 languages incl. Amharic, Bambara, Ewe, Hausa, Igbo, Kinyarwanda, Luganda, Setswana, Twi, Wolof, Xhosa, Yorùbá, Zulu</td><td>1,466–7,838 parallel sentences per language, news domain</td><td>Open, Masakhane-released</td><td><b>Coverage extension</b> — source of fully-diacritized target text for languages beyond AfriADR's five; strip diacritics ourselves to build new training pairs, same method Masakhane used to build AfriADR.</td></tr>
+          <tr><td><a href="https://github.com/Niger-Volta-LTI/yoruba-adr" target="_blank" rel="noopener">YAD</a> / Niger-Volta-LTI Yorùbá ADR</td><td>Yorùbá</td><td>Derived from MENYO-20k, ~10k dev/test sentences</td><td>Open</td><td>Direct comparison point against the strongest recent single-language baseline <a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop" target="_blank" rel="noopener">(Ayoola et al., 2026)</a>.</td></tr>
+          <tr><td><a href="https://bloomlibrary.org" target="_blank" rel="noopener">Bloom Library</a> (SIL International)</td><td>363+ languages, many African, community-authored children's stories</td><td>Varies by book, mostly Creative Commons</td><td>CC — check per-book license before bulk use</td><td><b>Coverage extension beyond MAFAND-MT's 21</b> — human-written, human-verified text is exactly the "clean diacritics" source diacritic-restoration training needs. Best source for languages MAFAND-MT doesn't cover at all.</td></tr>
+          <tr><td><a href="https://www.africanstorybook.org" target="_blank" rel="noopener">African Storybook Initiative</a></td><td>200+ African languages, parallel translated children's stories</td><td>Creative Commons</td><td>Open</td><td>Same role as Bloom Library — additional coverage, cross-checkable against Bloom for overlapping languages.</td></tr>
+          <tr><td>JW300 (Jehovah's Witnesses translations)</td><td>300+ languages, largest raw scale by far</td><td>~100k parallel sentences/language</td><td><b style="color:var(--bad)">Contested</b> — Masakhane's own community has documented copyright and redistribution concerns</td><td><b>Do not use as a primary source.</b> Flagged here specifically so it isn't reached for by default; if used at all, only for early-stage internal experimentation, never for a released training set or publication claim.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose"><p>Practical read: <b>AfriADR + MAFAND-MT alone are enough for a real first release</b> — comparable benchmark numbers on 5 languages, credible new coverage on several more, zero licensing ambiguity, zero dependency on anyone's approval. Bloom Library and African Storybook are the next tier once the pipeline is proven, worth the extra per-book license-checking because they're the only path to languages MAFAND-MT doesn't touch at all.</p></div>
+    <div class="callout">
+      <h4><span class="label">A note on your own Luganda assets</span>Luganda doesn't actually need this the same way</h4>
+      <p style="margin:0;font-size:0.9rem;color:var(--ink-soft);">Worth saying plainly: standard Luganda orthography is not diacritic-heavy the way Yorùbá, Igbo, or Fon are — this project is a genuinely new language cluster (West/Central African tonal and diacritic-marked orthographies), not a direct extension of your existing Luganda MT work. The connection is architectural and organizational (same team, same skills, same publication playbook), not a shared dataset. That's a feature, not a gap — it's evidence you can operate past a single language, which is itself part of the pitch to funders.</p>
+    </div>
+  </div>
+
+  <div class="section" id="publication">
+    <div class="section-head">
+      <div class="n">06</div>
+      <h2>Publication and release strategy</h2>
+      <p class="sub">The goal stated directly: a real publication, a real GitHub trail, and a credible claim to being a serious player in this space — without picking a fight with Masakhane.</p>
+    </div>
+    <div class="prose">
+      <p>The venue exists and is active: <b>AfricaNLP</b>, the recurring ACL-affiliated workshop, is where this exact class of work gets published — YAD appeared at AfricaNLP/ICLR 2024 <a href="https://openreview.net/pdf?id=gDm8A1uEN1" target="_blank" rel="noopener">(Alabi et al.)</a>, and a Whisper-PEFT paper for African ASR appeared at AfricaNLP 2026 <a href="https://consensus.app/papers/details/a18a50e008165d679867dab8d191f444/?utm_source=claude_desktop" target="_blank" rel="noopener">(Sukairaj Hafiz et al., 2026)</a>. This is a realistic, appropriately-scoped target — not a moonshot submission to a top-tier venue with no track record in the area yet.</p>
+      <p><b>On Masakhane specifically:</b> the strategic move that worked for your Luganda plan (v2) applies again here, and matters more given you named the jealousy directly. Masakhane's own foundational methodology is explicitly <i>participatory</i> — built on inviting outside contributors in, not gatekeeping <a href="https://consensus.app/papers/details/28797a61751e59b587c5da2758f5f3fd/?utm_source=claude_desktop" target="_blank" rel="noopener">(Nekoto et al., 2020)</a> — and a 2023 stakeholder study of the African-NLP ecosystem explicitly recommends coordinated, non-duplicative effort given the field's existing power asymmetries <a href="https://consensus.app/papers/details/20b33ac00cf05aef84e8347b252e00b2/?utm_source=claude_desktop" target="_blank" rel="noopener">(Siminyu et al., 2023)</a>. Concretely: build and publish independently under ACE's own name — that's the credibility asset a grant reviewer wants to see — but open a PR extending AfriADR itself with the new languages, and reference/cite AfroBench and MAFAND-MT prominently rather than silently reusing them. That's the difference between "ACE built on top of Masakhane's foundation and gave back" and "ACE built a rival benchmark," and it's a strictly better position for both the paper's related-work section and any future collaboration.</p>
+      <p><b>Release checklist</b>, in order: (1) GitHub repo with README, install instructions, and a leaderboard table — the same format that worked for the Sunbird playbook in v2; (2) HuggingFace model + dataset cards for each trained checkpoint and any newly-derived training pairs; (3) arXiv preprint, timed to submit alongside or just before the workshop deadline; (4) AfricaNLP workshop submission; (5) a short PR/issue opened against <code>masakhane-io</code> repos referencing the new-language extensions, as the collaboration signal.</p>
+    </div>
+  </div>
+
+  <div class="section" id="plan">
+    <div class="section-head">
+      <div class="n">07</div>
+      <h2>Phased build plan</h2>
+      <p class="sub">Revised against your own track record, not a generic estimate: the harmonization engine went from scoped idea to working v0 in one week solo. This plan assumes the same working style — multiple coding/research agents running in parallel across scoping, data pulls, training, and drafting, on two A100s — not a single person working through a task list serially. About a week to a publishable, released v1; the honest caveats on what still can't be compressed are called out per phase.</p>
+    </div>
+    <div class="phases">
+
+      <div class="phase now">
+        <div class="phase-head"><h3>Phase 0 — Scoping & harness</h3><span class="phase-when">Day 1</span></div>
+        <p class="goal">Prove the eval harness is correct before trusting any model result built on top of it. This entire phase is research-and-code, exactly what parallel agents compress hardest.</p>
+        <ul>
+          <li>Pull AfriADR and inspect it directly — confirm exact splits, sentence counts, and existing published baseline numbers per language.</li>
+          <li>Implement the CER/WER/DER/WDER/BLEU/ChrF eval module as a standalone package, and validate it by reproducing a published number (e.g. the mT5_base_yoruba_adr scores from Ayoola et al.) within a small tolerance before writing a single new line of training code.</li>
+          <li>Write the YAML config schema (Section 4.2) and validate it against all 5 AfriADR languages.</li>
+        </ul>
+        <div class="deliverable"><b>Deliverable:</b> a working, tested eval harness + config schema, committed to the repo, with a written note showing the harness reproduces at least one published result. <b>Realistic compression:</b> this is dataset inspection, package scaffolding, and metric-code correctness — no GPU wall-clock in the critical path, so a single focused day is genuinely achievable, not optimistic.</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head"><h3>Phase 1 — Baseline on AfriADR</h3><span class="phase-when">Day 2</span></div>
+        <p class="goal">A working ByT5-small model on the existing 5-language benchmark, directly comparable to published numbers.</p>
+        <ul>
+          <li>Fine-tune ByT5-small per-language on the 5 AfriADR languages — with only a few thousand sentence pairs per language, each run is on the order of minutes to low hours on an A100, so all 5 languages fit inside one day running across both GPUs in parallel.</li>
+          <li>Train the BiLSTM-CRF and zero-shot-LLM baselines for comparison, per Section 4.1, in parallel with the ByT5 runs.</li>
+          <li>Run the Cohen et al. complexity-profiling pass on all 5 languages and write down predicted difficulty ranking <i>before</i> looking at the trained results, then compare.</li>
+        </ul>
+        <div class="deliverable"><b>Deliverable:</b> a results table matching or improving on published AfriADR/AfroBench numbers, plus the complexity-prediction-vs-actual comparison. <b>Realistic compression:</b> the actual GPU training time is the one thing agents can't shrink, but at this data scale it's hours, not days — the honest bottleneck is small enough to absorb inside a single day alongside the analysis work.</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head"><h3>Phase 2 — Extend coverage</h3><span class="phase-when">Days 3–4</span></div>
+        <p class="goal">Real novel contribution: languages past AfriADR's five.</p>
+        <ul>
+          <li>Select 4–6 additional MAFAND-MT languages with meaningful diacritic/tone-mark orthographies (candidates: Twi, Ewe, Xhosa, Zulu, Setswana — confirm diacritic density with the complexity framework before committing).</li>
+          <li>Build train/dev/test pairs by stripping diacritics from MAFAND-MT text, following AfriADR's own published method exactly, for direct methodological consistency — this data-prep step is exactly the kind of repetitive, well-specified work that parallelizes cleanly across agents, one per language.</li>
+          <li>Train and evaluate; if any language underperforms badly, cross-check against Bloom Library / African Storybook text for that language as a data-quality sanity check.</li>
+        </ul>
+        <div class="deliverable"><b>Deliverable:</b> results on 9–11 languages total, roughly double AfriADR's published coverage. <b>Realistic compression:</b> two days, not three weeks — the per-language work is now a repeatable pipeline from Phase 1, not new engineering each time.</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head"><h3>Phase 3 — Package & release</h3><span class="phase-when">Day 5</span></div>
+        <p class="goal">Turn research code into the actual infrastructure contribution. Can start overlapping with the tail of Phase 2 once the first languages are done training.</p>
+        <ul>
+          <li><code>pip</code>-installable package with the CLI (<code>afrinorm restore --lang &lt;code&gt; input.txt</code>) and a documented "add a new language" contribution guide.</li>
+          <li>HuggingFace model + dataset cards, one per language, with the eval numbers attached.</li>
+          <li>Minimal FastAPI demo endpoint + a small web demo page for grant-review show-and-tell.</li>
+        </ul>
+        <div class="deliverable"><b>Deliverable:</b> public GitHub repo + HF org page, installable and usable by someone who isn't you.</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head"><h3>Phase 4 — Write-up & submission</h3><span class="phase-when">Days 5–7</span></div>
+        <p class="goal">The actual publication — drafting compresses well with agent help, but this phase has the plan's only genuinely external, non-compressible dependency.</p>
+        <ul>
+          <li>arXiv preprint covering methodology, the complexity-prediction validation, and full results table — a first full draft in a day is realistic once results exist, but budget a real human pass for scientific framing and honest limitations, not just agent-generated prose.</li>
+          <li>AfricaNLP workshop submission — <b>the one hard external constraint in this whole plan:</b> confirm the current cycle's actual CFP deadline first, since a fast internal build doesn't move an external date. If the live deadline is further out than a week, that's a reason to spend the freed-up time on more languages or a native-speaker review pass (Section 8), not a reason to sit idle.</li>
+          <li>Open the Masakhane-facing PR/issue referenced in Section 6.</li>
+        </ul>
+        <div class="deliverable"><b>Deliverable:</b> submitted paper + public preprint, citable in the next grant application.</div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head"><h3>Phase 5 — Community & next steps (ongoing)</h3><span class="phase-when">after Day 7</span></div>
+        <p class="goal">Keep it alive past the release date — this is what separates a GitHub trail from a one-off.</p>
+        <ul>
+          <li>Respond to issues/PRs adding new languages via the config system — this is the actual test of whether "reusable infrastructure" was a true claim.</li>
+          <li>Stretch: a speech-based extension (diacritized ASR transcripts), which the Arabic literature shows measurably helps <a href="https://consensus.app/papers/details/60e59ae7465f5b22915d77ea7ca522ea/?utm_source=claude_desktop" target="_blank" rel="noopener">(Shatnawi et al., 2023)</a> — natural next link back to your parked Luganda MT/ASR work once its own evaluation lands.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section" id="risks">
+    <div class="section-head">
+      <div class="n">08</div>
+      <h2>Risks and open questions</h2>
+    </div>
+    <div class="risklist">
+      <div class="riskrow"><span class="rtag">scope</span><div class="rtext"><b>Novelty is in the packaging, not the model.</b> Reviewers who know this space (and AfricaNLP reviewers will) can and should ask "why not just use ByT5 directly, as everyone else already has?" The write-up must lead with the infrastructure/coverage/methodology contributions from Section 3, not present a new architecture that doesn't exist.</div></div>
+      <div class="riskrow"><span class="rtag">data</span><div class="rtext"><b>Bloom Library / African Storybook licensing is per-book, not blanket.</b> A bulk-scraping approach needs a license-filtering step before any text from these sources goes into a released training set — budget real time for this in Phase 2, don't treat it as a formality.</div></div>
+      <div class="riskrow"><span class="rtag">data</span><div class="rtext"><b>JW300's copyright status is genuinely contested within the Masakhane community itself.</b> Do not reach for it as a shortcut to more languages, even informally — it undermines the entire "we collaborate cleanly with Masakhane" positioning in Section 6.</div></div>
+      <div class="riskrow"><span class="rtag">quality</span><div class="rtext"><b>Native-speaker validation is not optional, and it's the one step agents genuinely cannot compress.</b> Every paper in this space that skipped human evaluation and relied only on automatic metrics (CER/WER etc.) got called out for it, implicitly or explicitly, by papers that did include it (e.g. the Kashmiri Diacritizer's native-speaker accuracy check). A reviewer's calendar isn't faster because your build was — budget a small honorarium-based review pass per new language and let it run in parallel with Phase 3–4 rather than trying to squeeze it into Day 7.</div></div>
+      <div class="riskrow"><span class="rtag">timeline</span><div class="rtext"><b>Workshop deadlines are fixed and external — this is now the binding constraint, not the build.</b> Confirm AfricaNLP's actual current-cycle CFP dates before locking Phase 4. With the internal build compressed to about a week, the honest risk flips from "will we finish in time" to "we'll finish early and then wait" — if the live deadline is weeks out, use the slack for more languages, the native-speaker pass above, or a second complexity-profiling validation round, rather than sitting idle or rushing a submission that isn't due yet.</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="sources">
+    <div class="section-head">
+      <div class="n">09</div>
+      <h2>Sources</h2>
+    </div>
+    <div class="prose sources" style="border-top:none;padding-top:0;">
+      <p>
+        <a href="https://consensus.app/papers/details/297e93ba724e5f029fb72fd7d51fc9a8/?utm_source=claude_desktop" target="_blank" rel="noopener">Stankevičius et al., 2022 — Correcting diacritics and typos with ByT5</a> ·
+        <a href="https://consensus.app/papers/details/9639f2a80cd453b29588a60d0ab5d39f/?utm_source=claude_desktop" target="_blank" rel="noopener">Coto-Solano et al., 2025 — Diacritic Restoration for Low-Resource Indigenous Languages</a> ·
+        <a href="https://consensus.app/papers/details/b072f0d3592753658553bc2712f096d1/?utm_source=claude_desktop" target="_blank" rel="noopener">Malik et al., 2026 — Koshur Diacritizer</a> ·
+        <a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop" target="_blank" rel="noopener">Ayoola et al., 2026 — Automatic Diacritization Models for Yorùbá</a> ·
+        <a href="https://consensus.app/papers/details/ee93015e43225697a72335ea755c32ca/?utm_source=claude_desktop" target="_blank" rel="noopener">Cohen et al., 2026 — The Degree of Language Diacriticity and Its Effect on Tasks</a> ·
+        <a href="https://consensus.app/papers/details/f66296db2f545da38cbd2e2e6bef14b6/?utm_source=claude_desktop" target="_blank" rel="noopener">K et al., 2024 — Advocating CER for Multilingual ASR Evaluation</a> ·
+        <a href="https://consensus.app/papers/details/ef9399ecc14b554eb4b70d5e26af7fca/?utm_source=claude_desktop" target="_blank" rel="noopener">Reasat et al., 2023 — Unicode Normalization and Grapheme Parsing of Indic Languages</a> ·
+        <a href="https://consensus.app/papers/details/28797a61751e59b587c5da2758f5f3fd/?utm_source=claude_desktop" target="_blank" rel="noopener">Nekoto et al., 2020 — Participatory Research for Low-resourced MT</a> ·
+        <a href="https://consensus.app/papers/details/20b33ac00cf05aef84e8347b252e00b2/?utm_source=claude_desktop" target="_blank" rel="noopener">Siminyu et al., 2023 — Consultative engagement toward a roadmap for African language technologies</a> ·
+        <a href="https://consensus.app/papers/details/597b8fb144f154d09e03710abd7973a5/?utm_source=claude_desktop" target="_blank" rel="noopener">Ojo et al., 2023/2025 — AfroBench</a> ·
+        <a href="https://consensus.app/papers/details/135cfb4d3c8c5eda88dd6513ca8735a9/?utm_source=claude_desktop" target="_blank" rel="noopener">Jimoh et al., 2025 — Bridging Gaps in NLP for Yorùbá</a> ·
+        <a href="https://consensus.app/papers/details/dcbd05d7844f50af815dc56bc8352e7f/?utm_source=claude_desktop" target="_blank" rel="noopener">Abubakar et al., 2024 — Diacritic-aware ASR for Hausa</a> ·
+        <a href="https://consensus.app/papers/details/07317186e91b5b979fed1196a0f179de/?utm_source=claude_desktop" target="_blank" rel="noopener">Malema et al., 2022 — Automatic Diacritic Restoration for Northern Sotho</a> ·
+        <a href="https://consensus.app/papers/details/60e59ae7465f5b22915d77ea7ca522ea/?utm_source=claude_desktop" target="_blank" rel="noopener">Shatnawi et al., 2023 — Automatic Restoration of Diacritics for Speech Data Sets</a> ·
+        <a href="https://consensus.app/papers/details/2cdd8eab62b45a3e9bd77b83394cb3c0/?utm_source=claude_desktop" target="_blank" rel="noopener">Imam et al., 2025 — ASR for African Low-Resource Languages: A Systematic Literature Review</a> ·
+        <a href="https://consensus.app/papers/details/a18a50e008165d679867dab8d191f444/?utm_source=claude_desktop" target="_blank" rel="noopener">Sukairaj Hafiz et al., 2026 — PEFT for Low-Resource African ASR (AfricaNLP 2026)</a>
+      </p>
+      <p style="margin-top:14px;">
+        Dataset sources: <a href="https://huggingface.co/datasets/masakhane/AfriADR" target="_blank" rel="noopener">masakhane/AfriADR (HuggingFace)</a> ·
+        <a href="https://github.com/masakhane-io/lafand-mt" target="_blank" rel="noopener">masakhane-io/lafand-mt (GitHub)</a> ·
+        <a href="https://github.com/Niger-Volta-LTI/yoruba-adr" target="_blank" rel="noopener">Niger-Volta-LTI/yoruba-adr (GitHub)</a> ·
+        <a href="https://arxiv.org/abs/2412.20218" target="_blank" rel="noopener">YAD paper (arXiv 2412.20218)</a> ·
+        <a href="https://bloomlibrary.org" target="_blank" rel="noopener">Bloom Library</a> ·
+        <a href="https://www.africanstorybook.org" target="_blank" rel="noopener">African Storybook Initiative</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="closing">
+    <p><b>Bottom line:</b> the honest pitch is "we built the missing reusable layer under a well-studied problem, extended the field's own published benchmark, and released it the way the field's own leading group releases things" — not "we invented diacritic restoration." That's a smaller claim than it might feel like right now, and it's also the one that survives contact with a Masakhane-literate reviewer, which is exactly the audience whose respect you're trying to earn.</p>
+  </div>
+
+</div>
