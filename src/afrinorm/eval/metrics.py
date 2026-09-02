@@ -186,7 +186,7 @@ def _diacritic_errors_for_pair(ref: str, hyp: str) -> tuple[int, int, int, int, 
         1 for idxs in ref_words if any(ref_units[i].has_diacritic for i in idxs)
     )
 
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+    for tag, i1, i2, j1, _j2 in matcher.get_opcodes():
         if tag == "equal":
             for offset in range(i2 - i1):
                 ri, hi = i1 + offset, j1 + offset
