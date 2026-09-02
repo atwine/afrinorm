@@ -9,6 +9,46 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (4) — Claude (Claude Code)
+
+**Branch:** `main` (merged, via PR)
+
+**What changed:**
+- Full promotion workflow completed: `development` → `staging` (reviewed) → PR to `main`
+  ([atwine/afrinorm#1](https://github.com/atwine/afrinorm/pull/1)) → merged on the user's
+  explicit go-ahead. `main`, `staging`, `development` are all in sync as of commit
+  `76df11f` (main's merge commit) / `4583a03` (the content itself).
+- Second independent review (`open-code-review-delegate`) run before the PR per the
+  standing rules — found one trivial unused-variable nit, fixed on its own branch
+  (`chore/ocr-delegate-nit`), merged through the same development → staging path first.
+- Separately (not part of this repo): researched Kaggle vs Colab for Phase 1 GPU compute,
+  since the team's A100s are set up but the MLOps engineer who configured them is
+  temporarily unavailable. Recommendation: Kaggle, via its genuine first-party headless
+  API (`kaggle kernels push/status/output` — push a notebook that clones this repo and
+  runs the training script, runs in the background on Kaggle's GPUs, pull results back
+  via the API). Colab's only comparable headless path is too new/unverified to rely on
+  for a paper deadline, and its safe path is still "sit in a browser tab." Free Kaggle
+  quota (~30 GPU-hr/week, P100/T4x2, ~9-12hr sessions) comfortably fits this task (a few
+  thousand sentence pairs per language, likely well under an hour of training each).
+
+**What's next (Phase 1, see `docs/design.html` Section 7):**
+1. Fine-tune ByT5-small per-language on the 5 AfriADR languages. Given the GPU-access
+   finding above, likely path: author a Kaggle notebook that clones this repo and runs
+   the (not-yet-written) training script, rather than waiting on A100 access.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines for comparison.
+3. Run the Cohen et al. complexity-profiling pass and compare predicted vs actual
+   difficulty ranking.
+
+**Open decisions / things to know:**
+- No training script exists yet (`src/afrinorm/models/` is still an empty stub) — that's
+  the actual next piece of code to write, before any Kaggle notebook can run it.
+- The wol/yor ellipsis-encoding gap documented in `VALIDATION.md` is still there
+  (deliberately not fixed, see the entry below) — worth another look if it turns out to
+  matter once real model hypotheses (not the no-op baseline) are scored on those two
+  languages.
+
+---
+
 ## 2026-09-03 (3) — Claude (Claude Code)
 
 **Branch:** `fix/phase0-code-review-findings` (off `development`, not yet merged)
