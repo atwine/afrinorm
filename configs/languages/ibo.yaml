@@ -1,0 +1,20 @@
+# Igbo. Derived from real masakhane/AfriADR data via scripts/inspect_afriadr.py
+# — see VALIDATION.md for the full derivation and no-op baseline numbers.
+
+language: igbo
+iso_code: ibo
+script: latin_extended
+
+diacritic_inventory:
+  - "̀"  # COMBINING GRAVE ACCENT
+  - "́"  # COMBINING ACUTE ACCENT
+  - "̂"  # COMBINING CIRCUMFLEX ACCENT
+  - "̃"  # COMBINING TILDE
+  - "̄"  # COMBINING MACRON
+  - "̇"  # COMBINING DOT ABOVE
+  - "̊"  # COMBINING RING ABOVE
+  - "̣"  # COMBINING DOT BELOW
+
+source_corpus: afriadr
+skeleton_preserving: true
+eval_metrics: [cer, wer, der, wder, bleu, chrf]

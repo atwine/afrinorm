@@ -9,6 +9,56 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 — Claude (Claude Code)
+
+**Branch:** `feature/phase0-eval-harness` (off `development`, not yet merged)
+
+**What changed — Phase 0 complete:**
+- Set up a project venv (`.venv/`, Python 3.12, **not** committed). CPU-only torch 2.7.1
+  installed deliberately (not the default CUDA-bundled PyPI wheel, which is ~2.5GB vs
+  ~200MB for CPU) — this laptop has only a 6GB GPU, real training happens on the A100
+  machine. See README's Install section for the exact commands.
+- Built and validated the eval harness (`src/afrinorm/eval/metrics.py`): CER/WER via
+  `jiwer`, BLEU/ChrF via `sacrebleu`, and DER/WDER implemented from scratch (no library
+  has them) — full definition and reasoning in the module docstring.
+- Built the config loader (`src/afrinorm/data/config.py`) and the real AfriADR data
+  loader (`src/afrinorm/data/afriadr.py`).
+- **Pulled real AfriADR data and inspected it directly** rather than trusting the paper
+  description — confirmed columns (`text`/`target`), real per-split row counts, and that
+  the top-level `diacritics/{lang}.tsv` file is a duplicate of the `test` split, not a
+  combined file (would have silently double-counted data if assumed otherwise).
+- Wrote real `configs/languages/{bbj,fon,ibo,wol,yor}.yaml`, with diacritic inventories
+  derived by actually scanning the real diacritized text, not guessed.
+- 22 unit tests (hand-computed expected values) + a real-data sanity pass
+  (`scripts/inspect_afriadr.py` → `VALIDATION.md`): a "no-op" baseline against real
+  AfriADR test data gives DER=1.0000 exactly across all 5 languages (mathematically
+  correct for "restore nothing") and CER that tracks known linguistics — Yorùbá highest
+  (34.2%), Wolof lowest (4.8%). All tests pass, `ruff check` clean.
+- Caught and fixed two real bugs along the way: a WDER aggregation bug (was counting
+  1 error per *sentence* instead of per actual *word*), and an unanchored `data/` rule
+  in `.gitignore` from the scaffolding step that was silently excluding the
+  `src/afrinorm/data/` package.
+
+**What's next (Phase 1, see `docs/design.html` Section 7):**
+1. Fine-tune ByT5-small per-language on the 5 AfriADR languages — this needs real GPU
+   memory, do it on the A100 machine, not this laptop.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines for comparison.
+3. Run the Cohen et al. complexity-profiling pass and compare predicted vs actual
+   difficulty ranking.
+
+**Open decisions / things to know:**
+- No `HF_TOKEN` set — pulls from HuggingFace Hub are unauthenticated (slower, rate
+  limited). Fine for Phase 0's small TSV files; worth setting one before Phase 1 pulls
+  model weights or larger data.
+- `.venv/` is gitignored, not committed — whoever picks this up (including on the A100
+  machine) needs to run the Install steps in README fresh. Consider a `uv.lock` once `uv`
+  is set up somewhere, for fully reproducible installs.
+- Windows console encoding gotcha: printing diacritic-heavy text directly to a Windows
+  terminal can crash with `UnicodeEncodeError` (cp1252). Scripts write UTF-8 to files
+  instead of relying on console printing for anything with real diacritics.
+
+---
+
 ## 2026-09-02 (2) — Claude (Claude Code)
 
 **Branch:** `development` (no branch work this entry — repo housekeeping only)
