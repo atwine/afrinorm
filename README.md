@@ -2,8 +2,10 @@
 
 An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.
 
-> **Status:** Phase 0 — eval harness built and validated against real data (see
-> [VALIDATION.md](VALIDATION.md)). No trained model yet; `afrinorm restore` is still a stub.
+> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 training
+> pipeline built and verified end-to-end on a real GPU with real pretrained weights (see
+> [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md)) — the full-scale training run hasn't happened
+> yet. `afrinorm restore` is still a stub.
 
 ## What this is
 
@@ -55,9 +57,11 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
 - [x] **Phase 0 — Scoping & harness.** Eval harness (CER/WER/DER/WDER/BLEU/ChrF) built
       and validated against real AfriADR data across all 5 languages. See
       [VALIDATION.md](VALIDATION.md).
-- [ ] **Phase 1 — Baseline on AfriADR.** Fine-tune ByT5-small per language, train the
-      comparison baselines, run the complexity-profiling pass. GPU infrastructure is
-      ready (see below) — the training script itself is the next thing to write.
+- [ ] **Phase 1 — Baseline on AfriADR.** Training pipeline (`src/afrinorm/models/byt5.py`,
+      `scripts/train_byt5.py`) built and verified end-to-end on a real T4 with real
+      pretrained weights — see [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md). Still to do:
+      the real full-dataset run per language, the comparison baselines, and the
+      complexity-profiling pass.
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
@@ -86,11 +90,22 @@ longer supports the P100's compute capability (sm_60), so `torch.cuda.is_availab
 returns `True` while every real op fails. Pin `"machine_shape": "NvidiaTeslaT4"` in
 `kernel-metadata.json` (as the smoke test does) rather than leaving it to chance.
 
+**A training kernel's checkpoint should stay on Kaggle, not get pulled locally.**
+`kaggle kernels output` pulls everything under `/kaggle/working` by default — for a
+training run that means a multi-GB model checkpoint over whatever connection is running
+`run_kernel.py` (this happened once, broke mid-download, wasted real time). Pass
+`--output-file-pattern '\.(log|json|txt)$'` to pull only small text/log/results
+artifacts; the checkpoint stays retained on Kaggle, browsable/downloadable from the
+kernel's own page whenever it's actually needed. See `scripts/kaggle/train_smoke/` for
+the pattern a real training kernel should follow.
+
 ## More
 
 - [`docs/design.html`](docs/design.html) — full problem statement, methodology, literature
   grounding, dataset survey, and the phased build plan.
 - [VALIDATION.md](VALIDATION.md) — how the eval harness was validated, and the real numbers.
+- [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md) — the Phase 1 training pipeline, verified
+  end-to-end on a real GPU, including two real bugs found and fixed in the process.
 - [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
 - [`handoff/HANDOFF.md`](handoff/HANDOFF.md) — running status log for switching between
   agents (Claude / Devin) working on this repo; read this first if you're picking up

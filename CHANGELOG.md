@@ -70,3 +70,25 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - Kaggle's own `kernels output` command hit the same Windows cp1252 console-encoding crash
   as `scripts/inspect_afriadr.py` when pulling logs containing diacritics — `PYTHONIOENCODING`
   alone didn't fix it for file writes; `PYTHONUTF8=1` does. Documented in the README.
+
+### Added (Phase 1: ByT5 training)
+
+- `src/afrinorm/models/byt5.py` — ByT5 fine-tuning: `load_model_and_tokenizer`,
+  `build_dataset`, `TrainConfig`, `train_byt5` (HuggingFace `Seq2SeqTrainer`), and
+  `generate_predictions` for inference.
+- `scripts/train_byt5.py` — CLI entry point tying together AfriADR loading, training, and
+  scoring with the real Phase 0 eval harness (not just training loss).
+- 6 new unit tests (`tests/test_byt5.py`) covering tokenization/dataset-building with the
+  real (lightweight, vocabulary-free) ByT5 tokenizer, and the full `Seq2SeqTrainer` wiring
+  with a tiny randomly-initialized model — deliberately avoids downloading the real 300M-param
+  pretrained weights in the standard test suite; that's validated for real on Kaggle instead
+  (see `PHASE1_SMOKE_TEST.md`).
+- `scripts/kaggle/train_smoke/` — a small but real training run on live Tesla T4 hardware,
+  proving the pipeline works with actual pretrained weights before spending GPU budget on the
+  full Phase 1 run. Full writeup, including two real bugs found and fixed along the way
+  (a misleading single-metric success check, and a missing generation repetition guard):
+  `PHASE1_SMOKE_TEST.md`.
+- `scripts/kaggle/run_kernel.py` gained `--output-file-pattern`, so a training kernel's
+  checkpoint can stay on Kaggle (browsable from the kernel's own page) while only small
+  text/log/json artifacts get pulled locally — a ~1.2GB checkpoint pull once broke mid-download
+  and wasted real time before this fix.

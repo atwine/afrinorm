@@ -9,6 +9,61 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (6) — Claude (Claude Code)
+
+**Branch:** `feature/phase1-byt5-training` (off `development`, not yet merged)
+
+**What changed:**
+- Built the Phase 1 training pipeline: `src/afrinorm/models/byt5.py` (ByT5 fine-tuning via
+  HuggingFace `Seq2SeqTrainer`) and `scripts/train_byt5.py` (CLI tying training to the real
+  Phase 0 eval harness). 6 new unit tests, deliberately using a tiny randomly-initialized
+  model instead of the real 300M-param pretrained weights, so the standard test suite stays
+  fast — the real weights are validated for real on Kaggle instead (see below). 35 tests
+  total, all passing, `ruff check` clean.
+- **Verified end-to-end on live Kaggle GPU hardware, twice** (`scripts/kaggle/train_smoke/`,
+  full writeup in `PHASE1_SMOKE_TEST.md`). First run's naive "did DER go down" success check
+  reported success on a genuinely broken result (CER exploded to 1.63, every prediction
+  diverged from the reference) — caught by actually reading the training log, not trusting
+  the summary. Root cause: an undertrained model's greedy decoding degenerating into runaway
+  repeated bytes. Fixed for real: `generate_predictions` now uses `no_repeat_ngram_size=3`
+  (a genuine generation-quality improvement, not a one-off patch), and the smoke test's
+  success check now requires CER to actually improve and skeleton violations to not spike,
+  plus prints sample predictions so results can be read, not just trusted from a number.
+- Second run (200 examples, 8 epochs) still isn't a good model — expected, that's ~3% of
+  Yorùbá's real training set — but the honest check correctly reported
+  `pipeline_healthy: false` this time, and the sample predictions show the model genuinely
+  attempting Yorùbá diacritization (not noise), a real if small learning signal.
+- **User asked directly whether pulling large files locally is ever necessary — it isn't.**
+  Chose "leave checkpoints on Kaggle" over pushing to HF Hub for now. Added
+  `--output-file-pattern` to `scripts/kaggle/run_kernel.py` so only small text/log/json
+  artifacts get pulled automatically; the training smoke test's checkpoint now lives under
+  `/kaggle/working` (so Kaggle retains it, browsable from the kernel's own page) but is never
+  auto-downloaded. This fix came from a real, mid-session problem: the first smoke-test run
+  saved its checkpoint outside `/kaggle/working` entirely (ephemeral, gone after the kernel
+  session) as a rushed first fix; the second attempt at pulling it back (before that fix)
+  broke mid-download at ~1.25GB and wasted real time. Both local pulls of the large checkpoint
+  were deleted afterward per explicit user instruction to clean up unnecessary downloads.
+
+**What's next (the real Phase 1 run):**
+1. Run `scripts/train_byt5.py` (or a Kaggle kernel following `train_smoke/`'s pattern, scaled
+   up) with the FULL training set and a realistic epoch count, per language.
+2. Watch whether the random-capitalization artifact seen in the smoke test's sample
+   predictions persists with more data, or was purely an undertraining symptom.
+3. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for comparison.
+4. Run the Cohen et al. complexity-profiling pass.
+
+**Open decisions / things to know:**
+- Checkpoints from real training runs will need retrieving from Kaggle's kernel-output page
+  manually if they're ever needed off-Kaggle (e.g. for Phase 3's HF Hub release) — no
+  automated push-to-HF-Hub step exists yet, since the user chose "leave it on Kaggle" for now
+  rather than wiring that up immediately.
+- `PHASE1_SMOKE_TEST.md` has the full before/after numbers and sample predictions from both
+  smoke-test runs — worth reading before assuming what "the model doesn't work yet" means at
+  this stage; the qualitative read (real diacritics attempted, not noise) matters as much as
+  the metrics here.
+
+---
+
 ## 2026-09-03 (5) — Claude (Claude Code)
 
 **Branch:** `feature/kaggle-setup` (off `development`, not yet merged)

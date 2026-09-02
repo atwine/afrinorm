@@ -1,0 +1,166 @@
+"""ByT5 fine-tuning for diacritic restoration.
+
+Architecture choice and rationale: see docs/design.html Section 4.1. Byte-level
+seq2seq (ByT5) rather than a subword-tokenizer model, because it needs no
+language-specific vocabulary (every script, including combining diacritic
+marks, is representable as UTF-8 bytes) and it's shown to outperform
+massively-multilingual subword models under exactly our data conditions
+(a few thousand sentence pairs per language, not billions of tokens).
+
+Default model: google/byt5-small (300M params). ByT5-base is available as an
+ablation via `model_name` for languages with more data.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from datasets import Dataset
+from transformers import (
+    AutoModelForSeq2SeqLM,
+    AutoTokenizer,
+    DataCollatorForSeq2Seq,
+    PreTrainedModel,
+    PreTrainedTokenizerBase,
+    Seq2SeqTrainer,
+    Seq2SeqTrainingArguments,
+)
+
+from afrinorm.data.afriadr import AfriADRExample
+
+DEFAULT_MODEL_NAME = "google/byt5-small"
+DEFAULT_MAX_LENGTH = 256  # bytes; AfriADR sentences are short (see VALIDATION.md)
+
+
+def load_model_and_tokenizer(
+    model_name: str = DEFAULT_MODEL_NAME,
+) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
+    """Load a ByT5 model and its (byte-level, vocabulary-free) tokenizer."""
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+    return model, tokenizer
+
+
+def build_dataset(
+    examples: list[AfriADRExample],
+    tokenizer: PreTrainedTokenizerBase,
+    max_length: int = DEFAULT_MAX_LENGTH,
+) -> Dataset:
+    """Tokenize (text -> target) pairs into a HuggingFace Dataset ready for
+    Seq2SeqTrainer: input_ids/attention_mask from the undiacritized source,
+    labels from the diacritized target.
+    """
+    texts = [ex.text for ex in examples]
+    targets = [ex.target for ex in examples]
+
+    model_inputs = tokenizer(
+        texts, max_length=max_length, truncation=True, padding=False
+    )
+    labels = tokenizer(
+        text_target=targets, max_length=max_length, truncation=True, padding=False
+    )
+    model_inputs["labels"] = labels["input_ids"]
+    return Dataset.from_dict(model_inputs)
+
+
+@dataclass
+class TrainConfig:
+    lang: str
+    output_dir: str
+    model_name: str = DEFAULT_MODEL_NAME
+    max_length: int = DEFAULT_MAX_LENGTH
+    num_train_epochs: float = 3.0
+    per_device_train_batch_size: int = 8
+    per_device_eval_batch_size: int = 16
+    learning_rate: float = 5e-4
+    max_train_samples: int | None = None  # cap, for fast smoke runs
+    max_eval_samples: int | None = None
+    seed: int = 42
+
+
+def train_byt5(
+    config: TrainConfig,
+    train_examples: list[AfriADRExample],
+    eval_examples: list[AfriADRExample],
+) -> tuple[PreTrainedModel, PreTrainedTokenizerBase, Path]:
+    """Fine-tune ByT5 on one language's AfriADR train split, evaluating
+    (loss only -- the real DER/WDER/etc. eval happens separately via
+    afrinorm.eval.metrics on generated text, not during Trainer's loop)
+    against the validation split. Returns the trained model, tokenizer, and
+    the checkpoint directory Trainer wrote the best model to.
+    """
+    if config.max_train_samples is not None:
+        train_examples = train_examples[: config.max_train_samples]
+    if config.max_eval_samples is not None:
+        eval_examples = eval_examples[: config.max_eval_samples]
+
+    model, tokenizer = load_model_and_tokenizer(config.model_name)
+    train_dataset = build_dataset(train_examples, tokenizer, config.max_length)
+    eval_dataset = build_dataset(eval_examples, tokenizer, config.max_length)
+
+    data_collator = DataCollatorForSeq2Seq(tokenizer=tokenizer, model=model)
+
+    output_dir = Path(config.output_dir) / config.lang
+    training_args = Seq2SeqTrainingArguments(
+        output_dir=str(output_dir),
+        num_train_epochs=config.num_train_epochs,
+        per_device_train_batch_size=config.per_device_train_batch_size,
+        per_device_eval_batch_size=config.per_device_eval_batch_size,
+        learning_rate=config.learning_rate,
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        save_total_limit=1,
+        load_best_model_at_end=True,
+        predict_with_generate=True,
+        logging_steps=10,
+        seed=config.seed,
+        report_to=[],  # no wandb/etc -- keep this dependency-free
+    )
+
+    trainer = Seq2SeqTrainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
+        data_collator=data_collator,
+        processing_class=tokenizer,
+    )
+    trainer.train()
+
+    final_dir = output_dir / "final"
+    trainer.save_model(str(final_dir))
+    tokenizer.save_pretrained(str(final_dir))
+    return trainer.model, tokenizer, final_dir
+
+
+def generate_predictions(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    texts: list[str],
+    max_length: int = DEFAULT_MAX_LENGTH,
+    batch_size: int = 16,
+    no_repeat_ngram_size: int = 3,
+) -> list[str]:
+    """Run inference: undiacritized text in, restored text out. Used to build
+    the (reference, hypothesis) pairs afrinorm.eval.metrics scores.
+
+    `no_repeat_ngram_size` guards against a real failure mode confirmed on an
+    undertrained checkpoint (Phase 1 smoke test): greedy decoding degenerating
+    into runaway repeated byte sequences, producing hypotheses far longer than
+    any reasonable reference and wrecking every length-sensitive metric (CER
+    can exceed 1.0). This doesn't fix an undertrained model, but it stops a
+    specific, well-known generation pathology from making results uninterpretable.
+    """
+    device = next(model.parameters()).device
+    predictions: list[str] = []
+    for i in range(0, len(texts), batch_size):
+        batch = texts[i : i + batch_size]
+        inputs = tokenizer(
+            batch, max_length=max_length, truncation=True, padding=True, return_tensors="pt"
+        ).to(device)
+        output_ids = model.generate(
+            **inputs, max_length=max_length, no_repeat_ngram_size=no_repeat_ngram_size
+        )
+        predictions.extend(tokenizer.batch_decode(output_ids, skip_special_tokens=True))
+    return predictions
