@@ -29,6 +29,9 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.4",
 ]
+kaggle = [
+    "kaggle>=1.6",
+]
 
 [project.scripts]
 afrinorm = "afrinorm.cli:app"
