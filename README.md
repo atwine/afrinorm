@@ -48,6 +48,35 @@ afrinorm restore --lang yor input.txt
 
 (Not yet implemented — model training is Phase 1.)
 
+## Status / roadmap
+
+Phases match [`docs/design.html`](docs/design.html) Section 7.
+
+- [x] **Phase 0 — Scoping & harness.** Eval harness (CER/WER/DER/WDER/BLEU/ChrF) built
+      and validated against real AfriADR data across all 5 languages. See
+      [VALIDATION.md](VALIDATION.md).
+- [ ] **Phase 1 — Baseline on AfriADR.** Fine-tune ByT5-small per language, train the
+      comparison baselines, run the complexity-profiling pass. Needs real GPU memory —
+      done on the A100 machine, not this repo's dev laptop.
+- [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
+- [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
+- [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
+
+## More
+
+- [`docs/design.html`](docs/design.html) — full problem statement, methodology, literature
+  grounding, dataset survey, and the phased build plan.
+- [VALIDATION.md](VALIDATION.md) — how the eval harness was validated, and the real numbers.
+- [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
+- [`handoff/HANDOFF.md`](handoff/HANDOFF.md) — running status log for switching between
+  agents (Claude / Devin) working on this repo; read this first if you're picking up
+  where someone else left off.
+
+## Branching
+
+`main` (production, PR-only) ← `staging` ← `development` ← feature branches. New work
+always branches off `development`; nothing merges upward without review.
+
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE).

@@ -9,9 +9,28 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (2) — Claude (Claude Code)
+
+**Branch:** `development` (housekeeping only — no new feature work this entry)
+
+**What changed:**
+- Merged and pushed `feature/phase0-eval-harness` → `development` (now at commit
+  `c20519e`). Phase 0 is fully live on `origin/development`, not just local.
+- Did a documentation pass across README, CHANGELOG, and this log to make sure nothing
+  reads as stale relative to the merged state (branch names, "not yet merged" language,
+  etc.) — see the entry below for the Phase 0 work itself, which is unedited/historical.
+
+**What's next:** unchanged — Phase 1 on the A100 machine. See the entry below for detail.
+
+**Open decisions / things to know:** unchanged from the entry below.
+
+---
+
 ## 2026-09-03 — Claude (Claude Code)
 
-**Branch:** `feature/phase0-eval-harness` (off `development`, not yet merged)
+**Branch:** `feature/phase0-eval-harness` (off `development` — merged and pushed as of the
+entry above; kept as-written below since it's a historical record of the branch state at
+the time this work was done, not a live status)
 
 **What changed — Phase 0 complete:**
 - Set up a project venv (`.venv/`, Python 3.12, **not** committed). CPU-only torch 2.7.1
