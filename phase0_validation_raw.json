@@ -1,179 +1,187 @@
 {
-  "bbj": {
-    "n_train": 2232,
-    "n_validation": 1133,
-    "n_test": 1430,
-    "diacritic_inventory": [
-      "̀",
-      "́",
-      "̂",
-      "̈",
-      "̌",
-      "̣",
-      "̧",
-      "̩",
-      "᷅",
-      "᷆"
-    ],
-    "diacritic_inventory_unicode_names": [
-      "COMBINING GRAVE ACCENT",
-      "COMBINING ACUTE ACCENT",
-      "COMBINING CIRCUMFLEX ACCENT",
-      "COMBINING DIAERESIS",
-      "COMBINING CARON",
-      "COMBINING DOT BELOW",
-      "COMBINING CEDILLA",
-      "COMBINING VERTICAL LINE BELOW",
-      "COMBINING GRAVE-MACRON",
-      "COMBINING MACRON-GRAVE"
-    ],
-    "noop_baseline": {
-      "cer": 0.18224276749983287,
-      "wer": 0.8625079567154679,
-      "der": 1.0,
-      "wder": 1.0,
-      "bleu": 10.11265408058033,
-      "chrf": 48.14113453723723
+  "results": {
+    "bbj": {
+      "n_train": 2232,
+      "n_validation": 1133,
+      "n_test": 1430,
+      "diacritic_inventory": [
+        "̀",
+        "́",
+        "̂",
+        "̈",
+        "̌",
+        "̣",
+        "̧",
+        "̩",
+        "᷅",
+        "᷆"
+      ],
+      "diacritic_inventory_unicode_names": [
+        "COMBINING GRAVE ACCENT",
+        "COMBINING ACUTE ACCENT",
+        "COMBINING CIRCUMFLEX ACCENT",
+        "COMBINING DIAERESIS",
+        "COMBINING CARON",
+        "COMBINING DOT BELOW",
+        "COMBINING CEDILLA",
+        "COMBINING VERTICAL LINE BELOW",
+        "COMBINING GRAVE-MACRON",
+        "COMBINING MACRON-GRAVE"
+      ],
+      "noop_baseline": {
+        "cer": 0.18224276749983287,
+        "wer": 0.8625079567154679,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 10.11265408058033,
+        "chrf": 48.14113453723723,
+        "skeleton_violation_rate": 0.0
+      }
+    },
+    "fon": {
+      "n_train": 2637,
+      "n_validation": 1227,
+      "n_test": 1579,
+      "diacritic_inventory": [
+        "̀",
+        "́",
+        "̂",
+        "̃",
+        "̄",
+        "̆",
+        "̈",
+        "̌",
+        "̣",
+        "̧",
+        "̰"
+      ],
+      "diacritic_inventory_unicode_names": [
+        "COMBINING GRAVE ACCENT",
+        "COMBINING ACUTE ACCENT",
+        "COMBINING CIRCUMFLEX ACCENT",
+        "COMBINING TILDE",
+        "COMBINING MACRON",
+        "COMBINING BREVE",
+        "COMBINING DIAERESIS",
+        "COMBINING CARON",
+        "COMBINING DOT BELOW",
+        "COMBINING CEDILLA",
+        "COMBINING TILDE BELOW"
+      ],
+      "noop_baseline": {
+        "cer": 0.17251444542863567,
+        "wer": 0.6288968824940048,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 13.35208781033767,
+        "chrf": 43.13176891601376,
+        "skeleton_violation_rate": 0.0
+      }
+    },
+    "ibo": {
+      "n_train": 6998,
+      "n_validation": 1500,
+      "n_test": 1500,
+      "diacritic_inventory": [
+        "̀",
+        "́",
+        "̂",
+        "̃",
+        "̄",
+        "̇",
+        "̊",
+        "̣"
+      ],
+      "diacritic_inventory_unicode_names": [
+        "COMBINING GRAVE ACCENT",
+        "COMBINING ACUTE ACCENT",
+        "COMBINING CIRCUMFLEX ACCENT",
+        "COMBINING TILDE",
+        "COMBINING MACRON",
+        "COMBINING DOT ABOVE",
+        "COMBINING RING ABOVE",
+        "COMBINING DOT BELOW"
+      ],
+      "noop_baseline": {
+        "cer": 0.09753171066163867,
+        "wer": 0.34782608695652173,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 38.81975606905152,
+        "chrf": 68.2807350435141,
+        "skeleton_violation_rate": 0.0
+      }
+    },
+    "wol": {
+      "n_train": 3360,
+      "n_validation": 1506,
+      "n_test": 1500,
+      "diacritic_inventory": [
+        "̀",
+        "́",
+        "̂",
+        "̃",
+        "̈",
+        "̧"
+      ],
+      "diacritic_inventory_unicode_names": [
+        "COMBINING GRAVE ACCENT",
+        "COMBINING ACUTE ACCENT",
+        "COMBINING CIRCUMFLEX ACCENT",
+        "COMBINING TILDE",
+        "COMBINING DIAERESIS",
+        "COMBINING CEDILLA"
+      ],
+      "noop_baseline": {
+        "cer": 0.04827475218893488,
+        "wer": 0.22254142512696864,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 57.853050545694224,
+        "chrf": 80.9625087885669,
+        "skeleton_violation_rate": 0.018
+      }
+    },
+    "yor": {
+      "n_train": 6644,
+      "n_validation": 1544,
+      "n_test": 1558,
+      "diacritic_inventory": [
+        "̀",
+        "́",
+        "̂",
+        "̃",
+        "̆",
+        "̈",
+        "̌",
+        "̣",
+        "̧",
+        "̨",
+        "̩"
+      ],
+      "diacritic_inventory_unicode_names": [
+        "COMBINING GRAVE ACCENT",
+        "COMBINING ACUTE ACCENT",
+        "COMBINING CIRCUMFLEX ACCENT",
+        "COMBINING TILDE",
+        "COMBINING BREVE",
+        "COMBINING DIAERESIS",
+        "COMBINING CARON",
+        "COMBINING DOT BELOW",
+        "COMBINING CEDILLA",
+        "COMBINING OGONEK",
+        "COMBINING VERTICAL LINE BELOW"
+      ],
+      "noop_baseline": {
+        "cer": 0.34230426023200833,
+        "wer": 0.8249359521776259,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 6.6918043145269355,
+        "chrf": 23.352863274699256,
+        "skeleton_violation_rate": 0.0025673940949935813
+      }
     }
   },
-  "fon": {
-    "n_train": 2637,
-    "n_validation": 1227,
-    "n_test": 1579,
-    "diacritic_inventory": [
-      "̀",
-      "́",
-      "̂",
-      "̃",
-      "̄",
-      "̆",
-      "̈",
-      "̌",
-      "̣",
-      "̧",
-      "̰"
-    ],
-    "diacritic_inventory_unicode_names": [
-      "COMBINING GRAVE ACCENT",
-      "COMBINING ACUTE ACCENT",
-      "COMBINING CIRCUMFLEX ACCENT",
-      "COMBINING TILDE",
-      "COMBINING MACRON",
-      "COMBINING BREVE",
-      "COMBINING DIAERESIS",
-      "COMBINING CARON",
-      "COMBINING DOT BELOW",
-      "COMBINING CEDILLA",
-      "COMBINING TILDE BELOW"
-    ],
-    "noop_baseline": {
-      "cer": 0.17251444542863567,
-      "wer": 0.6288968824940048,
-      "der": 1.0,
-      "wder": 1.0,
-      "bleu": 13.35208781033767,
-      "chrf": 43.13176891601376
-    }
-  },
-  "ibo": {
-    "n_train": 6998,
-    "n_validation": 1500,
-    "n_test": 1500,
-    "diacritic_inventory": [
-      "̀",
-      "́",
-      "̂",
-      "̃",
-      "̄",
-      "̇",
-      "̊",
-      "̣"
-    ],
-    "diacritic_inventory_unicode_names": [
-      "COMBINING GRAVE ACCENT",
-      "COMBINING ACUTE ACCENT",
-      "COMBINING CIRCUMFLEX ACCENT",
-      "COMBINING TILDE",
-      "COMBINING MACRON",
-      "COMBINING DOT ABOVE",
-      "COMBINING RING ABOVE",
-      "COMBINING DOT BELOW"
-    ],
-    "noop_baseline": {
-      "cer": 0.09753171066163867,
-      "wer": 0.34782608695652173,
-      "der": 1.0,
-      "wder": 1.0,
-      "bleu": 38.81975606905152,
-      "chrf": 68.2807350435141
-    }
-  },
-  "wol": {
-    "n_train": 3360,
-    "n_validation": 1506,
-    "n_test": 1500,
-    "diacritic_inventory": [
-      "̀",
-      "́",
-      "̂",
-      "̃",
-      "̈",
-      "̧"
-    ],
-    "diacritic_inventory_unicode_names": [
-      "COMBINING GRAVE ACCENT",
-      "COMBINING ACUTE ACCENT",
-      "COMBINING CIRCUMFLEX ACCENT",
-      "COMBINING TILDE",
-      "COMBINING DIAERESIS",
-      "COMBINING CEDILLA"
-    ],
-    "noop_baseline": {
-      "cer": 0.04827475218893488,
-      "wer": 0.22254142512696864,
-      "der": 1.0,
-      "wder": 1.0,
-      "bleu": 57.853050545694224,
-      "chrf": 80.9625087885669
-    }
-  },
-  "yor": {
-    "n_train": 6644,
-    "n_validation": 1544,
-    "n_test": 1558,
-    "diacritic_inventory": [
-      "̀",
-      "́",
-      "̂",
-      "̃",
-      "̆",
-      "̈",
-      "̌",
-      "̣",
-      "̧",
-      "̨",
-      "̩"
-    ],
-    "diacritic_inventory_unicode_names": [
-      "COMBINING GRAVE ACCENT",
-      "COMBINING ACUTE ACCENT",
-      "COMBINING CIRCUMFLEX ACCENT",
-      "COMBINING TILDE",
-      "COMBINING BREVE",
-      "COMBINING DIAERESIS",
-      "COMBINING CARON",
-      "COMBINING DOT BELOW",
-      "COMBINING CEDILLA",
-      "COMBINING OGONEK",
-      "COMBINING VERTICAL LINE BELOW"
-    ],
-    "noop_baseline": {
-      "cer": 0.34230426023200833,
-      "wer": 0.8249359521776259,
-      "der": 1.0,
-      "wder": 1.0,
-      "bleu": 6.6918043145269355,
-      "chrf": 23.352863274699256
-    }
-  }
+  "errors": {}
 }

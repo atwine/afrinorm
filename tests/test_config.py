@@ -67,6 +67,26 @@ def test_non_bool_skeleton_preserving_raises(tmp_path: Path):
         load_language_config(p)
 
 
+def test_string_diacritic_inventory_raises_instead_of_silently_splitting(tmp_path: Path):
+    # Regression test (code review finding): a YAML string scalar where a list
+    # was intended used to silently coerce via tuple("ab") -> ('a', 'b') with
+    # no error at all. Must now raise instead of loading a corrupted config.
+    data = dict(VALID_CONFIG, diacritic_inventory="ab")
+    p = _write_yaml(tmp_path / "bad.yaml", data)
+    with pytest.raises(LanguageConfigError, match="diacritic_inventory must be a list"):
+        load_language_config(p)
+
+
+def test_string_eval_metrics_raises_with_clear_message(tmp_path: Path):
+    # A bare string like "cer" used to raise too (via the unknown-metrics check
+    # on tuple("cer") -> ('c','e','r')), but with a confusing message that
+    # didn't diagnose the real problem. Must now raise a clear, specific error.
+    data = dict(VALID_CONFIG, eval_metrics="cer")
+    p = _write_yaml(tmp_path / "bad.yaml", data)
+    with pytest.raises(LanguageConfigError, match="eval_metrics must be a list"):
+        load_language_config(p)
+
+
 def test_load_all_skips_template_and_keys_by_iso_code(tmp_path: Path):
     _write_yaml(tmp_path / "yor.yaml", VALID_CONFIG)
     igbo = dict(VALID_CONFIG, language="igbo", iso_code="ibo")

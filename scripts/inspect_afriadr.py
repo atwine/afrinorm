@@ -23,46 +23,54 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from afrinorm.data.afriadr import LANGUAGES, load_split
-from afrinorm.eval.metrics import evaluate_all
+from afrinorm.eval.metrics import diacritic_marks_in_use, evaluate_all
 
-
-def diacritic_inventory(texts: list[str]) -> list[str]:
-    """Scan a list of strings and return the sorted set of combining Unicode
-    marks in use, as a list of single-character strings (NFD decomposed).
-    """
-    marks: set[str] = set()
-    for text in texts:
-        for ch in unicodedata.normalize("NFD", text):
-            if unicodedata.combining(ch):
-                marks.add(ch)
-    return sorted(marks)
+# (metric_key, display_label, scale_note) -- explicit so VALIDATION.md never
+# leaves a reader guessing whether a number is a 0-1 fraction or a 0-100 score.
+METRIC_DISPLAY = [
+    ("cer", "CER", "0-1, lower is better"),
+    ("wer", "WER", "0-1, lower is better"),
+    ("der", "DER", "0-1, lower is better"),
+    ("wder", "WDER", "0-1, lower is better"),
+    ("skeleton_violation_rate", "Skeleton violation rate", "0-1, diagnostic only, see docs/design.html Section 4.1"),
+    ("bleu", "BLEU", "0-100, higher is better"),
+    ("chrf", "ChrF", "0-100, higher is better"),
+]
 
 
 def main() -> None:
     results = {}
+    errors = {}
+
     for lang in LANGUAGES:
-        train = load_split(lang, "train")
-        val = load_split(lang, "validation")
-        test = load_split(lang, "test")
+        try:
+            train = load_split(lang, "train")
+            val = load_split(lang, "validation")
+            test = load_split(lang, "test")
 
-        all_targets = [ex.target for ex in (*train, *val, *test)]
-        inventory = diacritic_inventory(all_targets)
+            all_targets = [ex.target for ex in (*train, *val, *test)]
+            inventory = diacritic_marks_in_use(all_targets)
 
-        # "No-op" baseline: hypothesis is the undiacritized text, unchanged.
-        refs = [ex.target for ex in test]
-        hyps = [ex.text for ex in test]
-        noop_scores = evaluate_all(refs, hyps)
+            # "No-op" baseline: hypothesis is the undiacritized text, unchanged.
+            refs = [ex.target for ex in test]
+            hyps = [ex.text for ex in test]
+            noop_scores = evaluate_all(refs, hyps)
 
-        results[lang] = {
-            "n_train": len(train),
-            "n_validation": len(val),
-            "n_test": len(test),
-            "diacritic_inventory": inventory,
-            "diacritic_inventory_unicode_names": [
-                unicodedata.name(m, "UNKNOWN") for m in inventory
-            ],
-            "noop_baseline": noop_scores,
-        }
+            results[lang] = {
+                "n_train": len(train),
+                "n_validation": len(val),
+                "n_test": len(test),
+                "diacritic_inventory": inventory,
+                "diacritic_inventory_unicode_names": [
+                    unicodedata.name(m, "UNKNOWN") for m in inventory
+                ],
+                "noop_baseline": noop_scores,
+            }
+        except Exception as exc:  # noqa: BLE001 -- deliberately broad: one
+            # language's failure (network hiccup, malformed row, empty split)
+            # must not lose every other language's already-computed results.
+            errors[lang] = f"{type(exc).__name__}: {exc}"
+            print(f"WARNING: {lang} failed, continuing with remaining languages: {errors[lang]}")
 
     out_path = Path(__file__).parent.parent / "VALIDATION.md"
     lines = [
@@ -90,10 +98,26 @@ def main() -> None:
         lines.append(
             "- **No-op baseline** (hypothesis = undiacritized input, completely "
             "unchanged) on the real test set — this should score badly, and "
-            "does; it's a sanity floor, not a target:"
+            "does; it's a sanity floor, not a target. Scale noted per metric "
+            "since CER/WER/DER/WDER are 0-1 fractions but BLEU/ChrF are 0-100:"
         )
-        for metric, value in r["noop_baseline"].items():
-            lines.append(f"  - {metric.upper()}: {value:.4f}")
+        for key, label, scale in METRIC_DISPLAY:
+            value = r["noop_baseline"].get(key)
+            if value is not None:
+                lines.append(f"  - {label} ({scale}): {value:.4f}")
+        lines.append("")
+
+    if errors:
+        lines.append("## Languages that failed this run")
+        lines.append("")
+        lines.append(
+            "The languages below raised an error and are excluded from the results "
+            "above; everything else still completed and is reported normally rather "
+            "than the whole run being lost to one failure."
+        )
+        lines.append("")
+        for lang, msg in errors.items():
+            lines.append(f"- `{lang}`: {msg}")
         lines.append("")
 
     lines.append("## What this validates")
@@ -110,6 +134,24 @@ def main() -> None:
         "real, falsifiable check the harness could have failed."
     )
     lines.append(
+        "- The no-op baseline's skeleton_violation_rate is 0 for bbj/fon/ibo, and "
+        "near-zero for wol (1.8%) and yor (0.26%) -- not exactly 0 everywhere, and "
+        "that gap is itself a real finding, not a diagnostic bug. It's fully "
+        "explained by two source-data encoding inconsistencies between AfriADR's "
+        "`text` and `target` columns, neither related to diacritics: bbj/fon/ibo "
+        "originally showed violations too, traced to U+00A0 (non-breaking space) "
+        "in `target` vs a plain space in `text` -- now normalized in "
+        "_to_letter_units, which is why those three read exactly 0. The residual "
+        "wol/yor violations are a different cause (U+2026 ellipsis in `target` vs "
+        "literal \"...\" in `text`) that was not normalized, a deliberate scope "
+        "decision rather than an oversight -- fixing it would require expanding "
+        "one letter-unit into several during alignment, materially more complex "
+        "than the whitespace fix, for a residual affecting under 2% of rows. "
+        "Revisit if Phase 1 model outputs make this material; for now it's a "
+        "documented, understood, and small known gap. This diagnostic gets more "
+        "useful once real model hypotheses (Phase 1) are scored instead of a no-op."
+    )
+    lines.append(
         "- See tests/test_metrics.py for the deterministic, hand-computed unit tests "
         "that validate each metric formula independent of any real data."
     )
@@ -119,7 +161,10 @@ def main() -> None:
 
     # Also dump raw JSON for anything that wants to consume the numbers programmatically.
     json_path = Path(__file__).parent.parent / "phase0_validation_raw.json"
-    json_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    json_path.write_text(
+        json.dumps({"results": results, "errors": errors}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     print(f"Wrote {json_path}")
 
 

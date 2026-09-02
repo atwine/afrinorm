@@ -43,12 +43,28 @@ class LanguageConfig:
                 f"must be one of {sorted(VALID_SOURCE_CORPORA)}"
             )
 
-        eval_metrics = tuple(data.get("eval_metrics", []))
+        raw_eval_metrics = data.get("eval_metrics", [])
+        if not isinstance(raw_eval_metrics, list):
+            raise LanguageConfigError(
+                f"eval_metrics must be a list, got {type(raw_eval_metrics).__name__}{where} "
+                f"(a bare string like 'cer' silently splits into per-character entries "
+                f"if not caught here — did you mean [{raw_eval_metrics!r}]?)"
+            )
+        eval_metrics = tuple(raw_eval_metrics)
         unknown_metrics = set(eval_metrics) - VALID_EVAL_METRICS
         if unknown_metrics:
             raise LanguageConfigError(
                 f"Unknown eval_metrics {sorted(unknown_metrics)}{where}; "
                 f"must be a subset of {sorted(VALID_EVAL_METRICS)}"
+            )
+
+        raw_diacritic_inventory = data.get("diacritic_inventory", [])
+        if not isinstance(raw_diacritic_inventory, list):
+            raise LanguageConfigError(
+                f"diacritic_inventory must be a list, got "
+                f"{type(raw_diacritic_inventory).__name__}{where} (a bare string silently "
+                f"splits into individual characters if not caught here — did you mean "
+                f"[{raw_diacritic_inventory!r}]?)"
             )
 
         if not isinstance(data["skeleton_preserving"], bool):
@@ -58,7 +74,7 @@ class LanguageConfig:
             language=data["language"],
             iso_code=data["iso_code"],
             script=data["script"],
-            diacritic_inventory=tuple(data.get("diacritic_inventory", [])),
+            diacritic_inventory=tuple(raw_diacritic_inventory),
             source_corpus=source_corpus,
             skeleton_preserving=data["skeleton_preserving"],
             eval_metrics=eval_metrics,

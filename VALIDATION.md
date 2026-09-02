@@ -23,13 +23,14 @@ column across train+validation+test, not assumed from the paper.
   - `U+1DC5` COMBINING GRAVE-MACRON
   - `U+1DC6` COMBINING MACRON-GRAVE
 
-- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target:
-  - CER: 0.1822
-  - WER: 0.8625
-  - DER: 1.0000
-  - WDER: 1.0000
-  - BLEU: 10.1127
-  - CHRF: 48.1411
+- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target. Scale noted per metric since CER/WER/DER/WDER are 0-1 fractions but BLEU/ChrF are 0-100:
+  - CER (0-1, lower is better): 0.1822
+  - WER (0-1, lower is better): 0.8625
+  - DER (0-1, lower is better): 1.0000
+  - WDER (0-1, lower is better): 1.0000
+  - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0000
+  - BLEU (0-100, higher is better): 10.1127
+  - ChrF (0-100, higher is better): 48.1411
 
 ### `fon`
 
@@ -47,13 +48,14 @@ column across train+validation+test, not assumed from the paper.
   - `U+0327` COMBINING CEDILLA
   - `U+0330` COMBINING TILDE BELOW
 
-- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target:
-  - CER: 0.1725
-  - WER: 0.6289
-  - DER: 1.0000
-  - WDER: 1.0000
-  - BLEU: 13.3521
-  - CHRF: 43.1318
+- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target. Scale noted per metric since CER/WER/DER/WDER are 0-1 fractions but BLEU/ChrF are 0-100:
+  - CER (0-1, lower is better): 0.1725
+  - WER (0-1, lower is better): 0.6289
+  - DER (0-1, lower is better): 1.0000
+  - WDER (0-1, lower is better): 1.0000
+  - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0000
+  - BLEU (0-100, higher is better): 13.3521
+  - ChrF (0-100, higher is better): 43.1318
 
 ### `ibo`
 
@@ -68,13 +70,14 @@ column across train+validation+test, not assumed from the paper.
   - `U+030A` COMBINING RING ABOVE
   - `U+0323` COMBINING DOT BELOW
 
-- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target:
-  - CER: 0.0975
-  - WER: 0.3478
-  - DER: 1.0000
-  - WDER: 1.0000
-  - BLEU: 38.8198
-  - CHRF: 68.2807
+- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target. Scale noted per metric since CER/WER/DER/WDER are 0-1 fractions but BLEU/ChrF are 0-100:
+  - CER (0-1, lower is better): 0.0975
+  - WER (0-1, lower is better): 0.3478
+  - DER (0-1, lower is better): 1.0000
+  - WDER (0-1, lower is better): 1.0000
+  - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0000
+  - BLEU (0-100, higher is better): 38.8198
+  - ChrF (0-100, higher is better): 68.2807
 
 ### `wol`
 
@@ -87,13 +90,14 @@ column across train+validation+test, not assumed from the paper.
   - `U+0308` COMBINING DIAERESIS
   - `U+0327` COMBINING CEDILLA
 
-- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target:
-  - CER: 0.0483
-  - WER: 0.2225
-  - DER: 1.0000
-  - WDER: 1.0000
-  - BLEU: 57.8531
-  - CHRF: 80.9625
+- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target. Scale noted per metric since CER/WER/DER/WDER are 0-1 fractions but BLEU/ChrF are 0-100:
+  - CER (0-1, lower is better): 0.0483
+  - WER (0-1, lower is better): 0.2225
+  - DER (0-1, lower is better): 1.0000
+  - WDER (0-1, lower is better): 1.0000
+  - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0180
+  - BLEU (0-100, higher is better): 57.8531
+  - ChrF (0-100, higher is better): 80.9625
 
 ### `yor`
 
@@ -111,16 +115,18 @@ column across train+validation+test, not assumed from the paper.
   - `U+0328` COMBINING OGONEK
   - `U+0329` COMBINING VERTICAL LINE BELOW
 
-- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target:
-  - CER: 0.3423
-  - WER: 0.8249
-  - DER: 1.0000
-  - WDER: 1.0000
-  - BLEU: 6.6918
-  - CHRF: 23.3529
+- **No-op baseline** (hypothesis = undiacritized input, completely unchanged) on the real test set — this should score badly, and does; it's a sanity floor, not a target. Scale noted per metric since CER/WER/DER/WDER are 0-1 fractions but BLEU/ChrF are 0-100:
+  - CER (0-1, lower is better): 0.3423
+  - WER (0-1, lower is better): 0.8249
+  - DER (0-1, lower is better): 1.0000
+  - WDER (0-1, lower is better): 1.0000
+  - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0026
+  - BLEU (0-100, higher is better): 6.6918
+  - ChrF (0-100, higher is better): 23.3529
 
 ## What this validates
 
 - The eval harness runs end-to-end against real, non-synthetic data across all 5 AfriADR languages without errors.
 - The no-op baseline's DER is high (it never restores anything) while its CER is well below 100% (it still gets every non-diacritic character right, since text and target share the same base letters) -- exactly the pattern the skeleton-preservation assumption in Section 4.2 predicts, which is a real, falsifiable check the harness could have failed.
+- The no-op baseline's skeleton_violation_rate is 0 for bbj/fon/ibo, and near-zero for wol (1.8%) and yor (0.26%) -- not exactly 0 everywhere, and that gap is itself a real finding, not a diagnostic bug. It's fully explained by two source-data encoding inconsistencies between AfriADR's `text` and `target` columns, neither related to diacritics: bbj/fon/ibo originally showed violations too, traced to U+00A0 (non-breaking space) in `target` vs a plain space in `text` -- now normalized in _to_letter_units, which is why those three read exactly 0. The residual wol/yor violations are a different cause (U+2026 ellipsis in `target` vs literal "..." in `text`) that was not normalized, a deliberate scope decision rather than an oversight -- fixing it would require expanding one letter-unit into several during alignment, materially more complex than the whitespace fix, for a residual affecting under 2% of rows. Revisit if Phase 1 model outputs make this material; for now it's a documented, understood, and small known gap. This diagnostic gets more useful once real model hypotheses (Phase 1) are scored instead of a no-op.
 - See tests/test_metrics.py for the deterministic, hand-computed unit tests that validate each metric formula independent of any real data.

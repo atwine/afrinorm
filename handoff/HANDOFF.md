@@ -9,6 +9,47 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (3) — Claude (Claude Code)
+
+**Branch:** `fix/phase0-code-review-findings` (off `development`, not yet merged)
+
+**What changed:**
+- Ran an 8-angle code review (`staging..development`) before that diff could promote toward
+  `main`, per the standing branching rules — 8 findings reported (6 CONFIRMED, 2 PLAUSIBLE),
+  all fixed. See CHANGELOG's "Fixed" section for the full list; highlights: a silently-discarded
+  orphan combining mark, a silent length-mismatch truncation in DER/WDER, unvalidated config
+  fields that silently corrupted instead of raising, duplicated diacritic-scanning logic between
+  `metrics.py` and the inspection script (now one shared public function), redundant per-pair
+  computation in `evaluate_all` (now one shared pass), and no error resilience in the inspection
+  script's main loop (one language failing used to lose every language's results).
+- Added `skeleton_violation_rate` as a new diagnostic in `evaluate_all`'s output — surfaces how
+  often DER/WDER hit the known over-penalization edge case, rather than that risk staying silent.
+- **That new diagnostic immediately found two real, previously-invisible AfriADR data-quality
+  issues** on live data, not synthetic: bbj/fon/ibo's `target` column used U+00A0 (non-breaking
+  space) where `text` used a plain space at the same position — fixed by normalizing whitespace
+  variants in `_to_letter_units`. wol/yor have a smaller residual (U+2026 ellipsis vs literal
+  `"..."`, ~1.8%/0.26% of rows) — documented as a known, understood, deliberately-not-fixed gap
+  in `VALIDATION.md` rather than either silently ignored or over-engineered away.
+- All 29 tests pass (up from 22), `ruff check` clean, `scripts/inspect_afriadr.py` re-run
+  end-to-end against live data with the fixes in place — `VALIDATION.md` and
+  `phase0_validation_raw.json` regenerated.
+
+**What's next:** merge this into `development` (pending user go-ahead), then continue the
+promotion workflow: `development` → `staging` (already reviewed via this pass) → a second,
+independent review (`open-code-review-delegate`) right before → PR `staging` → `main`, merge
+only on the user's explicit approval. Then Phase 1 (see the entry below).
+
+**Open decisions / things to know:**
+- The wol/yor ellipsis-encoding gap is a real, if small, residual — worth a look before Phase 1
+  scores real model hypotheses on those two languages if it turns out to matter more once
+  hypotheses (not a no-op) are involved.
+- GPU research done separately (Kaggle vs Colab for Phase 1) — see the user-facing summary in
+  this session; not written into this repo since it's an infra decision, not code, but worth a
+  note here so it isn't lost: recommendation was Kaggle's `kaggle kernels push/status/output`
+  API over Colab, since Colab has no mature first-party headless path yet.
+
+---
+
 ## 2026-09-03 (2) — Claude (Claude Code)
 
 **Branch:** `development` (housekeeping only — no new feature work this entry)
