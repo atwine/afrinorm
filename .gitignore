@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+.env
+
+# uv
+# (uv.lock IS committed intentionally — remove this line if you decide not to track it)
+
+# Data & model artifacts — never commit raw data or trained weights
+data/
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.safetensors
+outputs/
+checkpoints/
+
+# HuggingFace / torch caches
+.cache/
+~/.cache/huggingface/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
