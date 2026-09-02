@@ -9,6 +9,28 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-02 (2) — Claude (Claude Code)
+
+**Branch:** `development` (no branch work this entry — repo housekeeping only)
+
+**What changed:**
+- Corrected the branch model. It's `development` → `staging` → `main`, not just
+  `development` → `main` as originally set up — `staging` was missing. Added it (branched
+  off `development`, pushed to `origin/staging`). All three branches currently point at the
+  same commit (the scaffolding commit) since nothing has diverged yet.
+- Repo pushed to GitHub: https://github.com/atwine/afrinorm (private). Default branch is
+  `main`. `gh` auth needed a scope refresh (`workflow`) to push `.github/workflows/` — done.
+
+**What's next:** unchanged — Phase 0 (pull AfriADR, build the eval harness). See the entry
+below for full detail.
+
+**Open decisions / things to know:**
+- Branching rule, now accurate: new work branches off `development`, gets reviewed, merges
+  to `development`. Promotion `development` → `staging` → `main` happens later, each step
+  needs the user's explicit go-ahead — never push any of the three directly.
+
+---
+
 ## 2026-09-02 — Claude (Claude Code)
 
 **Branch:** `feature/project-scaffolding` (off `development`, not yet merged)
