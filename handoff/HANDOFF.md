@@ -9,6 +9,33 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (7) — Claude (Claude Code) — IN PROGRESS, real training running now
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged — code
+committed, but results aren't in yet, don't merge until they are)
+
+**What changed:**
+- Added `scripts/kaggle/train/` — the real Phase 1 training kernel: full AfriADR
+  train/val/test splits (no caps), all 5 languages, 5 epochs each, in one kernel run.
+  Built on the exact pattern `train_smoke/` proved: per-language try/except, incremental
+  results-writing after each language, checkpoints on Kaggle (not auto-pulled).
+- **A real training run is live on Kaggle right now**, launched via `run_kernel.py`
+  with a 600-minute local timeout and `--output-file-pattern` so only small text/log/json
+  comes back automatically. Estimated several hours (rough math from the smoke test's
+  per-step timing: ~4-8 hours for all 5 languages combined).
+
+**If you're picking this up before it finishes:** don't launch a second training kernel
+in parallel — check `kaggle kernels status atwine/afrinorm-train` first. If it's still
+running, wait for it or check `scripts/kaggle/train/output/train_all_results.json` (if a
+prior pull captured it) for whatever's completed so far — results are written after each
+language, not just at the end, so partial progress isn't lost even if the kernel times out.
+
+**What's next once results land:** write a PHASE1_TRAINING_RESULTS.md (same rigor as
+PHASE1_SMOKE_TEST.md), read the sample predictions before trusting the metrics alone,
+then decide whether any language needs more epochs before moving on to the baselines.
+
+---
+
 ## 2026-09-03 (6) — Claude (Claude Code)
 
 **Branch:** `feature/phase1-byt5-training` (off `development`, not yet merged)
