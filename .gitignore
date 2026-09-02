@@ -11,6 +11,14 @@ dist/
 venv/
 .env
 
+# Credentials — never commit these. kaggle.json belongs in ~/.kaggle/, not here,
+# but this is a safety net in case it's ever downloaded into the repo by habit.
+kaggle.json
+*_credentials.json
+credentials.json
+*.pem
+*.key
+
 # uv
 # (uv.lock IS committed intentionally — remove this line if you decide not to track it)
 
