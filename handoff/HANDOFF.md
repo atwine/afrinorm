@@ -9,6 +9,64 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (9) — Claude (Claude Code) — case-artifact hypothesis corrected
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Entry (8) below flagged the case-inconsistency artifact as "the single highest-leverage
+  next investigation" for DER. Actually investigated it now, and the earlier read doesn't
+  hold: reused the real production scoring code (`_to_letter_units`, the same
+  `SequenceMatcher` alignment `compute_der` uses) to classify every skeleton-violation span
+  in the real `wol`/`yor` test predictions as either purely a case difference or a genuine
+  divergence. On a 10-sentence sample, case-only spans account for a small minority of the
+  diacritic-error positions actually swept into DER (0% for `wol`, ~4% for `yor`) — most of
+  the inflation is real model mistakes. A high `skeleton_violation_rate` mostly just means
+  "the model made *some* mistake in this sentence," which is true almost always for reasons
+  unrelated to case.
+- A more concrete, previously-unnoticed lead surfaced from the same predictions: **several
+  `yor` outputs are truncated mid-sentence**, well short of the reference. Plausibly
+  `max_length=256` (bytes, in `src/afrinorm/models/byt5.py`) is too tight for Yorùbá, whose
+  diacritics push UTF-8 byte length up faster per character than the other 4 languages.
+  Not yet confirmed as the root cause — flagged as the better next thing to check, ahead of
+  the case artifact.
+- Corrected the claim everywhere it had been stated: `PHASE1_TRAINING_RESULTS.md`,
+  `README.md`, `CHANGELOG.md`, `docs/PRESENTATION.md`, `docs/presentation.html` (republished
+  to the same artifact URL).
+- Launched `scripts/kaggle/rescore/` — a new, training-free Kaggle kernel that reloads the
+  two already-trained checkpoints (via `kernel_sources: ["atwine/afrinorm-train"]`, no
+  retraining) and reruns this same case-only vs. real-divergence classification across the
+  FULL test sets (1500 `wol`, 1558 `yor`) instead of the 10-sentence sample, plus a
+  truncation-rate check. Running as of this entry — pull `rescore_results.json` via
+  `run_kernel.py`'s pattern once complete and update the docs above with the real percentage
+  in place of the sample-based estimate.
+- User raised a real scope question mid-investigation: is this project about the *tool*
+  (build a working, honest pipeline — garbage in, garbage out is not our problem) or about
+  chasing result accuracy indefinitely? Landed on: the eval harness (`metrics.py`) is our own
+  code, not the user's data — miscalibration in it is in-scope to fix (it's the actual Phase 0
+  deliverable). Open-ended chasing of *why the model underperforms* (baselines, complexity
+  profiling, etc.) is the part that should stay bounded and decided per-topic, not pursued by
+  default.
+
+**What's next:**
+1. Pull `scripts/kaggle/rescore/` results once the kernel completes; replace the sample-based
+   estimate in `PHASE1_TRAINING_RESULTS.md` (and the other docs) with the real full-test-set
+   percentage.
+2. Investigate the `yor` truncation pattern (`max_length` vs. actual byte-length distribution
+   of `yor` references) — now the more promising lead than the case artifact.
+3. Train the BiLSTM-CRF and zero-shot-LLM baselines for a real comparison point (still not
+   started).
+4. Run the Cohen et al. complexity-profiling pass (still not started).
+
+**Open decisions / things to know:**
+- `scripts/kaggle/rescore/` may still be running when this is read — check
+  `kaggle kernels status atwine/afrinorm-rescore` before assuming it's done.
+- This branch (`feature/phase1-full-training`) still hasn't been presented to the user for a
+  merge-to-`development` decision — substantial work has landed since Phase 0's promotion to
+  `staging`/`main`, none of it promoted past `development` yet.
+
+---
+
 ## 2026-09-03 (8) — Claude (Claude Code) — real training complete, results in
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)

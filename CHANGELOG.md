@@ -106,14 +106,18 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   data as Igbo but performs like the smallest languages. Diacritic density (Yorùbá has the
   highest no-op CER of all 5, per Phase 0) is a more likely factor, flagged as an open
   question rather than assumed.
-- **A real, connecting finding**: the recurring random-capitalization artifact seen across
-  every training run so far isn't cosmetic. Confirmed directly: a pure case difference alone
-  registers as a "skeleton violation" in the eval harness (NFD decomposition treats
-  uppercase/lowercase as different base characters), and `skeleton_violation_rate` jumped to
-  87-97% for every language post-training. Per the known DER over-penalization limitation
-  already documented in `metrics.py`, this means the DER numbers above are likely somewhat
-  pessimistic across the board — fixing the case artifact is now the top candidate for the
-  single highest-leverage next improvement.
+- **The recurring random-capitalization artifact was investigated and measured, not just
+  flagged.** A pure case difference alone does register as a "skeleton violation" in the eval
+  harness (NFD decomposition treats uppercase/lowercase as different base characters), and
+  `skeleton_violation_rate` jumped to 87-97% for every language post-training — but measuring
+  the actual real predictions (reusing the production alignment code, classifying each
+  divergence as case-only vs. genuine) showed case differences account for only a small
+  fraction of the diacritic-error positions counted against the model. Most of the inflation
+  comes from real mistakes, and for `yor` specifically several outputs are truncated
+  mid-sentence — a `max_length=256`-byte cap that's plausibly too tight for Yorùbá's heavier
+  diacritic byte-density is now the more concrete lead, ahead of the case artifact. A
+  full-test-set confirmation (not just the sample used for this finding) is running via
+  `scripts/kaggle/rescore/`, an inference-only rerun of the saved checkpoints.
 
 ### Fixed (found while building the above)
 

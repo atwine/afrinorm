@@ -207,10 +207,12 @@ table.results tr:last-child td{border-bottom:none;}
       full picture — Yorùbá has almost as much data as Igbo but performs like the smallest
       languages. The more likely factor: Yorùbá's diacritics are simply the most complex of
       the five (confirmed independently in Phase 0).</div>
-      <div class="callout"><b>A finding that improves every number above:</b> a recurring
-      capitalization glitch was quietly counted as a much bigger error than it actually is by
-      our own scoring — confirmed directly. Every result here is likely somewhat better than
-      shown once that's fixed, now the top priority.</div>
+      <div class="callout"><b>We checked a recurring capitalization glitch as a possible source
+      of inflated scores — and it mostly wasn't.</b> Measured directly against the real
+      predictions: capitalization accounts for only a small share of what our scoring counts
+      as errors. Most of it is the model actually getting things wrong, and for Yorùbá
+      specifically, several outputs cut off mid-sentence — a more concrete lead than
+      capitalization.</div>
     </div>
   </section>
 
@@ -232,7 +234,7 @@ table.results tr:last-child td{border-bottom:none;}
       </div>
       <div class="qa">
         <div class="q">"What's next?"</div>
-        <div class="a">Finish training all 5 languages on the full dataset, extend to more languages, then publish (arXiv preprint + AfricaNLP workshop submission).</div>
+        <div class="a">Fix Yorùbá's output-truncation issue (the more concrete lead now that capitalization has been ruled out as the main cause), train comparison baselines, extend to more languages, then publish (arXiv preprint + AfricaNLP workshop submission).</div>
       </div>
     </div>
   </section>

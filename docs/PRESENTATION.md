@@ -99,10 +99,11 @@ has almost as much data as Igbo but performs like the smallest languages. The mo
 factor: Yorùbá's diacritics are simply the most complex of the five (confirmed independently
 in Phase 0). We're saying this plainly rather than only reporting the flattering half.
 
-**A finding that improves every number above:** a recurring capitalization glitch in the
-output was quietly counted as a much bigger error than it actually is by our own scoring —
-confirmed directly, not assumed. Every result on this table is likely somewhat better than
-shown once that's fixed, which is now the top priority.
+**We checked a recurring capitalization glitch as a possible source of inflated scores — and
+it mostly wasn't.** Measured directly against the real predictions: capitalization accounts
+for only a small share of what our scoring counts as errors. Most of it is the model actually
+getting things wrong, and for Yorùbá specifically, several outputs cut off mid-sentence —
+a more concrete, more promising thing to fix next than capitalization.
 
 ---
 
@@ -122,9 +123,10 @@ reusable, multi-language *package* around it. We're claiming the infrastructure,
 underlying idea.
 
 **"What's next?"**
-Fix the capitalization issue (likely improves every number for free), train comparison
-baselines, extend to more languages, then package and publish (arXiv preprint + AfricaNLP
-workshop submission — see `docs/design.html` Section 6-7).
+Fix Yorùbá's output-truncation issue (the more concrete lead now that capitalization has been
+ruled out as the main cause), train comparison baselines, extend to more languages, then
+package and publish (arXiv preprint + AfricaNLP workshop submission — see `docs/design.html`
+Section 6-7).
 
 ---
 

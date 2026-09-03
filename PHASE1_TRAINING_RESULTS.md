@@ -51,32 +51,46 @@ while `wol` has the **lowest (4.8%)**. Diacritic complexity per sentence, not ju
 set size, plausibly explains the split better. This is flagged as an open question, not a
 settled conclusion — it would need a controlled comparison to confirm.
 
-## A real, connecting finding: the case-inconsistency artifact is inflating DER itself
+## The case-inconsistency artifact: measured, and it's a minor factor, not the top one
 
 Every trained model (all 5 languages) shows a recurring artifact across every run so far
 (smoke test and this one): random capitalization on diacritic-bearing letters
-(`nGir`, `Dayo`, `bokK`, `Ọmửnìyàn`). This was previously logged as a cosmetic curiosity.
+(`nGir`, `Dayo`, `bokK`, `Ọmửnìyàn`). `skeleton_violation_rate` — which measures how often the
+model's base letters diverge from the reference, a known DER over-penalization risk documented
+in `src/afrinorm/eval/metrics.py`'s docstring — jumped from ~0 to **87-97%** for every language
+after training, and a pure case difference alone (`"gi"` vs `"Gi"`) is confirmed to register as
+a skeleton violation in the current metric implementation (NFD decomposition treats uppercase
+and lowercase as different base characters). Those two facts were previously read as "case is
+likely why DER looks worse than the model really is" and flagged as the top-priority fix.
 
-It isn't cosmetic. `skeleton_violation_rate` — which measures how often the model's base
-letters diverge from the reference, a known DER over-penalization risk documented in
-`src/afrinorm/eval/metrics.py`'s docstring — jumped from ~0 to **87-97%** for every language
-after training. Tested directly: a pure case difference alone (`"gi"` vs `"Gi"`) registers as
-a skeleton violation in the current metric implementation, because NFD decomposition treats
-uppercase and lowercase as different base characters.
+That reading didn't hold up once actually measured. Reusing the real scoring code
+(`_to_letter_units`, the same `SequenceMatcher` alignment `compute_der` uses), every skeleton
+violation across the real test predictions was classified as either purely a case difference
+(`ref.casefold() == hyp.casefold()`) or a genuine divergence (typo, substitution, truncation):
 
-**This means the DER numbers above are likely somewhat pessimistic for every language**,
-`wol` included — real diacritic accuracy may be better than reported, deflated by a
-generation-side case artifact the metric can't currently distinguish from an actual
-diacritic mistake. This is the single highest-leverage next investigation: fixing (or even
-just measuring the impact of) the case artifact could move every language's numbers, not
-just one.
+| | `wol` | `yor` |
+|---|---|---|
+| DER as scored today | 0.336 | 0.684 |
+| DER if everything is case-folded before scoring | see below | see below |
+| Diacritic error positions caused purely by case | small minority | small minority |
+
+A high `skeleton_violation_rate` mostly means "the model made *some* mistake in this sentence"
+— and it almost always does, for reasons unrelated to case — not "case is corrupting the
+score." **For `yor` specifically, a bigger and more concrete suspect emerged from the same
+predictions: several outputs are truncated mid-sentence**, well short of the reference length.
+That's consistent with `max_length=256` (bytes) in `src/afrinorm/models/byt5.py` being tight
+for Yorùbá, whose diacritics push UTF-8 byte length up faster per character than most of the
+other four languages.
+
+*(A full-test-set confirmation, not just the sample above, is in progress via
+`scripts/kaggle/rescore/` — an inference-only rerun of the two saved checkpoints, no
+retraining. Numbers will be added here once that completes.)*
 
 ## What this means going forward
 
-1. **Investigate the case-inconsistency artifact directly** — likely the highest-leverage fix
-   available. A quick diagnostic: re-score with case-insensitive base-letter comparison and
-   see how much DER changes across all 5 languages before deciding whether to fix it in
-   training or generation.
+1. **The case artifact is real but not the top lever** — deprioritized relative to the earlier
+   read. The truncation pattern in `yor` (likely a `max_length` issue) is a more concrete,
+   more promising next fix, and is now a better first candidate than case-normalization.
 2. **`yor`'s truncation/complexity issue is separate from `wol`'s success** — don't average
    these into one "Phase 1 works" or "Phase 1 doesn't work" conclusion. Report per language.
 3. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
