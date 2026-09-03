@@ -31,7 +31,15 @@ from transformers import (
 from afrinorm.data.afriadr import AfriADRExample
 
 DEFAULT_MODEL_NAME = "google/byt5-small"
-DEFAULT_MAX_LENGTH = 256  # bytes; AfriADR sentences are short (see VALIDATION.md)
+# bytes (ByT5 is byte-level, so this is also the token budget). 256 was the original
+# assumption ("AfriADR sentences are short", see VALIDATION.md) but measuring the real
+# tokenized length of every target sentence across all 5 languages found it was too tight:
+# yor has 24.2% of targets over 256 tokens (p95=393, p99=533) and fon 18.1% (p99=557) --
+# confirmed as the dominant cause of yor's truncated Phase 1 outputs (see
+# PHASE1_TRAINING_RESULTS.md). 512 covers the bulk of both distributions without chasing
+# the extreme long tail (yor's max is 1649, a rare outlier not worth 3x'ing every sequence
+# for). wol/ibo/bbj are already well within 256 at these percentiles and unaffected either way.
+DEFAULT_MAX_LENGTH = 512
 
 
 def load_model_and_tokenizer(
