@@ -50,6 +50,72 @@ afrinorm restore --lang yor input.txt
 
 (Not yet implemented — model training is Phase 1.)
 
+## Plugging in
+
+AfriNorm is built to be extended, not just used as-is. Three ways to plug in, depending on
+what you're doing.
+
+### Add a new language
+
+No new code, no new model architecture — a language is a config file plus an aligned corpus
+(undiacritized text ↔ its correctly diacritized form).
+
+1. Copy [`configs/languages/TEMPLATE.yaml`](configs/languages/TEMPLATE.yaml) to
+   `configs/languages/<iso_code>.yaml`.
+2. Fill in `language`, `iso_code`, `script`, and `source_corpus` (one of `afriadr`,
+   `mafand_mt`, `bloom_library`, `african_storybook`, `custom`).
+3. Derive `diacritic_inventory` from real data rather than guessing — scan your corpus for
+   the actual combining Unicode marks in use:
+   ```python
+   from afrinorm.eval.metrics import diacritic_marks_in_use
+   marks = diacritic_marks_in_use([example.target for example in your_examples])
+   ```
+   (This is exactly how the 5 shipped configs were built — see `scripts/inspect_afriadr.py`.)
+4. Validate it loads correctly:
+   ```python
+   from afrinorm.data.config import load_language_config
+   config = load_language_config("configs/languages/<iso_code>.yaml")
+   ```
+   A malformed field (wrong type, unknown value) raises `LanguageConfigError` with a specific
+   message — it won't silently load something broken.
+
+### Score your own model's output
+
+The eval harness doesn't care where the predictions came from — bring your own model,
+your own baseline, or a competitor's results, and score them the same way this project does:
+
+```python
+from afrinorm.eval.metrics import evaluate_all
+
+references = [...]   # correctly diacritized text
+hypotheses = [...]   # your model's predictions, same order
+scores = evaluate_all(references, hypotheses)
+# {'cer': ..., 'wer': ..., 'der': ..., 'wder': ..., 'bleu': ..., 'chrf': ..., 'skeleton_violation_rate': ...}
+```
+
+`skeleton_violation_rate` is a diagnostic, not a metric to optimize — see the module
+docstring in [`src/afrinorm/eval/metrics.py`](src/afrinorm/eval/metrics.py) for what it means
+and its known limitation.
+
+### Train ByT5 on a new language or corpus
+
+```python
+from afrinorm.data.afriadr import load_split
+from afrinorm.models.byt5 import TrainConfig, train_byt5, generate_predictions
+
+train_examples = load_split("yor", "train")       # or your own AfriADRExample list
+val_examples = load_split("yor", "validation")
+
+config = TrainConfig(lang="yor", output_dir="outputs")
+model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
+```
+
+See [`scripts/train_byt5.py`](scripts/train_byt5.py) for the full CLI version, and the
+[GPU (Kaggle)](#gpu-kaggle) section below for running this on a real GPU rather than a laptop.
+
+Have a change that should live in the project itself rather than your own script? See
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Status / roadmap
 
 Phases match [`docs/design.html`](docs/design.html) Section 7.
@@ -101,12 +167,17 @@ the pattern a real training kernel should follow.
 
 ## More
 
+- [`docs/PRESENTATION.md`](docs/PRESENTATION.md) / [`docs/presentation.html`](docs/presentation.html)
+  — the short version: what this is, why it matters, what we built, in plain language.
+  Built for presenting to colleagues, not just reading.
 - [`docs/design.html`](docs/design.html) — full problem statement, methodology, literature
   grounding, dataset survey, and the phased build plan.
 - [VALIDATION.md](VALIDATION.md) — how the eval harness was validated, and the real numbers.
 - [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md) — the Phase 1 training pipeline, verified
   end-to-end on a real GPU, including two real bugs found and fixed in the process.
 - [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to file an issue, open a PR, and what gets checked
+  before either gets reviewed.
 - [`handoff/HANDOFF.md`](handoff/HANDOFF.md) — running status log for switching between
   agents (Claude / Devin) working on this repo; read this first if you're picking up
   where someone else left off.
@@ -115,6 +186,35 @@ the pattern a real training kernel should follow.
 
 `main` (production, PR-only) ← `staging` ← `development` ← feature branches. New work
 always branches off `development`; nothing merges upward without review.
+
+## Attribution
+
+AfriNorm builds directly on prior open work rather than starting from zero, and that
+work deserves to be named, not just linked from a sources list buried in a design doc.
+
+**Data.** All 5 languages' data comes from
+[masakhane/AfriADR](https://huggingface.co/datasets/masakhane/AfriADR) (Ojo et al.,
+*AfroBench*), itself derived from
+[masakhane-io/lafand-mt](https://github.com/masakhane-io/lafand-mt) (MAFAND-MT). Neither
+dataset is redistributed here — `src/afrinorm/data/afriadr.py` pulls them directly from
+their own source at run time.
+
+**Method.** The core architecture is [ByT5](https://huggingface.co/google/byt5-small)
+(Xue et al., 2022) — a byte-level sequence-to-sequence model. AfriNorm didn't invent this
+architecture; it packages a proven technique as reusable, config-driven infrastructure for
+African-language diacritic restoration specifically, extending the same approach
+independently converged on by recent single-language work (see
+[`docs/design.html`](docs/design.html) Section 2 for the specific papers).
+
+**Community.** [Masakhane](https://www.masakhane.io/) built and released AfriADR as part of
+AfroBench, and their participatory research methodology is the model this project follows
+for engaging the wider African-NLP community rather than working in isolation. Where
+AfriNorm extends language coverage beyond AfriADR's original 5, that work is intended to be
+contributed back, not kept separate — see [`docs/design.html`](docs/design.html) Section 6.
+
+**Software citation.** See [`CITATION.cff`](CITATION.cff) if you're citing this repository
+directly. A paper citation will be added here once one exists (see the
+[Status / roadmap](#status--roadmap) Phase 4).
 
 ## License
 
