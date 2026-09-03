@@ -111,13 +111,16 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   harness (NFD decomposition treats uppercase/lowercase as different base characters), and
   `skeleton_violation_rate` jumped to 87-97% for every language post-training — but measuring
   the actual real predictions (reusing the production alignment code, classifying each
-  divergence as case-only vs. genuine) showed case differences account for only a small
-  fraction of the diacritic-error positions counted against the model. Most of the inflation
-  comes from real mistakes, and for `yor` specifically several outputs are truncated
-  mid-sentence — a `max_length=256`-byte cap that's plausibly too tight for Yorùbá's heavier
-  diacritic byte-density is now the more concrete lead, ahead of the case artifact. A
-  full-test-set confirmation (not just the sample used for this finding) is running via
-  `scripts/kaggle/rescore/`, an inference-only rerun of the saved checkpoints.
+  divergence as case-only vs. genuine) across the FULL test sets (1,500 `wol` / 1,558 `yor`,
+  via `scripts/kaggle/rescore/`, a training-free rerun of the saved checkpoints) confirmed:
+  case-only differences account for 13.6% of `wol`'s counted diacritic errors and 4.2% of
+  `yor`'s — ignoring case entirely would only move DER by 8.4% (`wol`) and 3.4% (`yor`)
+  relative. Real, but a small effect, not the "top priority" it was first flagged as.
+- **The real driver of `yor`'s poor numbers, found in the same pass: 52.4% of `yor`'s test
+  predictions are truncated to under 60% of the reference length** (vs. 4.6% for `wol`).
+  Consistent with `max_length=256` bytes in `src/afrinorm/models/byt5.py` being too tight for
+  `yor`'s heavier per-character diacritic byte-density — this is now the concrete next fix,
+  confirmed rather than hypothesized.
 
 ### Fixed (found while building the above)
 

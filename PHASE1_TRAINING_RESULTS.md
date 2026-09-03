@@ -63,38 +63,50 @@ a skeleton violation in the current metric implementation (NFD decomposition tre
 and lowercase as different base characters). Those two facts were previously read as "case is
 likely why DER looks worse than the model really is" and flagged as the top-priority fix.
 
-That reading didn't hold up once actually measured. Reusing the real scoring code
-(`_to_letter_units`, the same `SequenceMatcher` alignment `compute_der` uses), every skeleton
-violation across the real test predictions was classified as either purely a case difference
-(`ref.casefold() == hyp.casefold()`) or a genuine divergence (typo, substitution, truncation):
+That reading didn't hold up once actually measured — first on a 10-sentence sample, then
+confirmed against the full test sets via `scripts/kaggle/rescore/` (a training-free rerun of
+the two saved checkpoints: reload, re-generate, re-score, no retraining). Reusing the real
+scoring code (`_to_letter_units`, the same `SequenceMatcher` alignment `compute_der` uses),
+every skeleton violation across all 1,500 `wol` and 1,558 `yor` test predictions was
+classified as either purely a case difference (`ref.casefold() == hyp.casefold()`) or a
+genuine divergence (typo, substitution, truncation):
+
+| | `wol` (n=1,500) | `yor` (n=1,558) |
+|---|---|---|
+| DER as scored today | 0.336 | 0.684 |
+| DER if everything is case-folded before scoring | 0.308 | 0.661 |
+| Relative DER drop from ignoring case entirely | **8.4%** | **3.4%** |
+| Diacritic error positions caused purely by case | 13.6% (248 / 1,822) | 4.2% (1,598 / 38,442) |
+
+Case is real but small — fixing it would move `wol`'s DER by less than a point, `yor`'s by
+even less. A high `skeleton_violation_rate` mostly means "the model made *some* mistake in
+this sentence," true almost always for reasons unrelated to case.
+
+**The real driver of `yor`'s poor numbers is truncation, and it's not subtle:**
 
 | | `wol` | `yor` |
 |---|---|---|
-| DER as scored today | 0.336 | 0.684 |
-| DER if everything is case-folded before scoring | see below | see below |
-| Diacritic error positions caused purely by case | small minority | small minority |
+| Hypotheses under 60% of reference length | 4.6% (69 / 1,500) | **52.4% (816 / 1,558)** |
 
-A high `skeleton_violation_rate` mostly means "the model made *some* mistake in this sentence"
-— and it almost always does, for reasons unrelated to case — not "case is corrupting the
-score." **For `yor` specifically, a bigger and more concrete suspect emerged from the same
-predictions: several outputs are truncated mid-sentence**, well short of the reference length.
-That's consistent with `max_length=256` (bytes) in `src/afrinorm/models/byt5.py` being tight
-for Yorùbá, whose diacritics push UTF-8 byte length up faster per character than most of the
-other four languages.
-
-*(A full-test-set confirmation, not just the sample above, is in progress via
-`scripts/kaggle/rescore/` — an inference-only rerun of the two saved checkpoints, no
-retraining. Numbers will be added here once that completes.)*
+Over half of `yor`'s test predictions are cut off well short of the correct output. This is
+almost certainly the dominant reason `yor` underperforms `ibo` despite near-identical training
+set sizes — not primarily diacritic complexity as first hypothesized, and clearly not the case
+artifact. Consistent with `max_length=256` (bytes) in `src/afrinorm/models/byt5.py` being too
+tight for `yor`, whose diacritics push UTF-8 byte length up faster per character than the other
+four languages — this is now the concrete, confirmed next thing to fix, not a guess.
 
 ## What this means going forward
 
-1. **The case artifact is real but not the top lever** — deprioritized relative to the earlier
-   read. The truncation pattern in `yor` (likely a `max_length` issue) is a more concrete,
-   more promising next fix, and is now a better first candidate than case-normalization.
-2. **`yor`'s truncation/complexity issue is separate from `wol`'s success** — don't average
-   these into one "Phase 1 works" or "Phase 1 doesn't work" conclusion. Report per language.
-3. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
+1. **Fix `yor`'s truncation** — confirmed, not hypothesized: 52% of its test outputs cut off
+   early. Try raising `max_length` for `yor` specifically (or all languages) and re-score;
+   check the actual byte-length distribution of `yor` references against 256 first to size
+   the fix correctly.
+2. **The case artifact is deprioritized** — confirmed small (3-8% relative DER impact), not
+   worth further engineering effort ahead of the truncation fix above.
+3. **`yor`'s truncation issue is separate from `wol`'s success** — don't average these into one
+   "Phase 1 works" or "Phase 1 doesn't work" conclusion. Report per language.
+4. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
    comparison point — right now these numbers exist in isolation.
-4. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — the
-   `yor` vs `wol` complexity difference observed here is exactly what that framework was
-   meant to predict ahead of training, not just explain after the fact.
+5. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — worth
+   revisiting once truncation is fixed, since truncation may have been masking the real
+   complexity signal in `yor`'s numbers.

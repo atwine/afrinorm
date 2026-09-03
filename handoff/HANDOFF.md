@@ -9,6 +9,54 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (10) — Claude (Claude Code) — full-corpus confirmation: truncation, not case, is the real yor problem
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- `scripts/kaggle/rescore/` (launched in entry (9)) completed. Confirms the sample-based
+  correction with real numbers across the full test sets (1,500 `wol`, 1,558 `yor`):
+  - Case-only differences account for **13.6%** of `wol`'s counted diacritic errors and
+    **4.2%** of `yor`'s. Ignoring case entirely moves DER by only 8.4% / 3.4% relative. Real,
+    small, confirmed — not the top-priority fix entry (8) originally flagged it as.
+  - **The actual finding: 52.4% of `yor`'s test predictions (816/1,558) are truncated to
+    under 60% of the reference length**, vs. 4.6% (69/1,500) for `wol`. This is not subtle
+    and is almost certainly the real reason `yor` underperforms `ibo` despite near-identical
+    training data — ahead of both the case artifact and the earlier "diacritic complexity"
+    hypothesis (entry (8)), though complexity may still matter once truncation stops masking
+    it. Consistent with `max_length=256` bytes in `src/afrinorm/models/byt5.py` being tight
+    for `yor` specifically.
+- Updated `PHASE1_TRAINING_RESULTS.md`, `README.md`, `CHANGELOG.md`, `docs/PRESENTATION.md`,
+  `docs/presentation.html` (republished) with the confirmed percentages, replacing the
+  sample-based estimates from entry (9).
+- One recurring operational note worth keeping: the local `run_kernel.py` poller's own
+  60-minute timeout expired while this kernel was still legitimately running (inference over
+  ~3,000 sentences with `no_repeat_ngram_size` greedy decoding took longer than training-run
+  timings suggested) — this surfaced to the user as a "failed" background task even though
+  the Kaggle-side job was healthy throughout. Recovered by checking `kaggle kernels status`
+  directly rather than trusting the local wrapper's exit code, same lesson as the earlier
+  session/background-task orphaning incident. Consider a longer default `--timeout-minutes`
+  for inference-heavy (not just training) kernels if this recurs.
+- Downloaded output (`scripts/kaggle/rescore/output/`, `scripts/kaggle/train/output/`) is
+  small JSON/log only, not committed — clean up if left lying around.
+
+**What's next:**
+1. Fix `yor`'s truncation — check `yor` reference sentences' actual byte length distribution
+   against `max_length=256` first, to size the fix (raise `max_length` for `yor`, or all
+   languages) correctly rather than guessing a new number.
+2. Re-run `yor` (just that language, not all 5) after the fix and compare before/after.
+3. Revisit the Cohen et al. complexity-profiling pass once truncation is fixed — it may reveal
+   a real complexity signal that was being masked by truncated outputs.
+4. Train the BiLSTM-CRF and zero-shot-LLM baselines (still not started).
+5. This branch (`feature/phase1-full-training`) still hasn't been presented to the user for a
+   merge-to-`development` decision.
+
+**Open decisions / things to know:**
+- None blocking — investigation is closed out for now; next work is the actual truncation fix,
+  which is a real code/config change, not another measurement pass.
+
+---
+
 ## 2026-09-03 (9) — Claude (Claude Code) — case-artifact hypothesis corrected
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)

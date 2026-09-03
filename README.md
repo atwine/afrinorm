@@ -126,11 +126,12 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
       [VALIDATION.md](VALIDATION.md).
 - [x] **Phase 1 — Baseline on AfriADR.** Full-dataset training complete, all 5 languages —
       see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Wolof: DER 1.00 → 0.34,
-      a genuinely strong result. Yorùbá and the smaller languages need more work. A recurring
-      capitalization artifact was investigated as a possible cause of inflated DER scores —
-      measured directly, it's a minor factor, not the top one; Yorùbá's truncated outputs
-      (likely a `max_length` issue) are the more concrete lead. Still to do: the comparison
-      baselines and the complexity-profiling pass.
+      a genuinely strong result. A recurring capitalization artifact was investigated as a
+      possible cause of inflated DER scores — measured directly across the full test sets,
+      it moves DER by only 3-8% relative, a minor factor. The real driver of Yorùbá's weaker
+      numbers: 52% of its test outputs are truncated mid-sentence, almost certainly a
+      `max_length` issue, now the concrete next fix. Still to do: that fix, the comparison
+      baselines, and the complexity-profiling pass.
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).

@@ -100,10 +100,11 @@ factor: Yorùbá's diacritics are simply the most complex of the five (confirmed
 in Phase 0). We're saying this plainly rather than only reporting the flattering half.
 
 **We checked a recurring capitalization glitch as a possible source of inflated scores — and
-it mostly wasn't.** Measured directly against the real predictions: capitalization accounts
-for only a small share of what our scoring counts as errors. Most of it is the model actually
-getting things wrong, and for Yorùbá specifically, several outputs cut off mid-sentence —
-a more concrete, more promising thing to fix next than capitalization.
+it mostly wasn't.** Measured directly against every real test prediction: capitalization
+moves the error rate by only 3-8%, not the "top priority" it first looked like. The real
+finding: **52% of Yorùbá's outputs are cut off mid-sentence** (vs. 5% for Wolof) — almost
+certainly a length-limit setting that's too tight for Yorùbá specifically. That's the concrete
+next fix, not capitalization.
 
 ---
 
@@ -123,10 +124,9 @@ reusable, multi-language *package* around it. We're claiming the infrastructure,
 underlying idea.
 
 **"What's next?"**
-Fix Yorùbá's output-truncation issue (the more concrete lead now that capitalization has been
-ruled out as the main cause), train comparison baselines, extend to more languages, then
-package and publish (arXiv preprint + AfricaNLP workshop submission — see `docs/design.html`
-Section 6-7).
+Fix Yorùbá's output-truncation issue — confirmed as the main problem, not capitalization —
+train comparison baselines, extend to more languages, then package and publish (arXiv
+preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
 
 ---
 
