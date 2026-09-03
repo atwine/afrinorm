@@ -195,24 +195,25 @@ table.results tr:last-child td{border-bottom:none;}
           <thead><tr><th>Language</th><th>Training examples</th><th>DER: before → after</th></tr></thead>
           <tbody>
             <tr><td><b>Wolof</b></td><td>3,360</td><td><b>1.00 → 0.34</b> — best result, one sentence an exact match</td></tr>
+            <tr><td>Yorùbá (fixed)</td><td>6,644</td><td>1.00 → 0.53</td></tr>
             <tr><td>Igbo</td><td>6,998</td><td>1.00 → 0.74</td></tr>
-            <tr><td>Yorùbá</td><td>6,644</td><td>1.00 → 0.68</td></tr>
             <tr><td>Fon</td><td>2,637</td><td>1.00 → 0.77</td></tr>
             <tr><td>Ghomálá'</td><td>2,232</td><td>1.00 → 0.77</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="callout"><b>We corrected our own early read on this.</b> After the first 3
-      languages, "more data → better results" looked like the story. It doesn't survive the
-      full picture — Yorùbá has almost as much data as Igbo but performs like the smallest
-      languages. The more likely factor: Yorùbá's diacritics are simply the most complex of
-      the five (confirmed independently in Phase 0).</div>
-      <div class="callout"><b>We checked a recurring capitalization glitch as a possible source
-      of inflated scores — and it mostly wasn't.</b> Measured directly against every real test
-      prediction: capitalization moves the error rate by only 3-8%, not the "top priority" it
-      first looked like. The real finding: <b>52% of Yorùbá's outputs are cut off mid-sentence</b>
-      (vs. 5% for Wolof) — almost certainly a length-limit setting too tight for Yorùbá
-      specifically. That's the concrete next fix, not capitalization.</div>
+      <div class="callout"><b>We caught our own bug, fixed it, and re-ran the numbers.</b>
+      Yorùbá initially scored worse than Igbo despite similar training data — investigating
+      why found that 52% of its outputs were being cut off mid-sentence by a length limit too
+      tight for Yorùbá's heavier accent-mark encoding. We checked a second suspect (a
+      capitalization glitch) first and ruled it out — it only moved the error rate by 3-8%.
+      The length limit was the real cause. Fixed it, retrained, confirmed: truncation dropped
+      from 52% to 3%, and Yorùbá's error rate improved from 0.68 to <b>0.53</b> — now clearly
+      ahead of Igbo despite similar data, which is what the original data-volume theory
+      predicted all along, once the bug wasn't distorting the number.</div>
+      <div class="callout">Yorùbá still trails Wolof even fixed — likely genuine diacritic
+      complexity (Yorùbá scored worst of all 5 languages on a diacritic-density check run
+      before any training happened at all), not an artifact this time.</div>
     </div>
   </section>
 
@@ -234,7 +235,7 @@ table.results tr:last-child td{border-bottom:none;}
       </div>
       <div class="qa">
         <div class="q">"What's next?"</div>
-        <div class="a">Fix Yorùbá's output-truncation issue — confirmed as the main problem, not capitalization — train comparison baselines, extend to more languages, then publish (arXiv preprint + AfricaNLP workshop submission).</div>
+        <div class="a">Check whether Fon has the same length-limit issue Yorùbá had (early signs suggest it might), train comparison baselines, extend to more languages, then publish (arXiv preprint + AfricaNLP workshop submission).</div>
       </div>
     </div>
   </section>

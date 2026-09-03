@@ -15,17 +15,22 @@ recovery run also fixed a batch-size regression (16 → OOM → reverted to 8) a
 |---|---|---|---|---|---|---|
 | wol | 3,360 | 0.048 → 0.185 | **1.00 → 0.34** | 1.00 → 0.34 | 57.9 → 43.6 | 81.0 → 67.4 |
 | ibo | 6,998 | 0.098 → 0.439 | 1.00 → 0.74 | 1.00 → 0.78 | 38.8 → 21.3 | 68.3 → 47.2 |
-| yor | 6,644 | 0.342 → 0.592 | 1.00 → 0.68 | 1.00 → 0.74 | 6.7 → 10.6 | 23.4 → 30.9 |
+| yor* | 6,644 | 0.342 → 0.592 | 1.00 → 0.68 | 1.00 → 0.74 | 6.7 → 10.6 | 23.4 → 30.9 |
 | fon | 2,637 | 0.173 → 0.606 | 1.00 → 0.77 | 1.00 → 0.78 | 13.4 → 8.5 | 43.1 → 28.4 |
 | bbj | 2,232 | 0.182 → 0.440 | 1.00 → 0.77 | 1.00 → 0.78 | 10.1 → 6.8 | 48.1 → 38.4 |
 
 CER/WER/BLEU/ChrF getting worse while DER improves isn't a contradiction — see below for why,
 and don't read CER in isolation for `bbj`/`fon`/`yor` specifically.
 
+*`yor`'s numbers above are from the original `max_length=256` run. They've since been
+superseded by a real fix — see "The `yor` fix, verified" below for the current numbers
+(`max_length=512`: DER 0.53, CER 0.33).
+
 ## The headline: `wol` is a real, strong result
 
-DER dropped from 1.00 to **0.34** — a 66% relative reduction, more than double the next-best
-language. One test example is an exact character-for-character match:
+DER dropped from 1.00 to **0.34** — a 66% relative reduction, the best of all 5 languages
+(next-best is `yor` at 0.53 once its `max_length` fix is included, see below). One test
+example is an exact character-for-character match:
 
 ```
 input:      Manchester City waroon naa denc benn pon ngir bokk ci ni raw.
@@ -40,16 +45,19 @@ strong.
 ## Correcting an earlier hypothesis
 
 After `bbj`/`fon`/`ibo`, the working theory was "more training data → better results" —
-`ibo` (6,998 examples) looked far better than `bbj`/`fon` (~2,200-2,600 examples). That
-theory does not survive the full picture: **`yor` has almost as much data as `ibo` (6,644 vs
-6,998) but shows the same early-truncation failure mode as the two smallest languages, while
-`wol` — with less data than `yor` — is the best result of all five.**
+`ibo` (6,998 examples) looked far better than `bbj`/`fon` (~2,200-2,600 examples). `yor`
+(6,644 examples, almost as much as `ibo`) initially looked like a counterexample — it scored
+worse than `ibo` despite similar data volume, which seemed to break the theory entirely.
 
-A more likely factor: Phase 0's own `VALIDATION.md` already showed `yor` has the **highest
-no-op CER of all 5 languages (34%)** — the most diacritically complex/dense of the five —
-while `wol` has the **lowest (4.8%)**. Diacritic complexity per sentence, not just training
-set size, plausibly explains the split better. This is flagged as an open question, not a
-settled conclusion — it would need a controlled comparison to confirm.
+That reading turned out to be confounded: `yor`'s original number was inflated by the
+`max_length` truncation bug (see below), not a clean test of the data-volume theory at all.
+**Once truncation was fixed, `yor` (DER 0.53) clearly outperforms `ibo` (DER 0.74)** — data
+volume being similar between them now points the *right* direction, not the wrong one. `wol`,
+with less data than either, is still the best result of all five, so data volume alone still
+isn't the whole story. Phase 0's own `VALIDATION.md` showing `yor` has the **highest no-op CER
+of all 5 languages (34%)** while `wol` has the **lowest (4.8%)** — diacritic complexity per
+sentence — remains a plausible factor in why `yor` still trails `wol` even post-fix. Flagged
+as an open question, not settled — would need a controlled comparison to confirm.
 
 ## The case-inconsistency artifact: measured, and it's a minor factor, not the top one
 
@@ -95,18 +103,46 @@ artifact. Consistent with `max_length=256` (bytes) in `src/afrinorm/models/byt5.
 tight for `yor`, whose diacritics push UTF-8 byte length up faster per character than the other
 four languages — this is now the concrete, confirmed next thing to fix, not a guess.
 
+## The `yor` fix, verified
+
+Measured the actual tokenized length of every language's target sentences before picking a
+new value (not guessing): `yor` had 24.2% of targets exceeding the old 256-token cap (p95=393,
+p99=533), `fon` 18.1% (p99=557) — `wol`/`ibo`/`bbj` were largely unaffected. Raised
+`DEFAULT_MAX_LENGTH` 256 → 512 (`src/afrinorm/models/byt5.py`) and retrained `yor` only
+(`scripts/kaggle/train_yor_fix/`) — same 5 epochs, full data, for a fair before/after:
+
+| | `max_length=256` (original) | `max_length=512` (fixed) |
+|---|---|---|
+| DER | 0.684 | **0.526** (23% relative reduction) |
+| CER | 0.592 | **0.331** (44% relative reduction, first time `yor`'s fine-tuned CER beats its own no-op baseline of 0.342) |
+| BLEU | 10.6 | 16.0 |
+| ChrF | 30.9 | 42.9 |
+| Truncated outputs (<60% of reference length) | 52.4% (816/1,558) | **3.3% (51/1,558)** |
+
+The fix worked as predicted: truncation collapsed from over half of outputs to a small
+residual. DER and CER both improved substantially and for the first time on `yor`, CER
+actually beat the no-op baseline rather than getting worse.
+
+**`yor` still trails `wol`'s 0.336 DER even with truncation fixed**, and
+`skeleton_violation_rate` barely moved (96.7% → 96.4%) — the fixed model's sample predictions
+still show real character-level noise (stray/duplicated combining marks, capitalization
+glitches) that has nothing to do with length. Truncation was the dominant confound, not the
+whole story: `yor` genuinely remains the harder language of the two, which gives the original
+diacritic-complexity hypothesis (Phase 0's no-op CER was highest for `yor` of all 5 languages)
+some of its credibility back, now that it's no longer entangled with a length-cap artifact.
+
 ## What this means going forward
 
-1. **Fix `yor`'s truncation** — confirmed, not hypothesized: 52% of its test outputs cut off
-   early. Try raising `max_length` for `yor` specifically (or all languages) and re-score;
-   check the actual byte-length distribution of `yor` references against 256 first to size
-   the fix correctly.
+1. **`yor`'s truncation is fixed and confirmed** — no further action needed there. The
+   remaining gap to `wol` is real model quality, not an artifact.
 2. **The case artifact is deprioritized** — confirmed small (3-8% relative DER impact), not
-   worth further engineering effort ahead of the truncation fix above.
-3. **`yor`'s truncation issue is separate from `wol`'s success** — don't average these into one
-   "Phase 1 works" or "Phase 1 doesn't work" conclusion. Report per language.
-4. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
+   worth further engineering effort.
+3. Consider re-running `fon` with `max_length=512` too — it showed a similar (18.1%) rate of
+   targets exceeding 256 tokens in the same measurement, not yet verified with an actual
+   retrain the way `yor` was.
+4. **`yor`'s remaining gap vs. `wol` is separate from `wol`'s success** — don't average these
+   into one "Phase 1 works" or "Phase 1 doesn't work" conclusion. Report per language.
+5. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
    comparison point — right now these numbers exist in isolation.
-5. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — worth
-   revisiting once truncation is fixed, since truncation may have been masking the real
-   complexity signal in `yor`'s numbers.
+6. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — now
+   more meaningful with truncation no longer masking `yor`'s real complexity signal.

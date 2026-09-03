@@ -9,6 +9,57 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (11) — Claude (Claude Code) — yor truncation fix verified by retraining
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Sized the fix with real data before touching code: tokenized every language's target
+  sentences with the actual ByT5 tokenizer. `yor` had 24.2% of targets over the old 256-token
+  cap (p95=393, p99=533), `fon` 18.1% (p99=557); `wol`/`ibo`/`bbj` mostly unaffected. Picked
+  512 as the new `DEFAULT_MAX_LENGTH` (`src/afrinorm/models/byt5.py`) -- covers the bulk of
+  both distributions without chasing rare long-tail outliers (`yor`'s max is 1,649).
+- Re-pushed the code dataset, then retrained **`yor` only** (`scripts/kaggle/train_yor_fix/`)
+  -- not all 5, the others don't need it or need it far less. Batch size dropped 8 -> 4 as a
+  precaution (doubling sequence length carries similar OOM risk to the batch-size increase
+  that failed earlier this session).
+- **Fix confirmed, not assumed**: truncated outputs dropped from 52.4% (816/1,558) to 3.3%
+  (51/1,558). DER improved 0.684 -> 0.526 (23% relative). CER improved 0.592 -> 0.331 (44%
+  relative) -- the first time `yor`'s fine-tuned CER has beaten its own no-op baseline (0.342)
+  anywhere in this project.
+- **`yor` now outperforms `ibo`** (0.526 vs 0.74 DER) despite similar training data -- this
+  actually restores support for the original "more data helps" theory, which looked broken
+  only because `yor`'s original number was confounded by the truncation bug, not a clean test
+  of the theory.
+- `yor` still trails `wol` (0.336) post-fix, and `skeleton_violation_rate` barely moved
+  (96.7% -> 96.4%) -- real character-level noise remains in `yor`'s output (stray/duplicated
+  combining marks visible in the sample predictions), unrelated to length or case. The
+  diacritic-complexity hypothesis (Phase 0: `yor` has the highest no-op CER of all 5) regains
+  credibility now that it's not entangled with the length-cap artifact.
+- Updated all docs with the confirmed numbers: `PHASE1_TRAINING_RESULTS.md`, `README.md`,
+  `CHANGELOG.md`, both presentation decks (HTML republished to the same artifact URL).
+
+**What's next:**
+1. `fon` showed a similar (18.1%) affected-token rate in the same measurement but hasn't been
+   retrained/verified the way `yor` was -- real candidate for the same fix, not yet done.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines (still not started).
+3. Run the Cohen et al. complexity-profiling pass -- more meaningful now that truncation isn't
+   masking `yor`'s real complexity signal.
+4. This branch (`feature/phase1-full-training`) still hasn't been presented to the user for a
+   merge-to-`development` decision -- four commits of real work have landed on it since the
+   last time this was raised.
+
+**Open decisions / things to know:**
+- `scripts/kaggle/train_yor_fix/output/` (and the rescore/train output dirs from earlier
+  entries) are gitignored, small JSON/log pulls -- deleted after use each time, not meant to
+  accumulate in the working tree.
+- The `yor` checkpoint on Kaggle under `atwine/afrinorm-train-yor-fix`'s own output is now the
+  current one to use for `yor` specifically; the one under `atwine/afrinorm-train` (entry 8)
+  is the stale, truncation-affected version for that language only -- `wol`/`ibo`/`fon`/`bbj`
+  checkpoints under `atwine/afrinorm-train` are still the current ones for those languages.
+
+---
+
 ## 2026-09-03 (10) — Claude (Claude Code) — full-corpus confirmation: truncation, not case, is the real yor problem
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)

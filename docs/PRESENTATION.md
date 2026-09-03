@@ -85,26 +85,27 @@ caught and fixed mid-run rather than papered over. See
 | Language | Training examples | DER: before → after |
 |---|---|---|
 | **Wolof** | 3,360 | **1.00 → 0.34** — best result, one test sentence an exact match |
+| Yorùbá (fixed) | 6,644 | 1.00 → 0.53 |
 | Igbo | 6,998 | 1.00 → 0.74 |
-| Yorùbá | 6,644 | 1.00 → 0.68 |
 | Fon | 2,637 | 1.00 → 0.77 |
 | Ghomálá' | 2,232 | 1.00 → 0.77 |
 
 **Wolof cut its diacritic error rate by two-thirds.** One test sentence came back an exact,
 character-for-character match to the correct Wolof.
 
-**We corrected our own early read on this.** After the first 3 languages, "more training
-data → better results" looked like the story. It doesn't survive the full picture — Yorùbá
-has almost as much data as Igbo but performs like the smallest languages. The more likely
-factor: Yorùbá's diacritics are simply the most complex of the five (confirmed independently
-in Phase 0). We're saying this plainly rather than only reporting the flattering half.
+**We caught our own bug, fixed it, and re-ran the numbers.** Yorùbá initially scored worse
+than Igbo despite similar training data — investigating why found that 52% of its outputs
+were being cut off mid-sentence by a length limit that was too tight for Yorùbá's heavier
+accent-mark encoding. We checked a second suspect (a recurring capitalization glitch) first
+and ruled it out — it only moved the error rate by 3-8%. The length limit was the real cause.
+Fixed it, retrained, and confirmed: truncation dropped from 52% to 3%, and Yorùbá's error
+rate improved from 0.68 to **0.53** — now clearly ahead of Igbo despite similar data, which is
+what the original data-volume theory predicted all along, once the bug wasn't distorting the
+number.
 
-**We checked a recurring capitalization glitch as a possible source of inflated scores — and
-it mostly wasn't.** Measured directly against every real test prediction: capitalization
-moves the error rate by only 3-8%, not the "top priority" it first looked like. The real
-finding: **52% of Yorùbá's outputs are cut off mid-sentence** (vs. 5% for Wolof) — almost
-certainly a length-limit setting that's too tight for Yorùbá specifically. That's the concrete
-next fix, not capitalization.
+Yorùbá still trails Wolof even fixed — likely genuine diacritic complexity (Yorùbá scored
+worst of all 5 languages on a diacritic-density check run before any training happened at
+all), not an artifact this time.
 
 ---
 
@@ -124,7 +125,7 @@ reusable, multi-language *package* around it. We're claiming the infrastructure,
 underlying idea.
 
 **"What's next?"**
-Fix Yorùbá's output-truncation issue — confirmed as the main problem, not capitalization —
+Check whether Fon has the same length-limit issue Yorùbá had (early signs suggest it might),
 train comparison baselines, extend to more languages, then package and publish (arXiv
 preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
 

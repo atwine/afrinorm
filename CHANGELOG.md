@@ -119,8 +119,16 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - **The real driver of `yor`'s poor numbers, found in the same pass: 52.4% of `yor`'s test
   predictions are truncated to under 60% of the reference length** (vs. 4.6% for `wol`).
   Consistent with `max_length=256` bytes in `src/afrinorm/models/byt5.py` being too tight for
-  `yor`'s heavier per-character diacritic byte-density — this is now the concrete next fix,
-  confirmed rather than hypothesized.
+  `yor`'s heavier per-character diacritic byte-density.
+- **Fixed and verified.** Measured the real tokenized length of every language's target
+  sentences before picking a new value: `yor` had 24.2% of targets over 256 tokens (p95=393,
+  p99=533), `fon` 18.1% (p99=557). Raised `DEFAULT_MAX_LENGTH` 256 → 512 and retrained `yor`
+  only (`scripts/kaggle/train_yor_fix/`, batch size reduced 8 → 4 to offset the longer
+  sequences and avoid repeating the earlier OOM). Truncation dropped from 52.4% to 3.3%
+  (816/1,558 → 51/1,558); DER improved 0.684 → 0.526 (23% relative) and CER 0.592 → 0.331
+  (44% relative, the first time `yor`'s fine-tuned CER beat its own no-op baseline). `yor`
+  still trails `wol`'s 0.336 DER post-fix — a genuine remaining gap, not an artifact.
+  `fon` showed a similar affected-token rate but hasn't been retrained/verified yet.
 
 ### Fixed (found while building the above)
 
