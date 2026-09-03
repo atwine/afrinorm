@@ -9,6 +9,56 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (8) — Claude (Claude Code) — real training complete, results in
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- The training run noted as in-progress in the entry below completed. Needed a recovery
+  run for `wol`/`yor` after the first attempt hit a real disk-space bug (checkpoints never
+  cleaned up across languages — see `CHANGELOG.md`), then a second recovery attempt after a
+  batch-size increase caused an immediate CUDA OOM. Both fixed for real, not worked around.
+- **Real results, all 5 languages**: `wol` is the standout — DER 1.00 → 0.34 (66% relative
+  reduction), one test example an exact character-for-character match. `ibo` and `yor` are
+  mid-tier (~0.68-0.74). `bbj`/`fon` (smallest datasets) and `yor` (large dataset but highest
+  diacritic complexity) show a truncation pattern. Full writeup: `PHASE1_TRAINING_RESULTS.md`.
+- **Corrected an earlier conclusion**: after the first 3 languages, the read was "more data
+  → better results." That doesn't hold once all 5 are in — `yor` has almost as much data as
+  `ibo` but performs like the smallest languages. Diacritic density (Phase 0 already showed
+  `yor` has the highest no-op CER of all 5) is a more likely factor. Flagged as an open
+  question, not asserted as settled.
+- **A real, connecting finding**: confirmed directly that the recurring case-inconsistency
+  artifact (seen in every training run so far) registers as a "skeleton violation" in the
+  eval harness — a pure case difference alone triggers it, since NFD decomposition treats
+  upper/lowercase as different base characters. `skeleton_violation_rate` is 87-97% for every
+  language post-training. Per the harness's own documented DER over-penalization limitation,
+  this means every DER number in this run is likely somewhat pessimistic — fixing the case
+  artifact is now the single highest-leverage next investigation, ahead of anything else.
+- User asked two good infrastructure questions mid-run, both answered by checking the actual
+  API rather than guessing: (1) why not use Kaggle's 2x-T4 option — checked the kernel-push
+  API source directly, confirmed only single T4/P100/TPU are supported, no dual-GPU option
+  exists through this pipeline's API. (2) can live progress be monitored — yes,
+  `kaggle kernels logs -f <kernel>` streams real running output (`kernels output` returns
+  nothing until a run completes); confirmed working live against the actual in-progress run.
+
+**What's next:**
+1. Investigate the case-artifact / skeleton-violation connection — a quick diagnostic
+   (case-insensitive re-scoring) would show how much it's actually costing every language's
+   reported DER before deciding whether to fix it in training or generation.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines for a real comparison point.
+3. Run the Cohen et al. complexity-profiling pass — `yor` vs `wol`'s difference here is
+   exactly what that framework exists to predict ahead of time.
+
+**Open decisions / things to know:**
+- This branch needs a documentation pass (README/CHANGELOG/this log) before it's ready to
+  merge — in progress as this entry is being written.
+- The preserved `bbj`/`fon`/`ibo` results from the first run
+  (`scripts/kaggle/train/first_run_partial_results.json`) and the `wol`/`yor` results from
+  the recovery run are both real, both used in `PHASE1_TRAINING_RESULTS.md` — don't treat
+  either as stale relative to the other, they're from the same overall Phase 1 attempt.
+
+---
+
 ## 2026-09-03 (7) — Claude (Claude Code) — IN PROGRESS, real training running now
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged — code

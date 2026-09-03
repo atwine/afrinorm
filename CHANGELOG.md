@@ -92,3 +92,48 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   checkpoint can stay on Kaggle (browsable from the kernel's own page) while only small
   text/log/json artifacts get pulled locally — a ~1.2GB checkpoint pull once broke mid-download
   and wasted real time before this fix.
+
+### Added (Phase 1: real full-dataset training)
+
+- `scripts/kaggle/train/` — the real training run: full AfriADR train/val/test splits, all
+  5 languages, 5 epochs each. `PHASE1_TRAINING_RESULTS.md` has the full writeup.
+- Real results: Wolof DER 1.00 → 0.34 (66% relative reduction, one test example an exact
+  character match) — the strongest result across all 5 languages. Igbo, Yorùbá, Fon, and
+  Ghomálá' show smaller but real improvements, with Yorùbá and the two smallest languages
+  hitting a truncation/complexity issue Wolof and Igbo don't.
+- Corrected an earlier hypothesis: "more training data → better results" (drawn from the
+  first 3 languages) doesn't hold once Yorùbá and Wolof are in — Yorùbá has nearly as much
+  data as Igbo but performs like the smallest languages. Diacritic density (Yorùbá has the
+  highest no-op CER of all 5, per Phase 0) is a more likely factor, flagged as an open
+  question rather than assumed.
+- **A real, connecting finding**: the recurring random-capitalization artifact seen across
+  every training run so far isn't cosmetic. Confirmed directly: a pure case difference alone
+  registers as a "skeleton violation" in the eval harness (NFD decomposition treats
+  uppercase/lowercase as different base characters), and `skeleton_violation_rate` jumped to
+  87-97% for every language post-training. Per the known DER over-penalization limitation
+  already documented in `metrics.py`, this means the DER numbers above are likely somewhat
+  pessimistic across the board — fixing the case artifact is now the top candidate for the
+  single highest-leverage next improvement.
+
+### Fixed (found while building the above)
+
+- Disk-space bug: every language's checkpoint (a Trainer intermediate save + a separate
+  "final" export, redundant with each other) was kept simultaneously across all 5 languages
+  with nothing cleaned up — by language 4, Kaggle's working-directory disk quota was
+  exhausted. `wol` failed with a corrupted checkpoint write, `yor` failed outright with
+  "No space left on device". Fixed: each language's redundant intermediate checkpoint is
+  removed right after training finishes, keeping only the one worth retaining.
+- A batch-size increase (8 → 16), reasoned to be safe because `fp16` roughly halves
+  activation memory, caused an immediate CUDA OOM on both `wol` and `yor` instead — fp16's
+  savings weren't enough headroom for byte-level sequences up to 256 long. Reverted to 8,
+  the value proven across every successful run. `fp16` itself stayed on as a valid,
+  independent speed lever — the batch size was the part that needed walking back.
+- User asked directly why Kaggle's advertised "2x T4" option wasn't being used for more
+  speed. Checked the actual kernel-push API source rather than guessing: only three
+  `machine_shape` values are supported at all (`NvidiaTeslaT4`, `NvidiaTeslaP100`,
+  `Tpu1VmV38`) — no dual-GPU option is exposed through the API this pipeline uses; that
+  setting is UI-only.
+- User also asked whether live training progress could be monitored rather than only
+  QUEUED/RUNNING/COMPLETE/ERROR polling. Found and verified `kaggle kernels logs -f`
+  (streams real running console output, unlike `kernels output` which returns nothing
+  until a run completes) — confirmed working live against the actual in-progress run.

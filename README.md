@@ -2,10 +2,11 @@
 
 An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.
 
-> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 training
-> pipeline built and verified end-to-end on a real GPU with real pretrained weights (see
-> [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md)) — the full-scale training run hasn't happened
-> yet. `afrinorm restore` is still a stub.
+> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 full-dataset
+> training complete on all 5 languages, real results in — see
+> [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Wolof is a genuinely strong
+> result (DER 1.00 → 0.34); Yorùbá needs more work. `afrinorm restore` is still a stub —
+> baselines and the case-artifact investigation are next, not a packaged release yet.
 
 ## What this is
 
@@ -123,11 +124,11 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
 - [x] **Phase 0 — Scoping & harness.** Eval harness (CER/WER/DER/WDER/BLEU/ChrF) built
       and validated against real AfriADR data across all 5 languages. See
       [VALIDATION.md](VALIDATION.md).
-- [ ] **Phase 1 — Baseline on AfriADR.** Training pipeline (`src/afrinorm/models/byt5.py`,
-      `scripts/train_byt5.py`) built and verified end-to-end on a real T4 with real
-      pretrained weights — see [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md). Still to do:
-      the real full-dataset run per language, the comparison baselines, and the
-      complexity-profiling pass.
+- [x] **Phase 1 — Baseline on AfriADR.** Full-dataset training complete, all 5 languages —
+      see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Wolof: DER 1.00 → 0.34,
+      a genuinely strong result. Yorùbá and the smaller languages need more work — a specific,
+      diagnosed case-inconsistency artifact is the leading suspect and the next thing to fix.
+      Still to do: the comparison baselines and the complexity-profiling pass.
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
@@ -175,6 +176,9 @@ the pattern a real training kernel should follow.
 - [VALIDATION.md](VALIDATION.md) — how the eval harness was validated, and the real numbers.
 - [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md) — the Phase 1 training pipeline, verified
   end-to-end on a real GPU, including two real bugs found and fixed in the process.
+- [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) — the real full-dataset results,
+  all 5 languages, including a corrected hypothesis and a finding that connects a recurring
+  artifact to the metric numbers themselves.
 - [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to file an issue, open a PR, and what gets checked
   before either gets reviewed.
