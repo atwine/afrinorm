@@ -90,6 +90,22 @@ pre code{background:none;padding:0;}
 .phase li{margin-bottom:5px;font-size:0.9rem;}
 .phase .deliverable{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:0.86rem;color:var(--ink-soft);}
 .phase .deliverable b{color:var(--ink);}
+.phase-status{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;padding:3px 9px;border-radius:20px;white-space:nowrap;margin-left:8px;}
+.phase-status.done{background:var(--good-soft);color:var(--good);}
+.phase-status.partial{background:var(--gold-soft);color:var(--gold);}
+
+.suggestions{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:10px;}
+.suggestion{background:var(--bad-soft);border:1px solid var(--bad);border-radius:8px;padding:12px 16px;}
+.suggestion.added-ok{background:var(--gold-soft);border-color:var(--gold);}
+.suggestion .stag{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--bad);font-weight:600;margin-bottom:6px;}
+.suggestion.added-ok .stag{color:var(--gold);}
+.suggestion .stag .sev{padding:2px 7px;border-radius:20px;background:var(--bad);color:#fff;font-size:9.5px;}
+.suggestion.added-ok .stag .sev{background:var(--gold);color:var(--ink);}
+.suggestion p{margin:0 0 5px;font-size:0.88rem;color:var(--ink);}
+.suggestion p:last-child{margin-bottom:0;}
+.suggestion p.why{color:var(--ink-soft);}
+.suggestion p.why b{color:var(--ink-soft);font-weight:600;}
+.suggestion code{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:0.85em;}
 
 .risklist{display:flex;flex-direction:column;gap:10px;margin:20px 0;}
 .riskrow{display:flex;gap:14px;background:var(--paper-raised);border:1px solid var(--line);border-radius:8px;padding:14px 18px;align-items:flex-start;}
@@ -116,6 +132,9 @@ pre code{background:none;padding:0;}
       <span class="tag">2× A100 80GB, 180GB RAM</span>
       <span class="tag">Target: AfricaNLP workshop + arXiv + HF release</span>
       <span class="tag">No bioinformatics dependency</span>
+    </div>
+    <div class="callout gold" style="margin-top:22px;">
+      <p style="margin:0;font-size:0.92rem;"><b>Updated 2026-09-03:</b> Phase 0 and Phase 1 shipped, then an independent audit scored the current results 51/100 for publishability — strong idea and process, but a decoding setting likely corrupts every number and the skeleton-preserving constraint promised in Section 4.2 was never implemented. Full findings: <a href="proposed-updates.html" target="_blank" rel="noopener"><code>docs/proposed-updates.html</code></a>. Each finding is now folded into <a href="#plan">Section 7</a> under the phase it belongs to, plus a new Phase 1.5 to fix the result layer before coverage extends.</p>
     </div>
   </div>
 
@@ -271,11 +290,12 @@ eval_metrics: [cer, wer, der, wder, chrf]
       <div class="n">07</div>
       <h2>Phased build plan</h2>
       <p class="sub">Revised against your own track record, not a generic estimate: the harmonization engine went from scoped idea to working v0 in one week solo. This plan assumes the same working style — multiple coding/research agents running in parallel across scoping, data pulls, training, and drafting, on two A100s — not a single person working through a task list serially. About a week to a publishable, released v1; the honest caveats on what still can't be compressed are called out per phase.</p>
+      <p class="sub" style="margin-top:10px;"><b>Updated 2026-09-03</b>, after Phase 0/1 actually shipped and a full audit was run against the real results (<a href="proposed-updates.html" target="_blank" rel="noopener">full findings and score: <code>docs/proposed-updates.html</code></a>). Each phase below now carries a status and, where the audit found something, an <span style="color:var(--bad);font-weight:600;">added suggestion</span> box: what was found, and why it matters enough to act on before moving forward. Nothing below replaces the original plan — it's the same plan, corrected against what actually happened.</p>
     </div>
     <div class="phases">
 
-      <div class="phase now">
-        <div class="phase-head"><h3>Phase 0 — Scoping & harness</h3><span class="phase-when">Day 1</span></div>
+      <div class="phase">
+        <div class="phase-head"><h3>Phase 0 — Scoping & harness <span class="phase-status done">✓ done</span></h3><span class="phase-when">Day 1</span></div>
         <p class="goal">Prove the eval harness is correct before trusting any model result built on top of it. This entire phase is research-and-code, exactly what parallel agents compress hardest.</p>
         <ul>
           <li>Pull AfriADR and inspect it directly — confirm exact splits, sentence counts, and existing published baseline numbers per language.</li>
@@ -283,10 +303,22 @@ eval_metrics: [cer, wer, der, wder, chrf]
           <li>Write the YAML config schema (Section 4.2) and validate it against all 5 AfriADR languages.</li>
         </ul>
         <div class="deliverable"><b>Deliverable:</b> a working, tested eval harness + config schema, committed to the repo, with a written note showing the harness reproduces at least one published result. <b>Realistic compression:</b> this is dataset inspection, package scaffolding, and metric-code correctness — no GPU wall-clock in the critical path, so a single focused day is genuinely achievable, not optimistic.</div>
+        <div class="suggestions">
+          <div class="suggestion">
+            <div class="stag"><span class="sev">critical</span> DER can't see false positives</div>
+            <p>The harness shipped and is tested, but <code>compute_der</code> only counts errors where the <i>reference</i> has a diacritic — adding one where none belongs costs nothing (<code>compute_der(["abc"],["ábć"]) == 0.0</code>). Add diacritic precision/recall/F1 alongside DER; document DER's exact definition.</p>
+            <p class="why"><b>Why:</b> the reproduce-a-published-number deliverable was never actually done (see Phase 1 below), and when it is, DER as currently defined won't line up with what comparison papers report — this has to be fixed at the harness level, which is exactly this phase's job.</p>
+          </div>
+          <div class="suggestion">
+            <div class="stag"><span class="sev">major</span> Unicode normalization was promised here, not implemented</div>
+            <p>Section 4.2 lists NFC/NFD normalization as a hard constraint for this phase. It exists in the metrics module (which decomposes to NFD for scoring) but not in the data-loading path itself (<code>afrinorm.data.afriadr</code>) — confirmed by Phase 0's own finding of NBSP/ellipsis encoding inconsistencies in AfriADR that had to be patched around in the metrics code instead.</p>
+            <p class="why"><b>Why:</b> normalizing once at the data layer, rather than compensating for it downstream in scoring, is more robust and is what the design doc originally specified — worth closing this gap now while the harness is still small.</p>
+          </div>
+        </div>
       </div>
 
       <div class="phase">
-        <div class="phase-head"><h3>Phase 1 — Baseline on AfriADR</h3><span class="phase-when">Day 2</span></div>
+        <div class="phase-head"><h3>Phase 1 — Baseline on AfriADR <span class="phase-status partial">partial — results not yet trustworthy</span></h3><span class="phase-when">Day 2 (actual: 2 sessions)</span></div>
         <p class="goal">A working ByT5-small model on the existing 5-language benchmark, directly comparable to published numbers.</p>
         <ul>
           <li>Fine-tune ByT5-small per-language on the 5 AfriADR languages — with only a few thousand sentence pairs per language, each run is on the order of minutes to low hours on an A100, so all 5 languages fit inside one day running across both GPUs in parallel.</li>
@@ -294,6 +326,41 @@ eval_metrics: [cer, wer, der, wder, chrf]
           <li>Run the Cohen et al. complexity-profiling pass on all 5 languages and write down predicted difficulty ranking <i>before</i> looking at the trained results, then compare.</li>
         </ul>
         <div class="deliverable"><b>Deliverable:</b> a results table matching or improving on published AfriADR/AfroBench numbers, plus the complexity-prediction-vs-actual comparison. <b>Realistic compression:</b> the actual GPU training time is the one thing agents can't shrink, but at this data scale it's hours, not days — the honest bottleneck is small enough to absorb inside a single day alongside the analysis work.</div>
+        <div class="suggestions">
+          <div class="suggestion">
+            <div class="stag"><span class="sev">critical</span> Decoding constraint very likely corrupts every reported number</div>
+            <p><code>generate_predictions()</code> forbids the decoder from repeating any 3-<i>byte</i> sequence in a sentence — added to stop an undertrained smoke-test model from looping. Measured on the real test sets: 89–98% of references contain a repeated byte trigram, so the decoder is <i>forbidden from producing the correct output</i> for almost every sentence. This is one plausible mechanism behind the "random capitalization" artifact, the worse-than-no-op CER, and part of the truncation pattern.</p>
+            <p class="why"><b>Why fix before anything else:</b> every DER/CER number in <code>PHASE1_TRAINING_RESULTS.md</code> may be understated because of this, not because the model is bad. Confirming it is one inference-only rescoring kernel (~1 GPU-hour, checkpoints already saved) — cheaper than any other item on this list and it changes what every other finding means.</p>
+          </div>
+          <div class="suggestion">
+            <div class="stag"><span class="sev">critical</span> Skeleton preservation was a hard constraint, never implemented</div>
+            <p>Every language config carries <code>skeleton_preserving: true</code>; no training or inference code reads it. Result: <code>skeleton_violation_rate</code> is 90–97% after training, and CER is worse than doing nothing for 4 of 5 languages.</p>
+            <p class="why"><b>Why:</b> a restorer that scores worse than leaving text alone isn't deployable and isn't what the design promised. Every comparable published system (Koshur, TDP, Deep Diacritization) enforces this as a hard constraint, not a hoped-for behavior — fixable at inference time via alignment-based projection in days, without retraining.</p>
+          </div>
+          <div class="suggestion">
+            <div class="stag"><span class="sev">critical</span> Baselines and the complexity pass were never run</div>
+            <p>Both bullet points above are still outstanding: no BiLSTM-CRF, no zero-shot-LLM baseline, no Cohen et al. complexity-profiling pass, and no published number was ever reproduced.</p>
+            <p class="why"><b>Why:</b> without a baseline or a reproduced number, today's results table has nothing to be compared against — this was flagged in the original plan as the actual point of the phase, not an optional extra.</p>
+          </div>
+          <div class="suggestion added-ok">
+            <div class="stag"><span class="sev">confirmed</span> The correction process itself worked as designed</div>
+            <p>"More data → better results" was proposed and withdrawn; the case-artifact hypothesis was proposed, measured on a small sample, then re-measured on the full test sets, then downgraded — all in writing, in <code>PHASE1_TRAINING_RESULTS.md</code> and the handoff log.</p>
+            <p class="why"><b>Why this is worth keeping, not fixing:</b> this is exactly the honest-limitations habit the write-up phase (Phase 4) needs, and it's rare enough in this literature to be worth citing as a strength, not hiding as a false start.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase now">
+        <div class="phase-head"><h3>Phase 1.5 — Fix the result layer <span class="phase-status partial">added · do this before Phase 2</span></h3><span class="phase-when">new — insert here</span></div>
+        <p class="goal">Not in the original plan. The audit found that Phase 1's numbers can't yet be trusted or compared to anything published — extending coverage (Phase 2) on top of an unvalidated result layer would just multiply the same problems across more languages. This phase closes that gap before coverage work resumes.</p>
+        <ul>
+          <li>Rescore all saved checkpoints with <code>no_repeat_ngram_size=0</code> plus a <code>max_new_tokens</code> bound instead — inference only, no retraining, ~1 GPU-hour total.</li>
+          <li>Add diacritic precision/recall/F1 to the metrics module; document DER's exact definition; re-report every language with CER as the over-diacritization guard.</li>
+          <li>Implement skeleton-preserving projection at inference (align model output to input on base letters, keep the model's diacritics only where they align) — the harness already computes this alignment for scoring, so this reuses existing code.</li>
+          <li>Train the BiLSTM-CRF baseline, run one zero-shot LLM baseline, and reproduce Ayoola et al.'s published YAD number with the harness.</li>
+          <li>Redo the <code>max_length</code> / truncation / case-artifact diagnostics on the <b>validation</b> split, not test — test was used for these decisions this round, which needs correcting before any number is reported as final.</li>
+        </ul>
+        <div class="deliverable"><b>Deliverable:</b> a results table that means what it says, with a real comparison point. <b>Estimated effort:</b> about a week of the items above, most of it inference/analysis rather than new training — see the audit's roadmap for a day-by-day breakdown.</div>
       </div>
 
       <div class="phase">
@@ -305,6 +372,13 @@ eval_metrics: [cer, wer, der, wder, chrf]
           <li>Train and evaluate; if any language underperforms badly, cross-check against Bloom Library / African Storybook text for that language as a data-quality sanity check.</li>
         </ul>
         <div class="deliverable"><b>Deliverable:</b> results on 9–11 languages total, roughly double AfriADR's published coverage. <b>Realistic compression:</b> two days, not three weeks — the per-language work is now a repeatable pipeline from Phase 1, not new engineering each time.</div>
+        <div class="suggestions">
+          <div class="suggestion">
+            <div class="stag"><span class="sev">major</span> "One system" is the pitch; five separate models is the build</div>
+            <p>Slide 5 and the design thesis both claim one system, not one model per language — but every language so far is an independent ByT5 fine-tune. A joint multilingual model (one ByT5, language-tag-prefixed input, all languages in one training run) is the actual test of that claim, and the literature suggests it may specifically help the two smallest languages (<code>bbj</code>, <code>fon</code>).</p>
+            <p class="why"><b>Why do this alongside coverage, not after:</b> it's one extra training run using data this phase is already preparing, and "does joint training help the smallest languages" is a more publishable question than five more isolated monolingual runs.</p>
+          </div>
+        </div>
       </div>
 
       <div class="phase">
@@ -316,6 +390,13 @@ eval_metrics: [cer, wer, der, wder, chrf]
           <li>Minimal FastAPI demo endpoint + a small web demo page for grant-review show-and-tell.</li>
         </ul>
         <div class="deliverable"><b>Deliverable:</b> public GitHub repo + HF org page, installable and usable by someone who isn't you.</div>
+        <div class="suggestions">
+          <div class="suggestion">
+            <div class="stag"><span class="sev">minor</span> Reproducibility artifacts are thin</div>
+            <p>Per-run results JSON isn't committed systematically (only one partial file survives so far), the Kaggle environment is unpinned, and there's no lockfile.</p>
+            <p class="why"><b>Why:</b> cheap to do now, expensive to reconstruct later — add a committed <code>results/</code> directory (one JSON per run) and a pinned <code>requirements-kaggle.txt</code> as part of this phase's own packaging work, not as an afterthought.</p>
+          </div>
+        </div>
       </div>
 
       <div class="phase">
@@ -327,6 +408,18 @@ eval_metrics: [cer, wer, der, wder, chrf]
           <li>Open the Masakhane-facing PR/issue referenced in Section 6.</li>
         </ul>
         <div class="deliverable"><b>Deliverable:</b> submitted paper + public preprint, citable in the next grant application.</div>
+        <div class="suggestions">
+          <div class="suggestion">
+            <div class="stag"><span class="sev">major</span> "Beats GPT-5.2/Gemini" claim is one paper's finding, not a consensus</div>
+            <p>The slide deck's answer to "why not just use an LLM" rests on one paper (Ayoola et al., 2026) where the specialized model won "slightly." An independent Yorùbá study (Toyin et al., 2025) found many off-the-shelf LLMs <i>outperform</i> specialized diacritization models.</p>
+            <p class="why"><b>Why:</b> a reviewer who knows this literature will find the second paper if the write-up doesn't cite it first — present both and let AfriNorm's own zero-shot-LLM baseline (Phase 1.5) settle it for this specific benchmark.</p>
+          </div>
+          <div class="suggestion">
+            <div class="stag"><span class="sev">minor</span> One relevant paper missing from the complexity-profiling citation</div>
+            <p>Cohen et al. (2026) is the right complexity framework, but Chen et al. (2024) already proposed diacritic-complexity metrics and validated them on 36 African languages while studying diacritization jointly with machine translation — not currently in Section 9's source list.</p>
+            <p class="why"><b>Why:</b> it's the closest prior work to this exact analysis and needs to be cited and compared against, not discovered by a reviewer.</p>
+          </div>
+        </div>
       </div>
 
       <div class="phase">
@@ -352,6 +445,8 @@ eval_metrics: [cer, wer, der, wder, chrf]
       <div class="riskrow"><span class="rtag">data</span><div class="rtext"><b>JW300's copyright status is genuinely contested within the Masakhane community itself.</b> Do not reach for it as a shortcut to more languages, even informally — it undermines the entire "we collaborate cleanly with Masakhane" positioning in Section 6.</div></div>
       <div class="riskrow"><span class="rtag">quality</span><div class="rtext"><b>Native-speaker validation is not optional, and it's the one step agents genuinely cannot compress.</b> Every paper in this space that skipped human evaluation and relied only on automatic metrics (CER/WER etc.) got called out for it, implicitly or explicitly, by papers that did include it (e.g. the Kashmiri Diacritizer's native-speaker accuracy check). A reviewer's calendar isn't faster because your build was — budget a small honorarium-based review pass per new language and let it run in parallel with Phase 3–4 rather than trying to squeeze it into Day 7.</div></div>
       <div class="riskrow"><span class="rtag">timeline</span><div class="rtext"><b>Workshop deadlines are fixed and external — this is now the binding constraint, not the build.</b> Confirm AfricaNLP's actual current-cycle CFP dates before locking Phase 4. With the internal build compressed to about a week, the honest risk flips from "will we finish in time" to "we'll finish early and then wait" — if the live deadline is weeks out, use the slack for more languages, the native-speaker pass above, or a second complexity-profiling validation round, rather than sitting idle or rushing a submission that isn't due yet.</div></div>
+      <div class="riskrow"><span class="rtag">added · validity</span><div class="rtext"><b>Every Phase 1 number is a single run (seed 42), with the "best" checkpoint chosen by validation loss, not a diacritic metric.</b> Ayoola et al. ran three full-dataset runs per model for exactly this reason. Before any number goes in a paper: 3 seeds with mean ± std, <code>metric_for_best_model</code> switched to DER/CER, and a small learning-rate sweep on one language to confirm 5e-4/5 epochs weren't arbitrary.</div></div>
+      <div class="riskrow"><span class="rtag">added · validity</span><div class="rtext"><b>The <code>max_length</code> fix, the case-artifact rescoring, and the truncation counts were all diagnosed on the <i>test</i> split.</b> Each individual step was reasonable in the moment, but a reviewer will read "decisions made on test" as leakage. Redo these diagnostics on validation going forward; touch test once per configuration, at the end, not iteratively.</div></div>
     </div>
   </div>
 
