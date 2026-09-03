@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. A paper citation will replace/supplement this once one exists (see README.md, Status / roadmap, Phase 4)."
+title: "AfriNorm: An Open, Language-Agnostic Toolkit for African-Language Text Normalization and Diacritic Restoration"
+type: software
+authors:
+  - name: "Mugume Twinamatsiko Atwine"
+    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Dr Galiwango Ronald"
+    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Grace Kebirungi"
+    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Lawrence Muwonge"
+    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Khalifan Muwonge"
+    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Dr Daudi Jjingo"
+    affiliation: "Africa Centers of Excellence (ACE)"
+repository-code: "https://github.com/atwine/afrinorm"
+url: "https://github.com/atwine/afrinorm"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-09-03"
+keywords:
+  - natural-language-processing
+  - african-languages
+  - diacritic-restoration
+  - text-normalization
+  - low-resource-languages
+  - byt5
