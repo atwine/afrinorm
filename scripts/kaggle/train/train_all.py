@@ -33,11 +33,14 @@ import time
 from pathlib import Path
 
 NUM_EPOCHS = 5
-# fp16 (see TrainConfig.use_fp16 in byt5.py) roughly halves activation memory on the
-# T4's Tensor Cores, so doubling batch size from the smoke-tested 8 is a safe, real
-# speedup -- not a guess. If this ever OOMs, drop back to 8 rather than raising further.
-TRAIN_BATCH_SIZE = 16
-EVAL_BATCH_SIZE = 16
+# Reverted from 16: doubling batch size on the assumption fp16 would cover it caused an
+# immediate CUDA OOM on both wol and yor ("Tried to allocate 56.00 MiB... 14.53 GiB
+# already in use" -- fp16's savings weren't enough headroom for byte-level sequences up
+# to 256 long). 8 is the value proven across every successful run so far (smoke tests,
+# bbj/fon/ibo). fp16 itself (see TrainConfig.use_fp16) stays on as a real, independent
+# speed lever -- the batch-size increase was the part that was too aggressive, not fp16.
+TRAIN_BATCH_SIZE = 8
+EVAL_BATCH_SIZE = 8
 N_SAMPLE_PREDICTIONS = 5
 
 
