@@ -1,0 +1,240 @@
+<title>AfriNorm Audit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#f1efe7; --paper-raised:#ffffff; --ink:#1b2420; --ink-soft:#3f4a44;
+  --line:#d8d3c4; --teal:#1f4b49; --teal-soft:#e6efee; --gold:#b5842a; --gold-soft:#f3e6cb;
+  --good:#3d7a4a; --good-soft:#e4f0e6; --bad:#a13a2c; --bad-soft:#f4e3df; --warn:#9a6a14; --warn-soft:#f6ecd4;
+  --shadow: 0 1px 2px rgba(27,36,32,0.06), 0 6px 20px -8px rgba(27,36,32,0.12);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#161c19; --paper-raised:#1e2622; --ink:#eae6da; --ink-soft:#b7bdb5;
+    --line:#333f39; --teal:#7fc4bc; --teal-soft:#20302d; --gold:#e0b354; --gold-soft:#332a15;
+    --good:#7cc98e; --good-soft:#1f2e22; --bad:#e08a78; --bad-soft:#3a231e; --warn:#e4b85e; --warn-soft:#332a15;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -10px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161c19; --paper-raised:#1e2622; --ink:#eae6da; --ink-soft:#b7bdb5;
+  --line:#333f39; --teal:#7fc4bc; --teal-soft:#20302d; --gold:#e0b354; --gold-soft:#332a15;
+  --good:#7cc98e; --good-soft:#1f2e22; --bad:#e08a78; --bad-soft:#3a231e; --warn:#e4b85e; --warn-soft:#332a15;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -10px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;}
+body{background:var(--paper);color:var(--ink);font-family:'Karla',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;font-size:16px;}
+main{max-width:860px;margin:0 auto;padding:48px 24px 96px;}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);margin:0;}
+h1{font-size:clamp(2rem,4.5vw,2.9rem);font-weight:700;line-height:1.08;letter-spacing:-0.01em;}
+h2{font-size:1.65rem;font-weight:600;margin:56px 0 18px;}
+h3{font-size:1.2rem;font-weight:600;margin:28px 0 10px;line-height:1.3;}
+p{max-width:68ch;margin:0 0 14px;}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:2px;}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.eyebrow::before{content:"";width:7px;height:7px;background:var(--gold);border-radius:50%;display:inline-block;}
+.lede{font-size:1.12rem;color:var(--ink-soft);max-width:66ch;margin:16px 0 0;}
+code,.mono{font-family:'IBM Plex Mono',monospace;font-size:0.9em;}
+code{background:var(--teal-soft);padding:1px 5px;border-radius:4px;}
+pre{background:var(--paper-raised);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;font-family:'IBM Plex Mono',monospace;font-size:0.88rem;margin:10px 0 16px;}
+pre code{background:none;padding:0;}
+
+.score{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--paper-raised);border:1px solid var(--line);border-radius:14px;padding:28px 32px;margin:32px 0 8px;box-shadow:var(--shadow);}
+.score .big{font-family:'Fraunces',Georgia,serif;font-size:4.6rem;font-weight:700;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums;}
+.score .big small{font-size:1.4rem;color:var(--ink-soft);font-weight:500;}
+.score p{margin:0;}
+.score .proj{font-family:'IBM Plex Mono',monospace;font-size:0.85rem;color:var(--ink-soft);margin-top:10px;}
+@media (max-width:640px){.score{grid-template-columns:1fr;gap:12px;}}
+
+.table-scroll{overflow-x:auto;margin:16px 0 22px;}
+table{width:100%;border-collapse:collapse;box-shadow:var(--shadow);border-radius:10px;overflow:hidden;font-size:0.95rem;}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-soft);padding:11px 14px;background:var(--teal-soft);border-bottom:1px solid var(--line);}
+td{padding:11px 14px;background:var(--paper-raised);border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+td.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap;}
+tr.total td{font-weight:700;background:var(--gold-soft);}
+
+.finding{border-left:4px solid var(--line);padding:4px 0 4px 20px;margin:30px 0;}
+.finding.critical{border-color:var(--bad);}
+.finding.major{border-color:var(--warn);}
+.finding.minor{border-color:var(--teal);}
+.tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:8px;}
+.tag.critical{background:var(--bad-soft);color:var(--bad);}
+.tag.major{background:var(--warn-soft);color:var(--warn);}
+.tag.minor{background:var(--teal-soft);color:var(--teal);}
+.finding h3{margin-top:0;}
+ul{margin:0 0 14px;padding-left:22px;max-width:70ch;}
+li{margin-bottom:8px;}
+.callout{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:14px 20px;margin:16px 0;max-width:72ch;}
+.status{font-family:'IBM Plex Mono',monospace;font-size:0.8rem;white-space:nowrap;}
+.status.ok{color:var(--good);} .status.warn{color:var(--warn);} .status.bad{color:var(--bad);}
+.sources{font-size:0.9rem;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:18px;margin-top:48px;}
+</style>
+
+<main>
+<div class="eyebrow">Project audit · 2026-09-03 · end of Phase 1</div>
+<h1>AfriNorm: where it stands, what's exposed, what to fix</h1>
+<p class="lede">An independent read of the idea trail (v1–v4), the plan, the literature grounding, and everything built and measured so far — held to one standard: could this be published and have impact? Verdict first, evidence after.</p>
+
+<div class="score">
+  <div class="big">51<small> / 100</small></div>
+  <div>
+    <p><b>A strong build on top of results that are not yet publishable.</b> The idea, the positioning and the engineering process are genuinely good. The <i>results layer</i> is not: a decoding setting very likely corrupts every reported number, the core constraint the design promised was never implemented, the headline metric can't see false positives, and there is no comparison point. All of it is fixable in days.</p>
+    <p class="proj">Projected: ~72 after roadmap items 1–5 · ~80–85 after all nine</p>
+  </div>
+</div>
+
+<div class="table-scroll"><table>
+<thead><tr><th>Dimension</th><th>Weight</th><th>Score</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Idea and positioning</td><td class="num">15%</td><td class="num">78</td><td>Real gap, honestly scoped ("infrastructure, not a new model"), right venue. Loses points for a claim the build doesn't yet back — one system vs. five models.</td></tr>
+<tr><td>Literature grounding</td><td class="num">15%</td><td class="num">60</td><td>The right core papers. Misses two directly relevant ones (Chen 2024; Toyin 2025, which contradicts a slide) and never reproduced a published number.</td></tr>
+<tr><td>Engineering and process</td><td class="num">20%</td><td class="num">82</td><td>Validation-first, real bugs caught and written down, tests, reviews, handoff log, credential hygiene. The strongest part of the project.</td></tr>
+<tr><td>Scientific validity of current results</td><td class="num">30%</td><td class="num">25</td><td>Byte-level <code>no_repeat_ngram_size</code>; skeleton preservation unimplemented; recall-only DER; no baselines; single seed.</td></tr>
+<tr><td>Publication readiness</td><td class="num">20%</td><td class="num">30</td><td>No comparison point, no human evaluation, no statistics, no released models or cards.</td></tr>
+<tr class="total"><td>Weighted total</td><td class="num"></td><td class="num">51</td><td>Below ~50 would mean the idea is weak. It isn't. The results are.</td></tr>
+</tbody></table></div>
+
+<h2>What was audited</h2>
+<ul>
+<li>The ideation trail <span class="mono">v1 → v2 → v3 → v4</span> (v4 = <code>docs/design.html</code>) and the two Consensus exports behind it.</li>
+<li>The plan: contributions, methodology, datasets, publication strategy, phases, risks.</li>
+<li>Everything built: metrics, config, data, ByT5 training, Kaggle scripts, 35 tests, the validation and results write-ups, the changelog and handoff log, and the real results for all five languages plus the <code>yor</code> fix (the <code>fon</code> fix is still running).</li>
+<li>A fresh Consensus pass (7 searches) to test the design doc's claims, and two direct code checks run for this audit.</li>
+</ul>
+
+<h3>What the project already got right — keep doing this</h3>
+<ul>
+<li><b>Validate before trusting.</b> The harness was proven on real data before any model; the pipeline was smoke-tested before spending GPU budget. Both caught real bugs.</li>
+<li><b>The correction trail is an asset.</b> "More data → better" was proposed and withdrawn. The case-artifact hypothesis was proposed, measured on 10 sentences, then on 3,058, then downgraded in every document it had appeared in. Reviewers reward exactly this; keep it in the paper's analysis.</li>
+<li><b>Bugs caught with evidence:</b> WDER counting; silent <code>zip()</code> truncation; config validation; NBSP/ellipsis inconsistencies <i>in the benchmark itself</i> (worth reporting upstream); Kaggle pagination; P100 silent failure; a misleading single-metric check; checkpoint disk exhaustion; batch-16 OOM; the <code>max_length</code> truncation (52% → 3% of Yorùbá outputs, DER 0.68 → 0.53).</li>
+</ul>
+
+<h2>Findings, ordered by threat to publishability</h2>
+<p><span class="tag critical">Critical</span> the numbers can't be trusted or defended until fixed. <span class="tag major">Major</span> a reviewer will reject or demand revision. <span class="tag minor">Minor</span> polish.</p>
+
+<div class="finding critical">
+<span class="tag critical">Critical · C1</span>
+<h3><code>no_repeat_ngram_size=3</code> at <i>byte</i> level is very likely corrupting every result</h3>
+<p><code>generate_predictions()</code> forbids the decoder from emitting the same 3-byte sequence twice in a sentence. The guard was added to stop an <i>undertrained</i> smoke-test model from looping. But ByT5 tokens are bytes, and real sentences repeat 3-byte sequences constantly — <code>" a "</code>, <code>"ti "</code>, and every second occurrence of a diacritised vowel (<code>ọ̀</code> is 5 bytes; <code>ọ̀rọ̀</code> repeats it). Measured for this audit on the real test references:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Language</th><th>References containing a repeated byte trigram</th></tr></thead>
+<tbody>
+<tr><td>bbj</td><td class="num">97.9% of 1,430</td></tr>
+<tr><td>fon</td><td class="num">98.4% of 1,579</td></tr>
+<tr><td>ibo</td><td class="num">88.7% of 1,500</td></tr>
+<tr><td>wol</td><td class="num">91.7% of 1,500</td></tr>
+<tr><td>yor</td><td class="num">97.8% of 1,558</td></tr>
+</tbody></table></div>
+<p>For ~90–98% of sentences the decoder is <b>forbidden from producing the correct answer</b>. Now re-read the sample predictions: Yorùbá <code>lọ́wọ́</code> → <code>lọ́wỌ́</code> (second <code>ọ́</code> capitalised — a different byte sequence, so allowed); <code>ọ̀rọ̀</code> → <code>Ọ̀rỀ</code>; Wolof <code>nguur gi</code> (second <code>gi&nbsp;</code>) → <code>nguur ge</code>; <code>koppar gi.</code> → <code>koppar Gi.</code></p>
+<p>One mechanism plausibly explains, at once: the "random capitalisation" seen in every run; a large share of the substitutions the rescore attributed to model quality; CER getting <i>worse than doing nothing</i> in 4 of 5 languages; possibly part of the early truncation.</p>
+<div class="callout"><b>Not yet proven — and cheap to test.</b> Reload the saved checkpoints, regenerate with <code>no_repeat_ngram_size=0</code> plus a <code>max_new_tokens</code> bound, rescore. Inference only, about one GPU-hour. Nothing else here should be acted on first, because every number may move — possibly a lot, in AfriNorm's favour.</div>
+</div>
+
+<div class="finding critical">
+<span class="tag critical">Critical · C2</span>
+<h3>Skeleton preservation was promised as a hard constraint and never implemented</h3>
+<p>Design §4.2: <i>"engineered as hard constraints rather than hoped-for behaviour… the model must never alter base letters."</i> Every config carries <code>skeleton_preserving: true</code>; no code reads it. Result: <code>skeleton_violation_rate</code> 90–97% after training, and CER worse than the no-op baseline for <code>wol</code>, <code>ibo</code>, <code>fon</code>, <code>bbj</code>. A restorer that makes text worse than leaving it alone is not deployable, and every comparable system enforces the constraint: Koshur ships "skeleton-preserving inference" (<a href="https://consensus.app/papers/details/b072f0d3592753658553bc2712f096d1/?utm_source=claude_desktop">Malik et al., 2026</a>); constrained-lattice decoding restricts hypotheses to valid diacritised realisations (<a href="https://consensus.app/papers/details/0d4378a2ad9f55629e5368eb527f047c/?utm_source=claude_desktop">Marew et al., 2026</a>); TDP adds a penalty layer (<a href="https://consensus.app/papers/details/1789712ce6d15dcba407494ee176fa4a/?utm_source=claude_desktop">Dang et al., 2020</a>); Deep Diacritization classifies over valid combinations per character (<a href="https://consensus.app/papers/details/dd1d787f951d5125bd68790f5f2c67cf/?utm_source=claude_desktop">AlKhamissi et al., 2020</a>). Small models hallucinate on Yorùbá diacritisation (<a href="https://consensus.app/papers/details/045f5bd2b05e5aed81eddd548fe79533/?utm_source=claude_desktop">Toyin et al., 2025</a>) — the failure mode seen here.</p>
+<ul>
+<li><b>Projection at inference (days):</b> align output to input on base letters (the harness already does this); keep the model's diacritics where letters align, fall back to the input elsewhere. Guarantees CER ≤ no-op CER + diacritic errors.</li>
+<li><b>Reframe as per-character classification (a week):</b> encoder + tagging head predicting the diacritic set per input character. Non-autoregressive, standard in the field, and makes C1 disappear by construction. Also a clean ablation for the paper.</li>
+</ul>
+</div>
+
+<div class="finding critical">
+<span class="tag critical">Critical · C3</span>
+<h3>The headline metric cannot see false positives</h3>
+<p><code>compute_der</code> counts errors only where the <i>reference</i> carries a diacritic. Adding diacritics where none belong costs nothing. Verified for this audit:</p>
+<pre><code>compute_der(["abc"], ["ábć"])  ->  0.0      (CER 0.667)</code></pre>
+<p>On a real Yorùbá reference, a grave accent on <i>every</i> letter scores DER 0.44 — better than the trained model's 0.53 — while CER explodes to 1.48. The no-op baseline's exact DER = 1.000 in <code>VALIDATION.md</code> is the same property seen from the other side: this DER is a <i>recall</i>. Klyshinsky et al. argue precision and recall must replace accuracy-style metrics here because of class imbalance (<a href="https://consensus.app/papers/details/e13ecd5e0abc5a36b9c81e10a8d609f0/?utm_source=claude_desktop">2021</a>); the field's survey says metrics "needed to be more rigorously defined" (<a href="https://consensus.app/papers/details/bfa8a5a4e9755625a94eaba3c3701783/?utm_source=claude_desktop">Asahiah et al., 2017</a>). And the paper AfriNorm plans to compare with reports DER 43% next to WDER 18% for one system (<a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop">Ayoola et al., 2026</a>) while AfriNorm's WDER is consistently <i>above</i> its DER — the two projects are not computing the same thing.</p>
+<p><b>Fix:</b> add diacritic precision / recall / F1, document DER's exact definition, keep CER as the guard against over-diacritisation. A metrics-module change with tests — under a day.</p>
+</div>
+
+<div class="finding critical">
+<span class="tag critical">Critical · C4</span>
+<h3>No baseline, no reproduced published number</h3>
+<p>The design doc's own Phase 0 deliverable was to reproduce a published result on YAD "before writing a single new line of training code"; Phase 1 was to train BiLSTM-CRF and zero-shot-LLM baselines. None exist, and AfroBench's own AfriADR numbers were never pulled (<a href="https://consensus.app/papers/details/597b8fb144f154d09e03710abd7973a5/?utm_source=claude_desktop">Ojo et al.</a>). For scale: Orife's 2018 seq2seq reports DER under 5% on its own Yorùbá set (<a href="https://consensus.app/papers/details/f3c073984b545c19a496b1d84893bf2d/?utm_source=claude_desktop">Orife, 2018</a>); Ayoola's best is CER 34.9% / DER 43.4% on YAD; AfriNorm's <code>yor</code> is CER 33.1% / DER 52.6% on AfriADR — different test sets, different definitions, so no conclusion is possible yet.</p>
+</div>
+
+<div class="finding major">
+<span class="tag major">Major · M1</span>
+<h3>The pitch says "one system"; the build is five separate models</h3>
+<p>The packaging is config-driven, but the scientific claim a reviewer hears is <i>multilingual</i>, and that experiment hasn't been run. It is also the most interesting one available: one ByT5 restored diacritics for 12 languages at once (<a href="https://consensus.app/papers/details/297e93ba724e5f029fb72fd7d51fc9a8/?utm_source=claude_desktop">Stankevičius et al., 2022</a>); multilingual ByT5 beat monolingual on a related character task across ~100 languages (<a href="https://consensus.app/papers/details/45284cadb7ef5222a468b13c93d9e771/?utm_source=claude_desktop">Zhu et al., 2022</a>). Whether joint training lifts the two smallest languages is a genuine, publishable question. One extra run with a language-tag prefix.</p>
+</div>
+
+<div class="finding major">
+<span class="tag major">Major · M2</span>
+<h3>The "small model beats GPT-5.2 / Gemini" slide overstates mixed evidence</h3>
+<p>It rests on one paper where the specialised model won "slightly" (Ayoola 2026). An independent Yorùbá study found many off-the-shelf LLMs <i>outperform</i> specialised diacritisers (<a href="https://consensus.app/papers/details/045f5bd2b05e5aed81eddd548fe79533/?utm_source=claude_desktop">Toyin et al., 2025</a>). Present both; run the zero-shot LLM baseline so AfriNorm has its own evidence.</p>
+</div>
+
+<div class="finding major">
+<span class="tag major">Major · M3</span>
+<h3>One seed, no intervals, unjustified hyperparameters</h3>
+<p>Every number is a single run. Ayoola ran three per model. LR 5e-4 and 5 epochs were never justified; the best checkpoint is chosen by validation <i>loss</i>, not a diacritic metric. Fix: 3 seeds with mean ± std, <code>metric_for_best_model</code> on DER/CER, a small LR sweep on one language.</p>
+</div>
+
+<div class="finding major">
+<span class="tag major">Major · M4</span>
+<h3>Unicode normalisation was a "hard constraint"; the data path doesn't do it</h3>
+<p>No <code>unicodedata</code> call in <code>models/byt5.py</code> or <code>data/afriadr.py</code>; only the metrics decompose to NFD. Phase 0 already found the benchmark inconsistent (NBSP vs. space, <code>…</code> vs. <code>...</code>). Normalise once at the data layer and say so (<a href="https://consensus.app/papers/details/9f1fb277c81251abafb11d68e04763af/?utm_source=claude_desktop">Gorman et al., 2024</a>). Reporting the inconsistencies upstream to Masakhane is the collaboration signal the design doc wanted.</p>
+</div>
+
+<div class="finding major">
+<span class="tag major">Major · M5</span>
+<h3>Test set used for diagnosis and decisions</h3>
+<p>The <code>max_length</code> decision, the case-artifact rescoring and the truncation counts were all done on <i>test</i>. Each step was reasonable; together they read as leakage. Redo diagnostics on validation; touch test once per configuration, at the end.</p>
+</div>
+
+<div class="finding major">
+<span class="tag major">Major · M6</span>
+<h3>Evaluation realism and human validation are absent</h3>
+<p>AfriADR inputs are synthetic (clean text with diacritics stripped). Real input is partially diacritised, code-switched and typo-laden. No native-speaker check exists although the design doc calls it "not optional." Náplava et al. hand-checked their Czech errors and found ~44% were not real errors (<a href="https://consensus.app/papers/details/b5ec0fc5b75b59d899702d1ab02e3703/?utm_source=claude_desktop">2021</a>) — the same could be true of the 53% here. 100 annotated sentences per language turns a number into an analysis section.</p>
+</div>
+
+<div class="finding minor">
+<span class="tag minor">Minor · m1–m4</span>
+<h3>Reproducibility, the unrun third contribution, data QA, timeline</h3>
+<ul>
+<li><b>m1</b> Results JSONs not committed systematically; Kaggle environment unpinned; no lockfile; no model cards. Add <code>results/</code>, a pinned requirements file, HF cards at release.</li>
+<li><b>m2</b> Complexity profiling (Contribution 3) not started. Cohen et al. (<a href="https://consensus.app/papers/details/ee93015e43225697a72335ea755c32ca/?utm_source=claude_desktop">2026</a>) is the right tool, but Chen et al. already validated diacritic-complexity metrics on <i>36 African languages</i> (<a href="https://consensus.app/papers/details/6c13590526135d7a81deed66594a9d6e/?utm_source=claude_desktop">2024</a>) — not in the design doc's sources; must be cited and compared.</li>
+<li><b>m3</b> One <code>wol</code> target is 4,196 tokens (p99 is 432). Run a length / duplication / encoding QA pass and report exclusions.</li>
+<li><b>m4</b> The one-week plan held for engineering (Phase 0 and 1 in two working days). It does not hold for baselines, human evaluation and the joint model: 1–2 weeks more, with the speaker pass in parallel.</li>
+</ul>
+</div>
+
+<h2>Literature check: design-doc claims vs. a fresh search</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Claim in design.html</th><th>Fresh search</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>ByT5 byte-level is the right base for low-resource diacritics</td><td>Confirmed again: Stankevičius 2022 (12 langs); Coto-Solano 2025 (fine-tuned char-level best, ~10k words for reliable results); Fine-Tashkeel 2023 (Arabic SOTA)</td><td><span class="status ok">holds</span></td></tr>
+<tr><td>Skeleton preservation must be a hard constraint</td><td>Standard practice: Koshur 2026; constrained CTC 2026; TDP 2020; AlKhamissi 2020</td><td><span class="status bad">holds — not implemented</span></td></tr>
+<tr><td>Specialised small models beat frontier LLMs</td><td>Mixed: Ayoola 2026 slightly yes; Toyin 2025 many LLMs win</td><td><span class="status warn">needs nuance</span></td></tr>
+<tr><td>Complexity metrics predict restoration difficulty</td><td>Cohen 2026 (15 langs) and Chen 2024 (36 African langs)</td><td><span class="status ok">holds — cite Chen</span></td></tr>
+<tr><td>Lead with CER as headline metric</td><td>Reasonable; but diacritic precision/recall are the missing pieces (Klyshinsky 2021; Asahiah 2017)</td><td><span class="status warn">needs extension</span></td></tr>
+<tr><td>Eval harness as a contribution</td><td>Only if definitions are documented and match the comparison papers (C3)</td><td><span class="status warn">needs work</span></td></tr>
+<tr><td>Native-speaker validation is not optional</td><td>Reinforced by Náplava 2021</td><td><span class="status bad">holds — not done</span></td></tr>
+<tr><td>Reliable performance from ~10k words</td><td>AfriADR train sets (2.2k–7k sentences) are well above that</td><td><span class="status ok">holds — data isn't the excuse</span></td></tr>
+</tbody></table></div>
+
+<h2>Roadmap to publishable</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>#</th><th>Action</th><th>Effort</th><th>Score →</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Rescore all saved checkpoints with <code>no_repeat_ngram_size=0</code> + <code>max_new_tokens</code>; if C1 confirms, retrain nothing — re-report</td><td>1 day, inference only</td><td class="num">~58</td></tr>
+<tr><td class="num">2</td><td>Diacritic precision / recall / F1 in <code>metrics.py</code>; document DER; re-report with CER as guard</td><td>1 day</td><td class="num">~62</td></tr>
+<tr><td class="num">3</td><td>Skeleton-preserving projection at inference; tagger reframing as an ablation if time allows</td><td>2 days</td><td class="num">~66</td></tr>
+<tr><td class="num">4</td><td>Baselines: no-op (have), char-level tagger, one zero-shot LLM, reproduce Ayoola's YAD number with the harness</td><td>3 days</td><td class="num">~70</td></tr>
+<tr><td class="num">5</td><td>Joint multilingual ByT5 with language tags vs. the five monolingual models</td><td>1 GPU day</td><td class="num">~72</td></tr>
+<tr><td class="num">6</td><td>3 seeds, mean ± std, best-model selection on a diacritic metric, small LR sweep</td><td>2 GPU days</td><td class="num">~76</td></tr>
+<tr><td class="num">7</td><td>Complexity profiling (Cohen + Chen), written down before reading seed-averaged results</td><td>1 day</td><td class="num">~79</td></tr>
+<tr><td class="num">8</td><td>Native-speaker error annotation, 100 sentences × 5 languages (parallel track)</td><td>1–2 weeks elapsed</td><td class="num">~83</td></tr>
+<tr><td class="num">9</td><td>Release: <code>results/</code>, pinned env, HF model + dataset cards, upstream AfriADR encoding report</td><td>2 days</td><td class="num">~85</td></tr>
+</tbody></table></div>
+<p>Items 1–3 change what the current numbers <i>mean</i>; do them before showing the results table to anyone again. Items 4–7 make it a paper rather than a repo. Items 8–9 make it land.</p>
+
+<h2>On the score</h2>
+<p><b>Why not lower:</b> the problem is real, the positioning is honest, the infrastructure works on real hardware, the process caught its own mistakes and wrote them down, and every critical item is a bounded fix. <b>Why not higher:</b> today no number in this project can be placed next to a published one and defended — because of how the decoder was constrained (C1), what the metric can't see (C3), and the absence of any comparison point (C4). Fix those three and the same repository is a different paper.</p>
+
+<p class="sources">Sources searched via Consensus for this audit, beyond those in design.html §9: Toyin et al. 2025 · Chen et al. 2024 · Marew et al. 2026 · Dang et al. 2020 · AlKhamissi et al. 2020 · Klyshinsky et al. 2021 · Asahiah et al. 2017 · Náplava et al. 2021 · Gorman et al. 2024 · Zhu et al. 2022 · Orife 2018 · Al-Rfooh et al. 2023. Markdown source: <code>docs/PROPOSED_UPDATES.md</code>.</p>
+</main>
