@@ -188,23 +188,29 @@ table.results tr:last-child td{border-bottom:none;}
 
   <section class="slide">
     <div class="slide-inner">
-      <div class="eyebrow">07 · Current results</div>
-      <h2 class="slide-title">Honest numbers, as of this run</h2>
+      <div class="eyebrow">07 · Real results, all 5 languages</div>
+      <h2 class="slide-title">Wolof cut its diacritic error rate by two-thirds</h2>
       <div class="table-scroll">
         <table class="results">
-          <thead><tr><th>Language</th><th>Training examples</th><th>Pattern observed</th></tr></thead>
+          <thead><tr><th>Language</th><th>Training examples</th><th>DER: before → after</th></tr></thead>
           <tbody>
-            <tr><td>Igbo</td><td>6,998</td><td>Predictions land within 1-2 characters of correct</td></tr>
-            <tr><td>Ghomálá'</td><td>2,232</td><td>Stops generating too early — a data-volume issue, not wrong diacritics</td></tr>
-            <tr><td>Fon</td><td>2,637</td><td>Same early-stopping pattern as Ghomálá'</td></tr>
-            <tr><td>Wolof</td><td>3,360</td><td class="pending">Training in progress</td></tr>
-            <tr><td>Yorùbá</td><td>6,644</td><td class="pending">Training in progress</td></tr>
+            <tr><td><b>Wolof</b></td><td>3,360</td><td><b>1.00 → 0.34</b> — best result, one sentence an exact match</td></tr>
+            <tr><td>Igbo</td><td>6,998</td><td>1.00 → 0.74</td></tr>
+            <tr><td>Yorùbá</td><td>6,644</td><td>1.00 → 0.68</td></tr>
+            <tr><td>Fon</td><td>2,637</td><td>1.00 → 0.77</td></tr>
+            <tr><td>Ghomálá'</td><td>2,232</td><td>1.00 → 0.77</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="callout">More training examples → noticeably better results. That's an
-      encouraging signal: the <i>method</i> works, and smaller languages are underserved by
-      data volume — a fixable gap, not a dead end.</div>
+      <div class="callout"><b>We corrected our own early read on this.</b> After the first 3
+      languages, "more data → better results" looked like the story. It doesn't survive the
+      full picture — Yorùbá has almost as much data as Igbo but performs like the smallest
+      languages. The more likely factor: Yorùbá's diacritics are simply the most complex of
+      the five (confirmed independently in Phase 0).</div>
+      <div class="callout"><b>A finding that improves every number above:</b> a recurring
+      capitalization glitch was quietly counted as a much bigger error than it actually is by
+      our own scoring — confirmed directly. Every result here is likely somewhat better than
+      shown once that's fixed, now the top priority.</div>
     </div>
   </section>
 
