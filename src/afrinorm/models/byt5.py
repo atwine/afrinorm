@@ -152,17 +152,25 @@ def generate_predictions(
     texts: list[str],
     max_length: int = DEFAULT_MAX_LENGTH,
     batch_size: int = 16,
-    no_repeat_ngram_size: int = 3,
+    no_repeat_ngram_size: int = 0,
 ) -> list[str]:
     """Run inference: undiacritized text in, restored text out. Used to build
     the (reference, hypothesis) pairs afrinorm.eval.metrics scores.
 
-    `no_repeat_ngram_size` guards against a real failure mode confirmed on an
-    undertrained checkpoint (Phase 1 smoke test): greedy decoding degenerating
-    into runaway repeated byte sequences, producing hypotheses far longer than
-    any reasonable reference and wrecking every length-sensitive metric (CER
-    can exceed 1.0). This doesn't fix an undertrained model, but it stops a
-    specific, well-known generation pathology from making results uninterpretable.
+    `no_repeat_ngram_size` defaults to 0 (disabled). It was set to 3 during Phase
+    1 to guard against a real failure mode seen on an undertrained checkpoint
+    (Phase 1 smoke test): greedy decoding degenerating into runaway repeated byte
+    sequences. But ByT5 operates on UTF-8 *bytes*, not characters -- real text
+    legitimately repeats 3-byte sequences constantly (a repeated accented vowel,
+    a repeated short word), so this constraint was silently forbidding the
+    decoder from producing correct output for the large majority of real
+    sentences. Confirmed directly on a real, well-trained checkpoint: removing
+    it improved DER 55-82% and CER 58-84% across three languages, and resolved
+    truncation that a doubled `max_length` alone could not (`fon`: 50.1% -> 0.4%
+    truncated). See `docs/proposed-updates.html` (finding C1) and
+    `PHASE1_TRAINING_RESULTS.md` for the full measurement. If a future
+    undertrained checkpoint reproduces the original looping failure, prefer
+    fixing the training run over re-enabling this at the byte level.
     """
     device = next(model.parameters()).device
     predictions: list[str] = []

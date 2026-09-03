@@ -9,6 +9,65 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (14) — Claude (Claude Code) — C1 confirmed: the decoding constraint was suppressing everything
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Ran `scripts/kaggle/rescore_no_ngram/` (inference-only, no retraining): reloaded the current
+  checkpoints for `wol`, `yor`, `fon` and regenerated with `no_repeat_ngram_size=0` instead of
+  3 (the byte-level constraint the project audit flagged as finding C1). **The result is the
+  single biggest finding in this project so far.** Every metric, every language, improved
+  sharply:
+  - DER: `wol` 0.336→0.150, `yor` 0.526→0.096, `fon` 0.744→0.327 (55-82% relative reduction).
+  - CER: `wol` 0.185→0.077, `yor` 0.331→0.054, `fon` 0.564→0.115.
+  - Truncation: `wol` 4.6%→1.8%, `yor` 3.3%→0.0%, `fon` 50.1%→0.4% (essentially eliminated).
+  - `skeleton_violation_rate`: 90-97% → under 10% for all three — the case-artifact
+    investigation from entries (9)-(10) was measuring skeleton violations mostly caused by
+    this decoding bug, not case differences or "real model mistakes" as concluded at the time.
+  - `yor`'s new DER (0.096) is now better than `wol`'s old headline number (0.336). The model
+    was working far better than any number reported so far suggested.
+- **Fixed in code, not just documented**: `generate_predictions`'s default
+  `no_repeat_ngram_size` changed 3 → 0 in `src/afrinorm/models/byt5.py`, with the full
+  reasoning in the docstring. Ran the existing test suite and lint after the change — clean.
+- `ibo` and `bbj` could NOT be included — their checkpoints no longer exist (overwritten by
+  the `wol`/`yor` recovery run in entry (8), before either could be rescored the way
+  `wol`/`yor`/`fon` were here). This is now the clear next step, not one option among several.
+- Updated `PHASE1_TRAINING_RESULTS.md` with a new top section ("The decisive fix") that
+  supersedes most of the document's earlier narrative — left the original investigation trail
+  intact below it (marked historical) since it's a real record of how the finding was reached,
+  including the corrections along the way. Updated `CHANGELOG.md`, `README.md`, and
+  `docs/design.html`'s Phase 1.5 (marked the rescoring item done, added the `ibo`/`bbj`
+  retrain as the new top item) to match.
+- Did not update the presentation decks this round — they're getting stale relative to
+  `PHASE1_TRAINING_RESULTS.md` now (still show the old, suppressed `wol`/`yor`/`fon` numbers)
+  and need a real pass, not a quick patch, given how much the story has changed.
+
+**What's next:**
+1. **Retrain `ibo` and `bbj` from scratch** with the corrected default — the clear top
+   priority. Until this lands, 2 of 5 languages are still reporting suppressed numbers.
+2. Consider re-running `wol` at `max_length=512` too, for consistency and to check whether its
+   small residual truncation (1.8%) closes further.
+3. Revisit the case-artifact conclusions from entries (9)-(10) — they were measured against
+   DER numbers now known to be artificially inflated by this bug, and may not hold at the
+   much lower error rates the fix reveals.
+4. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) once all
+   5 languages are on the corrected numbers — a full pass, not a patch, given the scale of
+   the change.
+5. Everything else in Phase 1.5 (metrics precision/recall, skeleton-preserving projection,
+   baselines, multi-seed reporting) still stands, roughly in the order `docs/design.html`
+   lists them.
+
+**Open decisions / things to know:**
+- The `no_repeat_ngram_size=3` default existed for a real reason (an undertrained smoke-test
+  model looping) — if a future undertrained checkpoint reproduces that failure mode, the fix
+  is to fix the training run, not to re-enable this constraint at the byte level. Noted in the
+  `generate_predictions` docstring.
+- Downloaded output (`scripts/kaggle/rescore_no_ngram/output/`) is small JSON/log only —
+  clean up after use, same as every previous entry.
+
+---
+
 ## 2026-09-03 (13) — Claude (Claude Code) — fon fix attempted: same symptom, different cause
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)

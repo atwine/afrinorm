@@ -2,15 +2,17 @@
 
 An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.
 
-> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 full-dataset
-> training complete on all 5 languages, real results in — see
-> [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Wolof is a genuinely strong
-> result (DER 1.00 → 0.34). Yorùbá's output-truncation bug is found, fixed, and confirmed
-> (DER 0.68 → 0.53). Fon showed the same symptom but the same fix barely helped it (still
-> 50% truncated) — an independent project audit ([docs/proposed-updates.html](docs/proposed-updates.html),
-> scored 51/100 for publishability) flagged a likely shared root cause not yet fixed; see
-> Phase 1.5 in [docs/design.html](docs/design.html). `afrinorm restore` is still a stub —
-> not a packaged release yet.
+> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 trained on all
+> 5 languages, but a byte-level decoding default (`no_repeat_ngram_size=3`) was silently
+> suppressing every result — confirmed and fixed. Removing it improved DER 55-82% relative
+> across the 3 languages checked so far (Yorùbá: 0.53 → **0.10**, better than Wolof's old
+> headline number) and nearly eliminated output truncation. Full story, including the
+> corrected default in `src/afrinorm/models/byt5.py`:
+> [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Igbo and Ghomálá' still need
+> retraining with the fix (their checkpoints from before it were lost) — that's the current
+> top priority, not a packaged release yet. Full audit behind this investigation:
+> [docs/proposed-updates.html](docs/proposed-updates.html) (scored 51/100 for publishability
+> at the time); the corrected plan is in [docs/design.html](docs/design.html) Phase 1.5.
 
 ## What this is
 
@@ -128,16 +130,19 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
 - [x] **Phase 0 — Scoping & harness.** Eval harness (CER/WER/DER/WDER/BLEU/ChrF) built
       and validated against real AfriADR data across all 5 languages. See
       [VALIDATION.md](VALIDATION.md).
-- [x] **Phase 1 — Baseline on AfriADR.** Full-dataset training complete, all 5 languages —
-      see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Wolof: DER 1.00 → 0.34,
-      a genuinely strong result. A recurring capitalization artifact was investigated as a
-      possible cause of inflated DER scores — measured directly across the full test sets,
-      it moves DER by only 3-8% relative, a minor factor. The real driver of Yorùbá's weaker
-      numbers was output truncation (52% of test outputs cut off mid-sentence) — fixed by
-      raising `max_length` 256 → 512 and confirmed by retraining: truncation dropped to 3.3%
-      and DER improved from 0.68 → 0.53. Yorùbá still trails Wolof even fixed, likely genuine
-      diacritic complexity. Still to do: the comparison baselines and complexity-profiling
-      pass.
+- [~] **Phase 1 — Baseline on AfriADR.** Full-dataset training completed for all 5 languages,
+      but the results were being suppressed by a decoding default (`no_repeat_ngram_size=3`
+      applied at the byte level) — root-caused via a project audit, then confirmed by directly
+      rescoring the checkpoints with it removed. Corrected results for the 3 languages checked
+      so far: Wolof DER 0.34 → **0.15**, Yorùbá 0.53 → **0.10**, Fon 0.74 → **0.33** — all far
+      stronger than anything reported earlier, and output truncation (a separate real bug,
+      also found and partially fixed via `max_length`) is now nearly eliminated. Igbo and
+      Ghomálá' still need retraining with the corrected default (their old checkpoints were
+      lost) before Phase 1 can be called complete — see
+      [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for the full story and
+      [docs/design.html](docs/design.html) Phase 1.5 for what's left. Comparison baselines
+      and the complexity-profiling pass are still to do, and now more meaningful once all 5
+      languages are on the corrected numbers.
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).

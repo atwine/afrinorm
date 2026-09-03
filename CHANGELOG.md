@@ -179,3 +179,20 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   dead end: it points away from `max_length` as `fon`'s bottleneck and toward the audit's
   C1 finding (the byte-level `no_repeat_ngram_size` constraint) as the more likely shared
   root cause of truncation across languages — now the more urgent next fix.
+
+### Fixed (the real fix — C1 confirmed, default changed)
+- **`generate_predictions`'s default `no_repeat_ngram_size` changed 3 → 0 (disabled)** in
+  `src/afrinorm/models/byt5.py`, after directly confirming the audit's C1 finding rather than
+  just suspecting it. `scripts/kaggle/rescore_no_ngram/` reloaded the current checkpoints for
+  `wol`, `yor`, and `fon` (inference only, no retraining) and regenerated with the constraint
+  removed. Every metric moved sharply for every language: DER improved 55-82% relative
+  (`wol` 0.336→0.150, `yor` 0.526→0.096, `fon` 0.744→0.327), CER improved 58-84% relative, and
+  truncation was essentially eliminated (`fon` 50.1%→0.4%, `yor` 3.3%→0.0%, `wol` 4.6%→1.8%).
+  `skeleton_violation_rate` — the subject of an earlier, now-superseded investigation into a
+  "case artifact" — collapsed from 90-97% to under 10% for all three. The byte-level repetition
+  guard, not the model's actual diacritic-restoration ability, was capping every Phase 1 result
+  reported so far.
+- `ibo` and `bbj` could not be included in this confirmation: their checkpoints no longer exist
+  (overwritten by the `wol`/`yor` recovery run before either could be rescored). Retraining
+  both from scratch with the corrected default is now the top-priority remaining item — see
+  `PHASE1_TRAINING_RESULTS.md`.

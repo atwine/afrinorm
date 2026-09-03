@@ -9,7 +9,54 @@ recovery run after the first attempt hit a disk-space bug (see `CHANGELOG.md` an
 log for the full incident — checkpoints weren't being cleaned up across languages). The
 recovery run also fixed a batch-size regression (16 → OOM → reverted to 8) along the way.
 
-## Results
+## The decisive fix: a byte-level decoding constraint was suppressing every result
+
+**Read this section first — it supersedes most of the numbers below.** Everything from here
+down to "The decisive fix" (further below) documents the real investigation trail as it
+happened, including several corrections along the way; it's kept because the trail itself is
+useful, but the numbers in it are historical, not current.
+
+`generate_predictions()` (`src/afrinorm/models/byt5.py`) forbade the decoder from ever
+repeating the same 3-*byte* sequence within a sentence — added during the Phase 1 smoke test
+to stop an undertrained model from looping. A project audit (`docs/proposed-updates.html`,
+finding C1) measured that 89-98% of real test references contain a repeated byte trigram, so
+for almost every sentence the decoder was **forbidden from producing the correct output** and
+had to substitute something else instead. The `fon` `max_length` fix (below) then provided
+direct evidence this was the real bottleneck: doubling `max_length` fixed `yor`'s truncation
+almost completely but barely touched `fon`'s — a pattern consistent with a decoding constraint,
+not a length limit.
+
+Confirmed directly (`scripts/kaggle/rescore_no_ngram/`, inference-only, no retraining) by
+reloading the three checkpoints that still exist and regenerating with the constraint removed:
+
+| | `wol` (max_length=256) | `yor` (max_length=512) | `fon` (max_length=512) |
+|---|---|---|---|
+| DER: with guard → without | 0.336 → **0.150** | 0.526 → **0.096** | 0.744 → **0.327** |
+| CER: with guard → without | 0.185 → **0.077** | 0.331 → **0.054** | 0.564 → **0.115** |
+| BLEU: with guard → without | 43.6 → **86.5** | 16.0 → **71.7** | 9.9 → **42.3** |
+| ChrF: with guard → without | 67.4 → **91.6** | 42.9 → **85.9** | 30.6 → **68.2** |
+| Truncated outputs: with guard → without | 4.6% → **1.8%** | 3.3% → **0.0%** | 50.1% → **0.4%** |
+| `skeleton_violation_rate`: with guard → without | 90.4% → **9.6%** | 96.4% → **3.8%** | 96.8% → **9.4%** |
+
+Every metric, every language, moved sharply in the right direction — a 55-82% relative DER
+reduction, truncation essentially eliminated for all three, and `skeleton_violation_rate`
+(which earlier sections below spent real effort investigating as a case-artifact question)
+collapsing from ~90-97% to under 10%. `yor`'s new DER (0.096) is now *better* than `wol`'s
+old headline number (0.336) — this single decoding default was quietly capping every result
+in the project so far, not the model's actual diacritic-restoration ability.
+
+**Fixed in code**, not just documented: `generate_predictions`'s default
+`no_repeat_ngram_size` changed from 3 to 0 (disabled) in `src/afrinorm/models/byt5.py`, with
+the reasoning recorded in the docstring. `ibo` and `bbj` could not be included in this test —
+their checkpoints no longer exist (overwritten by the `wol`/`yor` recovery run before either
+could be rescored) — so it's not yet confirmed whether they'd show the same magnitude of
+improvement, though there's no reason to expect otherwise. **Retraining `ibo` and `bbj` from
+scratch with the corrected default, and re-running the full 5-language comparison, is now the
+top priority** — everything below this point, including the `wol`/`yor`/`fon` "headline"
+numbers, the case-artifact investigation, and the two `max_length` fixes, was working with
+artificially suppressed results.
+
+## Results (historical — see "The decisive fix" above for current numbers)
 
 | Language | Train | CER before→after | DER before→after | WDER before→after | BLEU before→after | ChrF before→after |
 |---|---|---|---|---|---|---|
@@ -30,7 +77,7 @@ superseded by a real fix — see "The `yor` fix, verified" below for the current
 (DER 0.77 → 0.744, CER 0.606 → 0.564) — see "The `fon` fix — and why, unlike `yor`, it didn't
 work" below.
 
-## The headline: `wol` is a real, strong result
+## The headline: `wol` is a real, strong result *(historical — see "The decisive fix" above)*
 
 DER dropped from 1.00 to **0.34** — a 66% relative reduction, the best of all 5 languages
 (next-best is `yor` at 0.53 once its `max_length` fix is included, see below). One test
@@ -171,19 +218,25 @@ next step for `fon` specifically, ahead of any further `max_length` tuning.
 
 ## What this means going forward
 
-1. **`yor`'s truncation is fixed and confirmed** — no further action needed there. The
-   remaining gap to `wol` is real model quality, not an artifact.
-2. **`fon`'s truncation is NOT fixed** — the `max_length` fix that worked for `yor` left `fon`
-   at 50% truncation. This is now the strongest evidence yet for the audit's C1 finding
-   (the byte-level `no_repeat_ngram_size` constraint) being the real root cause, not just a
-   contributing factor — see Phase 1.5 in `docs/design.html`.
-3. **The case artifact is deprioritized** — confirmed small (3-8% relative DER impact), not
-   worth further engineering effort.
-4. **`yor`'s remaining gap vs. `wol` is separate from `wol`'s success**, and `fon`'s
-   still-broken truncation is separate from both — don't average these into one "Phase 1
-   works" or "Phase 1 doesn't work" conclusion. Report per language.
-5. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
-   comparison point — right now these numbers exist in isolation.
-6. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — now
-   more meaningful with truncation no longer masking `yor`'s real complexity signal (`fon`'s
-   signal is still masked, pending the C1 fix above).
+1. **Retrain `ibo` and `bbj` from scratch** with the corrected default
+   (`no_repeat_ngram_size=0`) — their checkpoints from before the fix no longer exist, so
+   unlike `wol`/`yor`/`fon` they can't just be rescored, they need a real training run. This is
+   now the single highest-priority item: without it, 2 of 5 languages' numbers are still the
+   artificially suppressed ones.
+2. **Re-run `wol` at `max_length=512`** for consistency with `yor`/`fon`, and to check whether
+   its own small residual truncation (1.8%) closes further — it's the one language still at
+   the original 256 cap.
+3. **The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
+   hypothesis all need revisiting** once real numbers exist for all 5 languages — several of
+   the conclusions in this document (e.g. "the case artifact is a minor factor",
+   "`skeleton_violation_rate` mostly reflects real model mistakes") were measured against
+   results now known to have been suppressed by the decoding bug, and may not hold at the new,
+   much lower error rates.
+4. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
+   comparison point — right now these numbers exist in isolation, and are about to look very
+   different against the corrected results.
+5. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — wait
+   for the corrected 5-language results first; the ranking it should predict may have changed.
+6. Don't average results across languages into one "Phase 1 works" or "Phase 1 doesn't work"
+   conclusion — still true, and more so now that `fon`'s and `wol`'s relative standing may
+   shift again once `ibo`/`bbj` are corrected too.

@@ -134,7 +134,7 @@ pre code{background:none;padding:0;}
       <span class="tag">No bioinformatics dependency</span>
     </div>
     <div class="callout gold" style="margin-top:22px;">
-      <p style="margin:0;font-size:0.92rem;"><b>Updated 2026-09-03:</b> Phase 0 and Phase 1 shipped, then an independent audit scored the current results 51/100 for publishability — strong idea and process, but a decoding setting likely corrupts every number and the skeleton-preserving constraint promised in Section 4.2 was never implemented. Full findings: <a href="proposed-updates.html" target="_blank" rel="noopener"><code>docs/proposed-updates.html</code></a>. Each finding is now folded into <a href="#plan">Section 7</a> under the phase it belongs to, plus a new Phase 1.5 to fix the result layer before coverage extends.</p>
+      <p style="margin:0;font-size:0.92rem;"><b>Updated 2026-09-04:</b> Phase 0 and Phase 1 shipped, then an independent audit scored the current results 51/100 for publishability — strong idea and process, but flagged a decoding setting as likely corrupting every number. <b>That's now confirmed, not just suspected</b>: removing it improved DER 55-82% relative across the 3 languages checked so far and nearly eliminated output truncation (<code>fon</code>: 50% → 0.4%) — see <a href="../PHASE1_TRAINING_RESULTS.md" target="_blank" rel="noopener"><code>PHASE1_TRAINING_RESULTS.md</code></a>. Full audit: <a href="proposed-updates.html" target="_blank" rel="noopener"><code>docs/proposed-updates.html</code></a>. Findings folded into <a href="#plan">Section 7</a> under the phase each belongs to, in Phase 1.5.</p>
     </div>
   </div>
 
@@ -356,17 +356,18 @@ eval_metrics: [cer, wer, der, wder, chrf]
       </div>
 
       <div class="phase now">
-        <div class="phase-head"><h3>Phase 1.5 — Fix the result layer <span class="phase-status partial">added · do this before Phase 2</span></h3><span class="phase-when">new — insert here</span></div>
-        <p class="goal">Not in the original plan. The audit found that Phase 1's numbers can't yet be trusted or compared to anything published — extending coverage (Phase 2) on top of an unvalidated result layer would just multiply the same problems across more languages. This phase closes that gap before coverage work resumes.</p>
+        <div class="phase-head"><h3>Phase 1.5 — Fix the result layer <span class="phase-status partial">in progress · C1 confirmed</span></h3><span class="phase-when">new — insert here</span></div>
+        <p class="goal">Not in the original plan. The audit found that Phase 1's numbers couldn't be trusted or compared to anything published — extending coverage (Phase 2) on top of an unvalidated result layer would just multiply the same problems across more languages. This phase closes that gap before coverage work resumes.</p>
         <ul>
-          <li>Rescore all saved checkpoints with <code>no_repeat_ngram_size=0</code> plus a <code>max_new_tokens</code> bound instead — inference only, no retraining, ~1 GPU-hour total.</li>
+          <li><s>Rescore saved checkpoints with <code>no_repeat_ngram_size=0</code> instead of 3 — inference only, no retraining.</s> <b>Done, and decisive:</b> confirmed directly on <code>wol</code>/<code>yor</code>/<code>fon</code> — DER improved 55-82% relative, truncation nearly eliminated (<code>fon</code> 50.1%→0.4%), <code>skeleton_violation_rate</code> collapsed from ~90-97% to under 10%. Fixed in code: <code>generate_predictions</code>'s default changed 3→0 in <code>src/afrinorm/models/byt5.py</code>. See <code>PHASE1_TRAINING_RESULTS.md</code>.</li>
+          <li><b>New, higher priority than anything below:</b> retrain <code>ibo</code> and <code>bbj</code> from scratch with the corrected default — their checkpoints from before the fix no longer exist, so they can't be rescored the way <code>wol</code>/<code>yor</code>/<code>fon</code> were. Until this lands, 2 of 5 languages are still reporting suppressed numbers.</li>
           <li>Add diacritic precision/recall/F1 to the metrics module; document DER's exact definition; re-report every language with CER as the over-diacritization guard.</li>
-          <li>Implement skeleton-preserving projection at inference (align model output to input on base letters, keep the model's diacritics only where they align) — the harness already computes this alignment for scoring, so this reuses existing code.</li>
-          <li>Train the BiLSTM-CRF baseline, run one zero-shot LLM baseline, and reproduce Ayoola et al.'s published YAD number with the harness.</li>
-          <li>Redo the <code>max_length</code> / truncation / case-artifact diagnostics on the <b>validation</b> split, not test — test was used for these decisions this round, which needs correcting before any number is reported as final.</li>
+          <li>Implement skeleton-preserving projection at inference (align model output to input on base letters, keep the model's diacritics only where they align) — the harness already computes this alignment for scoring, so this reuses existing code. Lower urgency now that the ngram fix alone dropped <code>skeleton_violation_rate</code> under 10%, but still worth doing for the residual.</li>
+          <li>Train the BiLSTM-CRF baseline, run one zero-shot LLM baseline, and reproduce Ayoola et al.'s published YAD number with the harness — more meaningful now that AfriNorm's own numbers are in a realistic range to compare against.</li>
+          <li>Redo the <code>max_length</code> / truncation / case-artifact diagnostics on the <b>validation</b> split, not test — test was used for these decisions this round, which needs correcting before any number is reported as final. This includes the case-artifact conclusions themselves, which were measured against now-superseded (suppressed) DER numbers and may not hold at the new, much lower error rates.</li>
           <li>Re-run all 5 languages with 3 seeds instead of 1, reporting mean ± std, and switch <code>metric_for_best_model</code> from validation loss to a real diacritic metric (DER or CER) — the single-seed, loss-selected numbers from this round shouldn't be the ones that go in a paper.</li>
         </ul>
-        <div class="deliverable"><b>Deliverable:</b> a results table that means what it says, with a real comparison point. <b>Estimated effort:</b> about a week of the items above, most of it inference/analysis rather than new training — see the audit's roadmap for a day-by-day breakdown.</div>
+        <div class="deliverable"><b>Deliverable:</b> a results table that means what it says, with a real comparison point. <b>Estimated effort:</b> the <code>ibo</code>/<code>bbj</code> retrain is now the long pole (full training runs, not inference); the rest is mostly analysis — see the audit's roadmap for a day-by-day breakdown.</div>
       </div>
 
       <div class="phase">
