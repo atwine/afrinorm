@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import torch
 from datasets import Dataset
 from transformers import (
     AutoModelForSeq2SeqLM,
@@ -77,6 +78,8 @@ class TrainConfig:
     max_train_samples: int | None = None  # cap, for fast smoke runs
     max_eval_samples: int | None = None
     seed: int = 42
+    use_fp16: bool = True  # mixed precision -- real speed/memory win on T4's Tensor Cores;
+    # auto-disabled below when no CUDA GPU is present (unsupported/no benefit on CPU).
 
 
 def train_byt5(
@@ -115,6 +118,7 @@ def train_byt5(
         predict_with_generate=True,
         logging_steps=10,
         seed=config.seed,
+        fp16=config.use_fp16 and torch.cuda.is_available(),
         report_to=[],  # no wandb/etc -- keep this dependency-free
     )
 

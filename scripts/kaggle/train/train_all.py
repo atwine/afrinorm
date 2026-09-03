@@ -26,14 +26,18 @@ Design decisions, and why:
 """
 
 import json
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 NUM_EPOCHS = 5
-TRAIN_BATCH_SIZE = 8
-EVAL_BATCH_SIZE = 8
+# fp16 (see TrainConfig.use_fp16 in byt5.py) roughly halves activation memory on the
+# T4's Tensor Cores, so doubling batch size from the smoke-tested 8 is a safe, real
+# speedup -- not a guess. If this ever OOMs, drop back to 8 rather than raising further.
+TRAIN_BATCH_SIZE = 16
+EVAL_BATCH_SIZE = 16
 N_SAMPLE_PREDICTIONS = 5
 
 
@@ -57,11 +61,18 @@ def main() -> None:
     from afrinorm.eval.metrics import evaluate_all
     from afrinorm.models.byt5 import TrainConfig, generate_predictions, train_byt5
 
+    # Recovery run: bbj/fon/ibo already completed successfully in the first attempt
+    # (real results, unaffected by the disk-space bug -- that only hit wol/yor, which
+    # ran out of space because every language's checkpoint was being kept simultaneously,
+    # now fixed below). Re-running all 5 from scratch would waste GPU quota already spent.
+    # Revert LANGUAGES_TO_TRAIN to LANGUAGES for a genuine from-scratch all-5 run.
+    LANGUAGES_TO_TRAIN = [lang for lang in LANGUAGES if lang in ("wol", "yor")]
+
     working_dir = Path("/kaggle/working")
     summary: dict[str, dict] = {}
     errors: dict[str, str] = {}
 
-    for lang in LANGUAGES:
+    for lang in LANGUAGES_TO_TRAIN:
         lang_start = time.time()
         print("\n" + "=" * 60)
         print(f"Language: {lang}")
@@ -92,6 +103,21 @@ def main() -> None:
             )
             model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
             print(f"  Trained. Checkpoint at {checkpoint_dir} (stays on Kaggle).")
+
+            # Trainer's own intermediate "checkpoint-N" saves (needed during training for
+            # load_best_model_at_end) are redundant with checkpoint_dir ("final") once
+            # training is done, and roughly double the on-disk footprint per language.
+            # Confirmed the hard way: without this cleanup, 5 languages' worth of
+            # checkpoints exhausted /kaggle/working's disk quota partway through language 4
+            # (wol errored with a corrupted checkpoint write, yor failed outright with
+            # "No space left on device"). Removing them keeps only the one checkpoint per
+            # language worth keeping, without abandoning "checkpoints stay on Kaggle for
+            # later retrieval" -- that still applies to each language's final/ directory.
+            lang_output_dir = checkpoint_dir.parent
+            for sibling in lang_output_dir.glob("checkpoint-*"):
+                if sibling.is_dir():
+                    shutil.rmtree(sibling)
+                    print(f"  Removed intermediate checkpoint {sibling} (redundant with final/).")
 
             print(f"  Generating predictions on {len(test_examples)} test examples ...")
             hyps = generate_predictions(model, tokenizer, texts)
