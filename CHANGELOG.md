@@ -152,3 +152,30 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   QUEUED/RUNNING/COMPLETE/ERROR polling. Found and verified `kaggle kernels logs -f`
   (streams real running console output, unlike `kernels output` which returns nothing
   until a run completes) — confirmed working live against the actual in-progress run.
+
+### Added (project audit)
+- `docs/PROPOSED_UPDATES.md` / `docs/proposed-updates.html` — an independent audit of the
+  idea, plan, literature grounding, and every result to date, scored 51/100 for
+  publishability. Two verified critical findings: `no_repeat_ngram_size=3` applied at the
+  *byte* level forbids the decoder from producing the correct output for 89-98% of real test
+  references (plausible root cause of the case artifact, the worse-than-no-op CER, and
+  truncation); `compute_der` is recall-only and scores a hypothesis that adds diacritics
+  everywhere as 0.0 error. Full findings folded into `docs/design.html`'s phased plan under
+  the phase each belongs to, plus a new Phase 1.5 to fix the result layer before Phase 2.
+
+### Fixed (yor max_length fix, verified)
+- `DEFAULT_MAX_LENGTH` raised 256 → 512 (`src/afrinorm/models/byt5.py`) after measuring the
+  real tokenized length of every language's targets: `yor` had 24.2% of targets over the old
+  cap (p99=533). Retrained `yor` only and confirmed by measurement, not assumption: truncated
+  outputs dropped from 52.4% to 3.3%, DER improved 0.684 → 0.526, CER improved 0.592 → 0.331
+  (the first time on this project a fine-tuned CER beat its own no-op baseline).
+
+### Attempted (fon max_length fix — did not resolve truncation)
+- `fon` showed a similar affected-token rate (18.1%, p99=557) in the same measurement, so it
+  was retrained the same way. **Unlike `yor`, the fix barely moved the numbers**: DER
+  0.77 → 0.744, CER 0.606 → 0.564 (still far worse than the 0.173 no-op baseline), and
+  truncated outputs remained at 50.1% (791/1,579) — the sample predictions show generation
+  stopping mid-sentence, not running out of allowed length. A real negative result, not a
+  dead end: it points away from `max_length` as `fon`'s bottleneck and toward the audit's
+  C1 finding (the byte-level `no_repeat_ngram_size` constraint) as the more likely shared
+  root cause of truncation across languages — now the more urgent next fix.

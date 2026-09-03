@@ -6,8 +6,11 @@ An open, language-agnostic toolkit for African-language text normalization and d
 > training complete on all 5 languages, real results in — see
 > [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Wolof is a genuinely strong
 > result (DER 1.00 → 0.34). Yorùbá's output-truncation bug is found, fixed, and confirmed
-> (DER 0.68 → 0.53); it still trails Wolof, likely genuine diacritic complexity.
-> `afrinorm restore` is still a stub — baselines are next, not a packaged release yet.
+> (DER 0.68 → 0.53). Fon showed the same symptom but the same fix barely helped it (still
+> 50% truncated) — an independent project audit ([docs/proposed-updates.html](docs/proposed-updates.html),
+> scored 51/100 for publishability) flagged a likely shared root cause not yet fixed; see
+> Phase 1.5 in [docs/design.html](docs/design.html). `afrinorm restore` is still a stub —
+> not a packaged release yet.
 
 ## What this is
 

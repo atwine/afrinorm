@@ -87,7 +87,7 @@ caught and fixed mid-run rather than papered over. See
 | **Wolof** | 3,360 | **1.00 → 0.34** — best result, one test sentence an exact match |
 | Yorùbá (fixed) | 6,644 | 1.00 → 0.53 |
 | Igbo | 6,998 | 1.00 → 0.74 |
-| Fon | 2,637 | 1.00 → 0.77 |
+| Fon | 2,637 | 1.00 → 0.74 |
 | Ghomálá' | 2,232 | 1.00 → 0.77 |
 
 **Wolof cut its diacritic error rate by two-thirds.** One test sentence came back an exact,
@@ -125,9 +125,10 @@ reusable, multi-language *package* around it. We're claiming the infrastructure,
 underlying idea.
 
 **"What's next?"**
-Check whether Fon has the same length-limit issue Yorùbá had (early signs suggest it might),
-train comparison baselines, extend to more languages, then package and publish (arXiv
-preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
+We checked whether Fon had the same length-limit issue Yorùbá had — it didn't fix Fon the way
+it fixed Yorùbá, which points to a different, more specific decoding bug now under
+investigation. Then: comparison baselines, extend to more languages, package and publish
+(arXiv preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
 
 ---
 

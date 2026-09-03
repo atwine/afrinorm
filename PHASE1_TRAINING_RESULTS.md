@@ -16,7 +16,7 @@ recovery run also fixed a batch-size regression (16 → OOM → reverted to 8) a
 | wol | 3,360 | 0.048 → 0.185 | **1.00 → 0.34** | 1.00 → 0.34 | 57.9 → 43.6 | 81.0 → 67.4 |
 | ibo | 6,998 | 0.098 → 0.439 | 1.00 → 0.74 | 1.00 → 0.78 | 38.8 → 21.3 | 68.3 → 47.2 |
 | yor* | 6,644 | 0.342 → 0.592 | 1.00 → 0.68 | 1.00 → 0.74 | 6.7 → 10.6 | 23.4 → 30.9 |
-| fon | 2,637 | 0.173 → 0.606 | 1.00 → 0.77 | 1.00 → 0.78 | 13.4 → 8.5 | 43.1 → 28.4 |
+| fon** | 2,637 | 0.173 → 0.606 | 1.00 → 0.77 | 1.00 → 0.78 | 13.4 → 8.5 | 43.1 → 28.4 |
 | bbj | 2,232 | 0.182 → 0.440 | 1.00 → 0.77 | 1.00 → 0.78 | 10.1 → 6.8 | 48.1 → 38.4 |
 
 CER/WER/BLEU/ChrF getting worse while DER improves isn't a contradiction — see below for why,
@@ -25,6 +25,10 @@ and don't read CER in isolation for `bbj`/`fon`/`yor` specifically.
 *`yor`'s numbers above are from the original `max_length=256` run. They've since been
 superseded by a real fix — see "The `yor` fix, verified" below for the current numbers
 (`max_length=512`: DER 0.53, CER 0.33).
+
+**`fon` was also retried at `max_length=512`, unlike `yor` the fix barely moved the numbers
+(DER 0.77 → 0.744, CER 0.606 → 0.564) — see "The `fon` fix — and why, unlike `yor`, it didn't
+work" below.
 
 ## The headline: `wol` is a real, strong result
 
@@ -131,18 +135,55 @@ whole story: `yor` genuinely remains the harder language of the two, which gives
 diacritic-complexity hypothesis (Phase 0's no-op CER was highest for `yor` of all 5 languages)
 some of its credibility back, now that it's no longer entangled with a length-cap artifact.
 
+## The `fon` fix — and why, unlike `yor`, it didn't work
+
+Same procedure as `yor`: `fon` showed 18.1% of targets exceeding the old 256-token cap
+(p99=557), so `DEFAULT_MAX_LENGTH` was raised to 512 and `fon` was retrained from scratch
+(`scripts/kaggle/train_fon_fix/`). `fon`'s original checkpoint no longer exists (overwritten
+by the `wol`/`yor` recovery run), so this compares against the already-documented original
+numbers rather than a fresh no-op/before pair from the same checkpoint:
+
+| | `max_length=256` (original) | `max_length=512` (retrained) |
+|---|---|---|
+| DER | 0.77 | 0.744 (small, not the `yor`-sized improvement) |
+| CER | 0.606 | 0.564 (still far worse than the 0.173 no-op baseline) |
+| BLEU | 8.5 | 9.9 |
+| ChrF | 28.4 | 30.6 |
+| Truncated outputs (<60% of reference length) | not measured (checkpoint lost) | **50.1% (791/1,579)** |
+
+**The fix that worked for `yor` did not work for `fon`.** Half of `fon`'s outputs are still
+truncated even at double the length cap — and the sample predictions show why: generation is
+stopping dead mid-sentence (`"To ye sɔ́ dó w‘azɔ ná lɛ́ɛ mɛ."` for a reference three times that
+long), not running out of allowed length. Doubling `max_length` only helps if the model is
+actually using the extra room; here it mostly isn't.
+
+This is a real, useful negative result, not a dead end: it points away from `max_length` as
+`fon`'s root cause and toward the decoding constraint flagged in the project audit
+(`docs/proposed-updates.html`, finding C1) — `no_repeat_ngram_size=3` applied at the *byte*
+level, which can make every valid continuation of a sentence illegal and force early
+termination regardless of how high `max_length` goes. `yor` improved a lot under the
+`max_length` fix but didn't reach zero truncation (3.3% residual); `fon` barely improved at
+all. That's consistent with `fon`'s output containing more/longer repeated byte sequences than
+`yor`'s relative to what the decoder is allowed to produce — plausible given `fon`'s longer
+average sentence length in this dataset — but not yet confirmed. The audit's roadmap item 1
+(rescore with `no_repeat_ngram_size=0`, no retraining, ~1 GPU-hour) is now the more urgent
+next step for `fon` specifically, ahead of any further `max_length` tuning.
+
 ## What this means going forward
 
 1. **`yor`'s truncation is fixed and confirmed** — no further action needed there. The
    remaining gap to `wol` is real model quality, not an artifact.
-2. **The case artifact is deprioritized** — confirmed small (3-8% relative DER impact), not
+2. **`fon`'s truncation is NOT fixed** — the `max_length` fix that worked for `yor` left `fon`
+   at 50% truncation. This is now the strongest evidence yet for the audit's C1 finding
+   (the byte-level `no_repeat_ngram_size` constraint) being the real root cause, not just a
+   contributing factor — see Phase 1.5 in `docs/design.html`.
+3. **The case artifact is deprioritized** — confirmed small (3-8% relative DER impact), not
    worth further engineering effort.
-3. Consider re-running `fon` with `max_length=512` too — it showed a similar (18.1%) rate of
-   targets exceeding 256 tokens in the same measurement, not yet verified with an actual
-   retrain the way `yor` was.
-4. **`yor`'s remaining gap vs. `wol` is separate from `wol`'s success** — don't average these
-   into one "Phase 1 works" or "Phase 1 doesn't work" conclusion. Report per language.
+4. **`yor`'s remaining gap vs. `wol` is separate from `wol`'s success**, and `fon`'s
+   still-broken truncation is separate from both — don't average these into one "Phase 1
+   works" or "Phase 1 doesn't work" conclusion. Report per language.
 5. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
    comparison point — right now these numbers exist in isolation.
 6. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — now
-   more meaningful with truncation no longer masking `yor`'s real complexity signal.
+   more meaningful with truncation no longer masking `yor`'s real complexity signal (`fon`'s
+   signal is still masked, pending the C1 fix above).

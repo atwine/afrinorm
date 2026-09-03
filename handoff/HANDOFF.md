@@ -9,6 +9,77 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-03 (13) — Claude (Claude Code) — fon fix attempted: same symptom, different cause
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- `scripts/kaggle/train_fon_fix/` (launched in entry (12) below) completed. Retrained `fon`
+  at `max_length=512`, same procedure that fixed `yor`. **It didn't work**: truncated outputs
+  stayed at 50.1% (791/1,579), barely down from whatever the untracked original rate was; DER
+  0.77 → 0.744, CER 0.606 → 0.564 (still far worse than the 0.173 no-op baseline). Sample
+  predictions show generation stopping mid-sentence well short of the length cap — not a
+  length problem this time.
+- This is a real negative result, and a useful one: it weakens "`max_length` was the whole
+  story" and strengthens the audit's C1 finding (`docs/proposed-updates.html`) — the
+  byte-level `no_repeat_ngram_size=3` constraint possibly forcing early termination when no
+  legal continuation exists, independent of how high `max_length` goes. `yor` improved a lot
+  under the `max_length` fix but didn't reach zero truncation either (3.3% residual) — now
+  read as partial evidence of the same underlying mechanism, not two unrelated bugs.
+- Updated `PHASE1_TRAINING_RESULTS.md` (new "why it didn't work" section, mirroring the `yor`
+  fix section), `CHANGELOG.md`, `README.md` with the honest result.
+- Did **not** touch `docs/design.html`'s Phase 1.5 action list — the fix it already prescribes
+  (rescore with `no_repeat_ngram_size=0`, no retraining) is exactly what this finding argues
+  for doing next; no plan change needed, just stronger evidence it's the right next step.
+
+**What's next:**
+1. **This is now the clear next action, not one option among several**: rescore the saved
+   `wol`/`yor`/`fon` checkpoints (fon's is on `atwine/afrinorm-train-fon-fix`) with
+   `no_repeat_ngram_size=0` and a `max_new_tokens` bound instead. Inference only, no
+   retraining, ~1 GPU-hour per language. If it resolves `fon`'s truncation where `max_length`
+   alone didn't, that's strong confirmation of C1 as the shared root cause.
+2. Do not attempt further `max_length` increases for `fon` before the above — the evidence
+   points away from length being the bottleneck.
+3. Everything else in Phase 1.5 / the "what's next" list in `PHASE1_TRAINING_RESULTS.md` and
+   `docs/design.html` still stands unchanged.
+
+**Open decisions / things to know:**
+- `bbj` was never checked for the same truncation pattern (only `yor` and `fon` have been
+  measured/fixed). Worth a quick truncation-rate check on `bbj`'s existing predictions before
+  assuming it's fine, given it also has a smaller training set like `fon`.
+- Downloaded output (`scripts/kaggle/train_fon_fix/output/`) is small JSON/log/config only —
+  clean up after use, same as every previous entry.
+
+---
+
+## 2026-09-03 (12) — Claude (Claude Code) — audit findings folded into the phased plan
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Ran a full project audit at the user's request: idea/plan/literature/results, scored
+  51/100 for publishability. Two new critical findings not previously known: `generate_predictions`'s
+  `no_repeat_ngram_size=3` operates at the byte level and forbids the correct output for
+  89-98% of real test references (measured directly); `compute_der` is recall-only and scores
+  a hypothesis that over-diacritizes everything as 0.0 error (also measured directly). Full
+  writeup: `docs/PROPOSED_UPDATES.md` / `docs/proposed-updates.html`.
+- Folded every finding (14 total: C1-C4, M1-M6, m1-m4) into `docs/design.html`'s existing
+  phased plan under the specific phase each belongs to, rather than leaving them in a
+  separate document — added a new Phase 1.5 ("fix the result layer") between Phase 1 and
+  Phase 2, since extending coverage on unvalidated results would multiply the same problems.
+  Caught and fixed a first-pass gap where 5 of 14 findings had landed in the general Risks
+  section instead of their owning phase, after being asked to verify nothing was left out.
+- Launched `scripts/kaggle/train_fon_fix/` to test whether `fon` has the same `max_length`
+  truncation issue `yor` had (confirmed at commit time: 18.1% of `fon` targets exceed the old
+  256-token cap, independently re-verified locally before committing to the fix).
+
+**What's next:** see entry (13) above — the `fon` run this entry launched has already
+completed and produced a real finding.
+
+**Open decisions / things to know:** none new beyond what entry (13) states.
+
+---
+
 ## 2026-09-03 (11) — Claude (Claude Code) — yor truncation fix verified by retraining
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
