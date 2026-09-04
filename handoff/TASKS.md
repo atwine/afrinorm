@@ -34,7 +34,7 @@ Claude's review) · `in review` (Claude is reviewing/fixing) · `merged` (landed
 
 | ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
 |---|---|---|---|---|---|---|---|
-| T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | Devin | `../afrinorm-worktrees/devin-t6-metric-strictness-caveat` on branch `agent/devin/t6-metric-strictness-caveat` | done | Caveat added to PHASE1_TRAINING_RESULTS.md (new subsection citing Náplava et al. 2021, whose DOI I verified resolves); design.html finding marked resolved with the stale "53%+ DER" corrected to 0.06–0.39, and the missing Náplava citation added to Section 9; README Phase 1 bullet gets a one-line pointer. ruff/pytest pass, docs-only. | [tasks/t6-metric-strictness-caveat.md](tasks/t6-metric-strictness-caveat.md) |
+| T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | Devin | (merged, worktree removed) | merged | Claude independently fetched the real Náplava et al. (2021) PDF and confirmed Devin's specific 19%/25% error breakdown is exact, sourced directly from the paper's own table — not a plausible-sounding fabrication. Clean, honest caveat; 72/72 tests pass, ruff clean. | [tasks/t6-metric-strictness-caveat.md](tasks/t6-metric-strictness-caveat.md) |
 
 ## Tier 3 — needs Kaggle GPU and/or an LLM API — bottom of the list, deferred until the workflow is proven
 
