@@ -15,6 +15,7 @@ VALIDATION.md) rather than assumed from the paper description:
 from __future__ import annotations
 
 import csv
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -45,12 +46,36 @@ def download_split(lang: str, split: str) -> Path:
     return Path(path)
 
 
+def normalize_unicode(text: str) -> str:
+    """Canonicalize to NFC. AfriADR's raw TSV rows are not guaranteed to use a
+    consistent Unicode normalization form -- the same visual character can be
+    stored as a single precomposed codepoint (NFC) or as a base character plus
+    a separate combining mark (NFD) depending on the row, which would otherwise
+    train a byte-level model on two different byte sequences for what should
+    be identical text. This was always a stated hard constraint (see
+    docs/design.html Section 4.2, "Unicode normalization first") but was never
+    actually implemented until now (project audit, finding M4).
+
+    NFC is the form chosen for storage/training. `afrinorm.eval.metrics` does
+    its own NFD decomposition internally for scoring regardless of the input's
+    form, so this choice doesn't affect metric correctness -- only training
+    and byte-sequence consistency.
+    """
+    return unicodedata.normalize("NFC", text)
+
+
 def load_split(lang: str, split: str) -> list[AfriADRExample]:
-    """Load one language/split as a list of (text, target) examples."""
+    """Load one language/split as a list of (text, target) examples, both
+    columns normalized to NFC (see normalize_unicode)."""
     path = download_split(lang, split)
     examples = []
     with path.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f, delimiter="\t")
         for row in reader:
-            examples.append(AfriADRExample(text=row["text"], target=row["target"]))
+            examples.append(
+                AfriADRExample(
+                    text=normalize_unicode(row["text"]),
+                    target=normalize_unicode(row["target"]),
+                )
+            )
     return examples

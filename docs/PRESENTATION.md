@@ -73,26 +73,39 @@ One system, not one model per language:
 **1. Automated checks** — 35+ hand-verified unit tests confirming the scoring math itself
 is correct, independent of any model.
 
-**2. A real run on real data** — actual fine-tuning on real sentences, on real GPU hardware,
-with results measured honestly. Including a bug we caught and fixed mid-run (a misleading
-"success" check that would have reported a broken model as working) — see
-[`PHASE1_SMOKE_TEST.md`](../PHASE1_SMOKE_TEST.md).
+**2. Full-dataset training on real GPU hardware, all 5 languages** — not a demo, the actual
+Phase 1 deliverable, with results measured and reported honestly, including two real bugs
+caught and fixed mid-run rather than papered over. See
+[`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md) for the full writeup.
 
 ---
 
-## Slide 7 — Current results (honest, as of this run)
+## Slide 7 — Real results, all 5 languages
 
-| Language | Training examples | Pattern observed |
+| Language | Training examples | DER: before → after |
 |---|---|---|
-| Igbo | 6,998 | Predictions land within 1-2 characters of correct |
-| Ghomálá' | 2,232 | Model stops generating too early — a data-volume issue, not a wrong-diacritics issue |
-| Fon | 2,637 | Same early-stopping pattern as Ghomálá' |
-| Wolof | 3,360 | *Training in progress* |
-| Yorùbá | 6,644 | *Training in progress* |
+| **Wolof** | 3,360 | **1.00 → 0.34** — best result, one test sentence an exact match |
+| Yorùbá (fixed) | 6,644 | 1.00 → 0.53 |
+| Igbo | 6,998 | 1.00 → 0.74 |
+| Fon | 2,637 | 1.00 → 0.74 |
+| Ghomálá' | 2,232 | 1.00 → 0.77 |
 
-**Reading this correctly matters:** the languages with more training examples are doing
-noticeably better. That's an encouraging signal, not a bad one — it means the *method* works,
-and the smaller languages are underserved by data volume, which is fixable.
+**Wolof cut its diacritic error rate by two-thirds.** One test sentence came back an exact,
+character-for-character match to the correct Wolof.
+
+**We caught our own bug, fixed it, and re-ran the numbers.** Yorùbá initially scored worse
+than Igbo despite similar training data — investigating why found that 52% of its outputs
+were being cut off mid-sentence by a length limit that was too tight for Yorùbá's heavier
+accent-mark encoding. We checked a second suspect (a recurring capitalization glitch) first
+and ruled it out — it only moved the error rate by 3-8%. The length limit was the real cause.
+Fixed it, retrained, and confirmed: truncation dropped from 52% to 3%, and Yorùbá's error
+rate improved from 0.68 to **0.53** — now clearly ahead of Igbo despite similar data, which is
+what the original data-volume theory predicted all along, once the bug wasn't distorting the
+number.
+
+Yorùbá still trails Wolof even fixed — likely genuine diacritic complexity (Yorùbá scored
+worst of all 5 languages on a diacritic-density check run before any training happened at
+all), not an artifact this time.
 
 ---
 
@@ -112,8 +125,10 @@ reusable, multi-language *package* around it. We're claiming the infrastructure,
 underlying idea.
 
 **"What's next?"**
-Finish training all 5 languages on the full dataset, extend to more languages, then package
-and publish (arXiv preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
+We checked whether Fon had the same length-limit issue Yorùbá had — it didn't fix Fon the way
+it fixed Yorùbá, which points to a different, more specific decoding bug now under
+investigation. Then: comparison baselines, extend to more languages, package and publish
+(arXiv preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
 
 ---
 
@@ -121,5 +136,6 @@ and publish (arXiv preprint + AfricaNLP workshop submission — see `docs/design
 
 - Full design & methodology: [`docs/design.html`](design.html)
 - Phase 0 validation (eval harness, real-data checks): [`VALIDATION.md`](../VALIDATION.md)
-- Phase 1 training validation: [`PHASE1_SMOKE_TEST.md`](../PHASE1_SMOKE_TEST.md)
+- Phase 1 pipeline validation (smoke test): [`PHASE1_SMOKE_TEST.md`](../PHASE1_SMOKE_TEST.md)
+- Phase 1 real training results (all 5 languages): [`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md)
 - Repository: [github.com/atwine/afrinorm](https://github.com/atwine/afrinorm)

@@ -92,3 +92,219 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   checkpoint can stay on Kaggle (browsable from the kernel's own page) while only small
   text/log/json artifacts get pulled locally — a ~1.2GB checkpoint pull once broke mid-download
   and wasted real time before this fix.
+
+### Added (Phase 1: real full-dataset training)
+
+- `scripts/kaggle/train/` — the real training run: full AfriADR train/val/test splits, all
+  5 languages, 5 epochs each. `PHASE1_TRAINING_RESULTS.md` has the full writeup.
+- Real results: Wolof DER 1.00 → 0.34 (66% relative reduction, one test example an exact
+  character match) — the strongest result across all 5 languages. Igbo, Yorùbá, Fon, and
+  Ghomálá' show smaller but real improvements, with Yorùbá and the two smallest languages
+  hitting a truncation/complexity issue Wolof and Igbo don't.
+- Corrected an earlier hypothesis: "more training data → better results" (drawn from the
+  first 3 languages) doesn't hold once Yorùbá and Wolof are in — Yorùbá has nearly as much
+  data as Igbo but performs like the smallest languages. Diacritic density (Yorùbá has the
+  highest no-op CER of all 5, per Phase 0) is a more likely factor, flagged as an open
+  question rather than assumed.
+- **The recurring random-capitalization artifact was investigated and measured, not just
+  flagged.** A pure case difference alone does register as a "skeleton violation" in the eval
+  harness (NFD decomposition treats uppercase/lowercase as different base characters), and
+  `skeleton_violation_rate` jumped to 87-97% for every language post-training — but measuring
+  the actual real predictions (reusing the production alignment code, classifying each
+  divergence as case-only vs. genuine) across the FULL test sets (1,500 `wol` / 1,558 `yor`,
+  via `scripts/kaggle/rescore/`, a training-free rerun of the saved checkpoints) confirmed:
+  case-only differences account for 13.6% of `wol`'s counted diacritic errors and 4.2% of
+  `yor`'s — ignoring case entirely would only move DER by 8.4% (`wol`) and 3.4% (`yor`)
+  relative. Real, but a small effect, not the "top priority" it was first flagged as.
+- **The real driver of `yor`'s poor numbers, found in the same pass: 52.4% of `yor`'s test
+  predictions are truncated to under 60% of the reference length** (vs. 4.6% for `wol`).
+  Consistent with `max_length=256` bytes in `src/afrinorm/models/byt5.py` being too tight for
+  `yor`'s heavier per-character diacritic byte-density.
+- **Fixed and verified.** Measured the real tokenized length of every language's target
+  sentences before picking a new value: `yor` had 24.2% of targets over 256 tokens (p95=393,
+  p99=533), `fon` 18.1% (p99=557). Raised `DEFAULT_MAX_LENGTH` 256 → 512 and retrained `yor`
+  only (`scripts/kaggle/train_yor_fix/`, batch size reduced 8 → 4 to offset the longer
+  sequences and avoid repeating the earlier OOM). Truncation dropped from 52.4% to 3.3%
+  (816/1,558 → 51/1,558); DER improved 0.684 → 0.526 (23% relative) and CER 0.592 → 0.331
+  (44% relative, the first time `yor`'s fine-tuned CER beat its own no-op baseline). `yor`
+  still trails `wol`'s 0.336 DER post-fix — a genuine remaining gap, not an artifact.
+  `fon` showed a similar affected-token rate but hasn't been retrained/verified yet.
+
+### Fixed (found while building the above)
+
+- Disk-space bug: every language's checkpoint (a Trainer intermediate save + a separate
+  "final" export, redundant with each other) was kept simultaneously across all 5 languages
+  with nothing cleaned up — by language 4, Kaggle's working-directory disk quota was
+  exhausted. `wol` failed with a corrupted checkpoint write, `yor` failed outright with
+  "No space left on device". Fixed: each language's redundant intermediate checkpoint is
+  removed right after training finishes, keeping only the one worth retaining.
+- A batch-size increase (8 → 16), reasoned to be safe because `fp16` roughly halves
+  activation memory, caused an immediate CUDA OOM on both `wol` and `yor` instead — fp16's
+  savings weren't enough headroom for byte-level sequences up to 256 long. Reverted to 8,
+  the value proven across every successful run. `fp16` itself stayed on as a valid,
+  independent speed lever — the batch size was the part that needed walking back.
+- User asked directly why Kaggle's advertised "2x T4" option wasn't being used for more
+  speed. Checked the actual kernel-push API source rather than guessing: only three
+  `machine_shape` values are supported at all (`NvidiaTeslaT4`, `NvidiaTeslaP100`,
+  `Tpu1VmV38`) — no dual-GPU option is exposed through the API this pipeline uses; that
+  setting is UI-only.
+- User also asked whether live training progress could be monitored rather than only
+  QUEUED/RUNNING/COMPLETE/ERROR polling. Found and verified `kaggle kernels logs -f`
+  (streams real running console output, unlike `kernels output` which returns nothing
+  until a run completes) — confirmed working live against the actual in-progress run.
+
+### Added (project audit)
+- `docs/PROPOSED_UPDATES.md` / `docs/proposed-updates.html` — an independent audit of the
+  idea, plan, literature grounding, and every result to date, scored 51/100 for
+  publishability. Two verified critical findings: `no_repeat_ngram_size=3` applied at the
+  *byte* level forbids the decoder from producing the correct output for 89-98% of real test
+  references (plausible root cause of the case artifact, the worse-than-no-op CER, and
+  truncation); `compute_der` is recall-only and scores a hypothesis that adds diacritics
+  everywhere as 0.0 error. Full findings folded into `docs/design.html`'s phased plan under
+  the phase each belongs to, plus a new Phase 1.5 to fix the result layer before Phase 2.
+
+### Fixed (yor max_length fix, verified)
+- `DEFAULT_MAX_LENGTH` raised 256 → 512 (`src/afrinorm/models/byt5.py`) after measuring the
+  real tokenized length of every language's targets: `yor` had 24.2% of targets over the old
+  cap (p99=533). Retrained `yor` only and confirmed by measurement, not assumption: truncated
+  outputs dropped from 52.4% to 3.3%, DER improved 0.684 → 0.526, CER improved 0.592 → 0.331
+  (the first time on this project a fine-tuned CER beat its own no-op baseline).
+
+### Attempted (fon max_length fix — did not resolve truncation)
+- `fon` showed a similar affected-token rate (18.1%, p99=557) in the same measurement, so it
+  was retrained the same way. **Unlike `yor`, the fix barely moved the numbers**: DER
+  0.77 → 0.744, CER 0.606 → 0.564 (still far worse than the 0.173 no-op baseline), and
+  truncated outputs remained at 50.1% (791/1,579) — the sample predictions show generation
+  stopping mid-sentence, not running out of allowed length. A real negative result, not a
+  dead end: it points away from `max_length` as `fon`'s bottleneck and toward the audit's
+  C1 finding (the byte-level `no_repeat_ngram_size` constraint) as the more likely shared
+  root cause of truncation across languages — now the more urgent next fix.
+
+### Fixed (the real fix — C1 confirmed, default changed)
+- **`generate_predictions`'s default `no_repeat_ngram_size` changed 3 → 0 (disabled)** in
+  `src/afrinorm/models/byt5.py`, after directly confirming the audit's C1 finding rather than
+  just suspecting it. `scripts/kaggle/rescore_no_ngram/` reloaded the current checkpoints for
+  `wol`, `yor`, and `fon` (inference only, no retraining) and regenerated with the constraint
+  removed. Every metric moved sharply for every language: DER improved 55-82% relative
+  (`wol` 0.336→0.150, `yor` 0.526→0.096, `fon` 0.744→0.327), CER improved 58-84% relative, and
+  truncation was essentially eliminated (`fon` 50.1%→0.4%, `yor` 3.3%→0.0%, `wol` 4.6%→1.8%).
+  `skeleton_violation_rate` — the subject of an earlier, now-superseded investigation into a
+  "case artifact" — collapsed from 90-97% to under 10% for all three. The byte-level repetition
+  guard, not the model's actual diacritic-restoration ability, was capping every Phase 1 result
+  reported so far.
+- `ibo` and `bbj` could not be included in this confirmation: their checkpoints no longer exist
+  (overwritten by the `wol`/`yor` recovery run before either could be rescored). Retraining
+  both from scratch with the corrected default is now the top-priority remaining item — see
+  `PHASE1_TRAINING_RESULTS.md`.
+
+### Added (data quality QA pass)
+- `scripts/inspect_data_quality.py` / `DATA_QA.md` — length/duplication/encoding QA pass
+  across all 5 AfriADR languages (audit finding m3), run while the `ibo`/`bbj` retrain was in
+  progress. Two new findings beyond what the audit already knew: `wol` has a **second**
+  outlier beyond the one the audit found, this one in the *test* split (1,310 tokens vs. a
+  p99 of 432); `ibo` has **163 cross-split duplicate (text, target) pairs** — the same
+  sentence appearing in more than one of train/validation/test, a real leakage risk in
+  AfriADR's own published splits, not this project's loading code. `yor` has 1 such pair;
+  `bbj`/`fon` are clean on both counts. Reports only — no filtering behavior changed, since
+  excluding rows from a published benchmark's splits is a reproducibility decision that needs
+  a human call, not a script's.
+
+### Added (diacritic precision/recall/F1 — closes the DER blind spot)
+- `compute_diacritic_precision`, `compute_diacritic_recall`, `compute_diacritic_f1` added to
+  `src/afrinorm/eval/metrics.py` (audit finding C3: `compute_der` only counts errors at
+  reference diacritic-bearing positions, so a hypothesis that adds spurious diacritics is
+  invisible to it — `compute_der(["abc"], ["ábć"])` returns `0.0`). Recall is defined as
+  exactly `1 - DER` by construction (same false-negative count, same denominator), not
+  recomputed independently, so the two can never silently drift apart. Precision counts both
+  pure over-diacritization (reference has none, hypothesis adds one) and wrong-mark
+  substitutions (reference has one diacritic, hypothesis emits a different one) as false
+  positives. `evaluate_all` now returns 10 metrics, not 7.
+- Internals refactored to support this without duplicating the alignment pass:
+  `_diacritic_errors_for_pair` → `_diacritic_stats_for_pair`, now returning a `_PairStats`
+  dataclass (tp/fp/fn/bearing/...) instead of a growing positional tuple;
+  `_corpus_diacritic_stats` now returns a dict instead of a fixed 3-tuple.
+- 5 new tests in `tests/test_metrics.py`, including a regression test asserting
+  `diacritic_recall == 1 - der` holds across a mix of correct/missing/wrong/spurious
+  diacritics, and a test reproducing the audit's exact blind-spot example.
+  `VALIDATION.md` regenerated: the no-op baseline now visibly shows
+  `diacritic_precision=1.0` / `diacritic_recall=0.0` for every language — a live
+  demonstration of the documented caveat that precision alone can be trivially perfect for a
+  hypothesis that predicts nothing, and must be read alongside recall.
+
+### Added (Unicode normalization at the data layer — a real, large finding)
+- `afrinorm.data.afriadr.normalize_unicode` (NFC) added and applied to both `text` and
+  `target` in `load_split` (audit finding M4: normalization was a stated hard constraint in
+  the design doc, Section 4.2, but was never implemented in the data-loading path — only the
+  metrics module normalized, internally, for scoring). Measured against real AfriADR data
+  before assuming impact, not guessed: **`bbj` had 89.5% of rows (4,294/4,795) stored in
+  decomposed (NFD) Unicode form**, all changed by this fix; `fon` 6.9% (376/5,443);
+  `ibo`/`wol`/`yor` 0% (already fully NFC). `bbj` has been the weakest or joint-weakest
+  language in every Phase 1 result so far — a byte-level model training on inconsistent byte
+  sequences for 90% of one language's training data is a real, plausible contributor.
+  3 new tests in `tests/test_afriadr.py` (43 total, all passing).
+- **Timing gap, flagged explicitly**: this fix was pushed to the Kaggle code dataset *after*
+  the `ibo`/`bbj` retrain (the C1 fix, launched earlier the same session) was already running
+  — that in-flight run does not include this normalization. Its `bbj` numbers should not be
+  read as final; a follow-up `bbj`-only retrain with normalization included is now warranted.
+
+### Fixed (ibo/bbj retrained with the corrected default — ibo now the best language)
+- `scripts/kaggle/train_ibo_bbj_fix/` completed: both languages retrained from scratch
+  (`max_length=512`, `no_repeat_ngram_size=0`), since their pre-fix checkpoints no longer
+  existed and couldn't be rescored the way `wol`/`yor`/`fon` were.
+- **`ibo`: DER 0.74 → 0.060** (92% relative reduction), CER 0.439 → 0.015 (beats its own no-op
+  baseline of 0.098 for the first time), 0% truncation, `skeleton_violation_rate` 0.13%.
+  **`ibo` is now the single best-performing language in the project** — better than `yor`
+  (0.096) and `wol` (0.150), a complete reversal from every earlier ranking, where `ibo` was
+  solidly mid-tier.
+- **`bbj`: DER 0.77 → 0.391** (49% relative reduction) — substantial, even though this run
+  predates the Unicode normalization fix above. `bbj` is now the clear worst performer of the
+  five (worse than `fon`), and is the one remaining language whose number isn't final: a
+  follow-up `bbj`-only retrain with normalization included is still needed.
+- Corrected ranking, best to worst DER: `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
+  `fon` (0.327) < `bbj` (0.391, provisional). Full writeup: `PHASE1_TRAINING_RESULTS.md`.
+
+### Fixed (bbj retrained with Unicode normalization — hypothesis tested, not confirmed)
+- `scripts/kaggle/train_bbj_fix2/` completed: `bbj` retrained a second time with NFC
+  normalization included, isolating its effect from the C1 fix already applied
+  (`train_ibo_bbj_fix`'s DER 0.391, CER 0.117, no normalization).
+- **DER 0.391 → 0.386, CER 0.117 → 0.115 — a half-point move, not the large jump the
+  89.5%-affected-rows finding suggested it might.** The hypothesis that Unicode encoding was
+  holding `bbj` back didn't hold up when actually tested. `bbj` remains the clear
+  worst-performing language of the five; its real bottleneck is most likely its training set
+  being the smallest of all five (2,232 examples) combined with genuine diacritic/tonal
+  complexity for Ghomálá', not primarily a data-encoding artifact. The normalization fix
+  itself stays in place (more robust regardless of effect size here) — this result just means
+  it isn't the explanation for `bbj`'s gap.
+- First real-model demonstration of the new diacritic precision/recall/F1 metrics on an actual
+  training run: `bbj`'s corrected result is precision 0.622 / recall 0.614 / F1 0.618.
+- **All 5 languages are now on fully corrected numbers.** Final ranking, best to worst DER:
+  `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) < `fon` (0.327) < `bbj` (0.386). The
+  retraining/rescoring phase of the C1 investigation is complete.
+
+### Fixed (code review of the branch's accumulated work — 10 findings, all fixed)
+- Most severe: `scripts/kaggle/rescore_no_ngram/`'s checkpoint selection picked whichever
+  attached kernel source mounted `<lang>/final` first, with no ordering guarantee — could
+  have silently scored a stale checkpoint under the wrong `max_length`. Now selects
+  deterministically by the expected source kernel slug, with a loud fallback warning.
+- CER/WER now NFC-normalize before scoring (`jiwer` does no Unicode normalization of its
+  own, unlike DER/WDER's internal NFD handling) — fixed both at the generation source
+  (`byt5.generate_predictions`) and the metrics layer, for defense in depth.
+- WDER no longer undercounts a spurious diacritic added to a word that already carries one
+  elsewhere (a real correctness gap in the denominator/numerator accounting).
+- Centralized checkpoint-cleanup and truncation-rate logic — previously copy-pasted across
+  5-6 Kaggle scripts — into `afrinorm.models.byt5.cleanup_intermediate_checkpoints` and
+  `afrinorm.eval.metrics.compute_truncation_rate`; pinned `no_repeat_ngram_size` explicitly
+  in scripts whose before/after comparisons depended on the (now-changed) library default;
+  batched tokenization in `scripts/inspect_data_quality.py`; documented the
+  skeleton-violation over-penalization caveat on the diacritic precision/F1 docstrings.
+- 54 tests pass (8 new), `ruff` clean across the repo.
+- **Re-ran `rescore_no_ngram` after the checkpoint-selection fix** to check whether the bug
+  had actually affected the `wol`/`yor`/`fon` numbers already reported above. It hadn't:
+  the rerun returned DER 0.1497/0.0960/0.3270, matching the already-reported
+  0.150/0.096/0.327 exactly. The final ranking above stands unchanged; the fix only
+  guarantees correctness on any future rerun with multiple attached checkpoint sources.
+
+### Added (repo discoverability, ahead of promoting this branch)
+- README badges (Python version, PyTorch, Transformers, ByT5, Apache-2.0 license, ruff) and
+  GitHub repo topics (`python`, `pytorch`, `nlp`, `huggingface`, `byt5`, `machine-learning`,
+  `diacritics`, `low-resource-languages`, `african-languages`, `seq2seq`) for discoverability.

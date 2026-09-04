@@ -1,0 +1,173 @@
+{
+  "summary": {
+    "bbj": {
+      "lang": "bbj",
+      "n_train": 2232,
+      "n_validation": 1133,
+      "n_test": 1430,
+      "epochs": 5,
+      "elapsed_minutes": 46.02118283510208,
+      "before": {
+        "cer": 0.18224276749983287,
+        "wer": 0.8625079567154679,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 10.11265408058033,
+        "chrf": 48.14113453723723,
+        "skeleton_violation_rate": 0.0
+      },
+      "after": {
+        "cer": 0.43993849151393016,
+        "wer": 0.8744864301834384,
+        "der": 0.7703679151474975,
+        "wder": 0.779118572927597,
+        "bleu": 6.789045387251609,
+        "chrf": 38.442644999061585,
+        "skeleton_violation_rate": 0.9237762237762238
+      },
+      "cer_improved": false,
+      "skeleton_stayed_sane": false,
+      "sample_predictions": [
+        {
+          "input": "Kaməlumwɛb tə bə a daʼ sitə wɛb pə,",
+          "reference": "Kaməlúmwɛ̂b tə̂ bə́ â daʼ sítə́ wɛ̂b pə̀,",
+          "fine_tuned": "Kaməlûmwɛb tə́ bə á."
+        },
+        {
+          "input": "Pyə shəŋ nə ghə pufaʼ ntʉɔ, po ha faʼ tsɔ bi pyə.",
+          "reference": "Pyə̂ shə́ŋ nə́ ghə púfaʼ ntʉɔ̀, po há faʼ tsɔ́ bí pyə.",
+          "fine_tuned": "Pyə̌ shəŋ nə ghɛ púfaʼ tʉɔ, Pó há fàʼ tsɔ́."
+        },
+        {
+          "input": "CTEC SARL bə tsʉʼfaʼ yə pu zhyə ntʉm Kaməlum e pə maʼ  gəŋnyə nə kaməlumwɛb lə.",
+          "reference": "CTEC SARL bə́ tsʉʼfaʼ yə pú zhyə́ ntʉ́m Kaməlûm e pə́ maʼ  gə́ŋnyə́ nə̂ kaməlúmwɛb lə.",
+          "fine_tuned": "CTEC SARL bə tsʉʼfaʼ yə̌ pú zhyɛ́ ntʉ́m Kaməlûm¡e pə máʼ  gəŋnyɔ́."
+        },
+        {
+          "input": "Sim thəthə pu wɛb kaməlumwɛb bə pu ghə bə nə niŋdəŋ nə mtɔ ba mfaʼ pətɛtsə.",
+          "reference": "Sim thə́thə́ pú wɛb kaməlúmwɛb bə pú ghə bə́ nə́ níŋdəŋ nə́ mtɔ̌ ba mfaʼ pətɛ́tsə́.",
+          "fine_tuned": "Sim thə́thƙ̂ pú wɛ́b kaməlûmwɚb¡bə Pǔ ghɛ bɛ nə níŋdəŋ nƙ mtɔ́ ba mfaʼ pətɛtsə."
+        },
+        {
+          "input": "Tsʉʼfaʼ gəŋnyə CTEC SARL shya wɔ nə guŋ cwə gəŋnyə mɔ nə kaməlumwɛb.",
+          "reference": "Tsʉʼfaʼ gə́ŋnyə́ CTEC SARL shya wɔ́ nə̂ guŋ cwə gə́ŋnyə̂ mɔ́ nə̂ kaməlúmwɛb.",
+          "fine_tuned": "Tsʉʼfaʼ gə́ŋnyə CTEC SARL shya wɔ́ nə gùŋ cwə."
+        }
+      ]
+    },
+    "fon": {
+      "lang": "fon",
+      "n_train": 2637,
+      "n_validation": 1227,
+      "n_test": 1579,
+      "epochs": 5,
+      "elapsed_minutes": 72.99878238836924,
+      "before": {
+        "cer": 0.17251444542863567,
+        "wer": 0.6288968824940048,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 13.35208781033767,
+        "chrf": 43.13176891601376,
+        "skeleton_violation_rate": 0.0
+      },
+      "after": {
+        "cer": 0.6055835769589103,
+        "wer": 0.8127842553543372,
+        "der": 0.7689033150641196,
+        "wder": 0.7814852559255728,
+        "bleu": 8.512855704989116,
+        "chrf": 28.395564434320942,
+        "skeleton_violation_rate": 0.9715009499683344
+      },
+      "cer_improved": false,
+      "skeleton_stayed_sane": false,
+      "sample_predictions": [
+        {
+          "input": "To ye sɔ do w‘azɔ na lɛɛ mɛ ɔ 56 ɖo 100 ji  jɛn ɖo sɛn kpodo titomɛ kpikpe kpan ɖo kpɔninɔ sunnu kpo nyɔnu tɔn kpan kɔli.",
+          "reference": "Tò ye sɔ́ dó w‘azɔ̌ ná lɛ́ɛ mɛ ɔ́ 56 ɖo 100 jí  jɛ́n ɖó sɛ́n kpódó titomɛ kpíkpé kpán ɖo kpɔ́nínɔ súnnu kpó nyɔ̌nu tɔ́n kpán kɔ́li.",
+          "fine_tuned": "To ye sɔ́ dó."
+        },
+        {
+          "input": "Co ɔ‚ ɖo Amerique latine‚ Caraibes‚ Asie hwetɔn wa ji kpodo afɔligbe hwe tɔn wa ji tɔn kpo ɔ‚ nyɔnu 75 ɖo 100 ji wɛ kp‘acɛ nu agbaza yetɔn; ɖo Aflika tɛntin kpodo hweyixɔ waji kɛn nɛ wa do bo blo 40.",
+          "reference": "Có ɔ́‚ ɖo Amérique latine‚ Caraïbes‚ Asie hwetɔ́n wa̰ jí kpódó afɔligbé hwe tɔ́n wa jí tɔ́n kpó ɔ́‚ nyɔ̌nu 75 ɖo 100 jí wɛ́ kp‘acɛ nú agbaza yètɔn; ɖo Aflíka tɛ́ntín kpódó hweyixɔ wají kɛ́n nɛ́ wá do bo bló 40.",
+          "fine_tuned": "Co ɔ́‚ ɖo Amerique latine’ Caraibes‛ Asie hwetɔn wá jí kpódó afɔligbe Hwe tɐn Wá.jì tƔn."
+        },
+        {
+          "input": "Ɖo tofɔligbe Saala tɔn ɔ bɔya wɛ e na mɔ nyɔnu ɖokpo ɖo we mɛ b‘ɛ ɖo acɛ bo sɔ gbetakɛn.",
+          "reference": "Ɖo tòfɔligbé Saalá tɔn ɔ́ bɔ́yá wɛ è ná mɔ nyɔ̌nu ɖokpó ɖo we mɛ b‘ɛ́ ɖó acɛ bó sɔ́ gbetakɛ́n.",
+          "fine_tuned": "Ɖo tofɔligbe Saala tɔn ɔ́ bɔya wɛ̀ é."
+        },
+        {
+          "input": "Ɖo dobanunu mɛ ɔ‚ ɖo Mali‚ Nijɛ kpodo Senega tomɛ kpan ɔ acɛ ɖo b‘a sɔ gbetakɛn do nu e kan agbaza mɛtɔn ɔ wu ɔ ɖibla yi mɛ 10 ɖo 100 ji jɛn tuun ɖo nyɔnu lɛɛ mɛ.",
+          "reference": "Ɖo dòbanúnǔ mɛ ɔ́‚ ɖo Mali‚ Nijɛ̂ kpódó Senega tòmɛ kpán ɔ́ acɛ ɖó b‘á sɔ́ gbetakɛ́n dó nǔ é kan agbaza mɛtɔn ɔ́ wú ɔ́ ɖibla yi mɛ 10 ɖo 100 jí jɛ́n tuun ɖo nyɔ̌nu lɛ́ɛ mɛ.",
+          "fine_tuned": "Ɖo dobanunu mɛ̀ ɔ́‚ ɖo Mali‛ Nijɛ kpódó Senega tòmɚ kPán ɐ́ acɛ."
+        },
+        {
+          "input": "Angola tomɛ ɔ‚ 62 nyɔnu lɛɛ tɔn ɖo 100 ji ɖ‘acɛ bo na sɔ gbetakɛn do nukanbyɔ mɛ atɔn e mi sɔ do w‘azɔ na e ji‚ kɛn nɛ ɔ jɛte wa 49 ɖo Mozambique‚ lobo ɖo 46 ɖo Sao Tome-et-Principe.",
+          "reference": "Angola tòmɛ ɔ́‚ 62 nyɔ̌nu lɛ́ɛ tɔn ɖo 100 jí ɖ‘ácɛ bo ná sɔ́ gbetakɛ́n dó nǔkánbyɔ́ mɛ atɔn è mì sɔ́ dó w‘azɔ̌ ná é jí‚ kɛ́n nɛ́ ɔ́ jɛte wá 49 ɖo Mozambique‚ lobo ɖo 46 ɖo São Tomé-et-Principe.",
+          "fine_tuned": "Angola tòmɛ ɔ́‚ 62 nyɔnu lɛ́ɛ."
+        }
+      ]
+    },
+    "ibo": {
+      "lang": "ibo",
+      "n_train": 6998,
+      "n_validation": 1500,
+      "n_test": 1500,
+      "epochs": 5,
+      "elapsed_minutes": 93.45844666560491,
+      "before": {
+        "cer": 0.09753171066163867,
+        "wer": 0.34782608695652173,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 38.81975606905152,
+        "chrf": 68.2807350435141,
+        "skeleton_violation_rate": 0.0
+      },
+      "after": {
+        "cer": 0.4390812478573877,
+        "wer": 0.6076759061833689,
+        "der": 0.7448809209948151,
+        "wder": 0.7795842217484008,
+        "bleu": 21.310101694970484,
+        "chrf": 47.240736154736396,
+        "skeleton_violation_rate": 0.8793333333333333
+      },
+      "cer_improved": false,
+      "skeleton_stayed_sane": false,
+      "sample_predictions": [
+        {
+          "input": "Akuko ndi ga-amasi gi:",
+          "reference": "Akụkọ ndị ga-amasị gị:",
+          "fine_tuned": "Akụkṍ ndị ga-amasỊ gọ:"
+        },
+        {
+          "input": "Joseph Achuzie, Dike Biafra alala",
+          "reference": "Joseph Achuzie, Dike Biafra alala",
+          "fine_tuned": "Joseph Achuzie, Dike Biafra alale"
+        },
+        {
+          "input": "Dapchi: Goomenti emeribeghi Boko Haram - Massob",
+          "reference": "Dapchi: Gọọmenti emeribeghị Boko Haram - Massob",
+          "fine_tuned": "Dapchi: GọỌmentị emeribeghỊ Boko Haram - Massob"
+        },
+        {
+          "input": "Tottenham na-ele anya iburu iko FA na mmeri Rochadale",
+          "reference": "Tottenham na-ele anya iburu iko FA na mmeri Rochadale",
+          "fine_tuned": "Tottenham na-ele anya iburu iko FA ne mmeri Rochadale"
+        },
+        {
+          "input": "Son Heung-min, Fernando Llorente na Kyle Walter-Peters nke Tottenham bu ndi mmechiri onu Rochadale n'asompi unyaahu.",
+          "reference": "Son Heung-min, Fernando Llorente na Kyle Walter-Peters nke Tottenham bụ ndị mmechiri ọnụ Rochadale n'asọmpị ụnyaahụ.",
+          "fine_tuned": "Son Heung-min, Fernando Llorente na Kyle Walter-Peteas nke Tottenham bụ ndị mmechiri ọnỤ Rochadale, n'as"
+        }
+      ]
+    }
+  },
+  "errors": {
+    "wol": "RuntimeError: [enforce fail at inline_container.cc:668] . unexpected pos 1682258816 vs 1682258704",
+    "yor": "OSError: [Errno 28] No space left on device: '/kaggle/working/afrinorm_train/yor'"
+  }
+}

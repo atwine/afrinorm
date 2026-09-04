@@ -35,7 +35,10 @@
         "wder": 1.0,
         "bleu": 10.11265408058033,
         "chrf": 48.14113453723723,
-        "skeleton_violation_rate": 0.0
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
       }
     },
     "fon": {
@@ -75,7 +78,10 @@
         "wder": 1.0,
         "bleu": 13.35208781033767,
         "chrf": 43.13176891601376,
-        "skeleton_violation_rate": 0.0
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
       }
     },
     "ibo": {
@@ -109,7 +115,10 @@
         "wder": 1.0,
         "bleu": 38.81975606905152,
         "chrf": 68.2807350435141,
-        "skeleton_violation_rate": 0.0
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
       }
     },
     "wol": {
@@ -139,7 +148,10 @@
         "wder": 1.0,
         "bleu": 57.853050545694224,
         "chrf": 80.9625087885669,
-        "skeleton_violation_rate": 0.018
+        "skeleton_violation_rate": 0.018,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
       }
     },
     "yor": {
@@ -179,7 +191,10 @@
         "wder": 1.0,
         "bleu": 6.6918043145269355,
         "chrf": 23.352863274699256,
-        "skeleton_violation_rate": 0.0025673940949935813
+        "skeleton_violation_rate": 0.0025673940949935813,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
       }
     }
   },

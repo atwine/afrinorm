@@ -188,23 +188,32 @@ table.results tr:last-child td{border-bottom:none;}
 
   <section class="slide">
     <div class="slide-inner">
-      <div class="eyebrow">07 · Current results</div>
-      <h2 class="slide-title">Honest numbers, as of this run</h2>
+      <div class="eyebrow">07 · Real results, all 5 languages</div>
+      <h2 class="slide-title">Wolof cut its diacritic error rate by two-thirds</h2>
       <div class="table-scroll">
         <table class="results">
-          <thead><tr><th>Language</th><th>Training examples</th><th>Pattern observed</th></tr></thead>
+          <thead><tr><th>Language</th><th>Training examples</th><th>DER: before → after</th></tr></thead>
           <tbody>
-            <tr><td>Igbo</td><td>6,998</td><td>Predictions land within 1-2 characters of correct</td></tr>
-            <tr><td>Ghomálá'</td><td>2,232</td><td>Stops generating too early — a data-volume issue, not wrong diacritics</td></tr>
-            <tr><td>Fon</td><td>2,637</td><td>Same early-stopping pattern as Ghomálá'</td></tr>
-            <tr><td>Wolof</td><td>3,360</td><td class="pending">Training in progress</td></tr>
-            <tr><td>Yorùbá</td><td>6,644</td><td class="pending">Training in progress</td></tr>
+            <tr><td><b>Wolof</b></td><td>3,360</td><td><b>1.00 → 0.34</b> — best result, one sentence an exact match</td></tr>
+            <tr><td>Yorùbá (fixed)</td><td>6,644</td><td>1.00 → 0.53</td></tr>
+            <tr><td>Igbo</td><td>6,998</td><td>1.00 → 0.74</td></tr>
+            <tr><td>Fon</td><td>2,637</td><td>1.00 → 0.74</td></tr>
+            <tr><td>Ghomálá'</td><td>2,232</td><td>1.00 → 0.77</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="callout">More training examples → noticeably better results. That's an
-      encouraging signal: the <i>method</i> works, and smaller languages are underserved by
-      data volume — a fixable gap, not a dead end.</div>
+      <div class="callout"><b>We caught our own bug, fixed it, and re-ran the numbers.</b>
+      Yorùbá initially scored worse than Igbo despite similar training data — investigating
+      why found that 52% of its outputs were being cut off mid-sentence by a length limit too
+      tight for Yorùbá's heavier accent-mark encoding. We checked a second suspect (a
+      capitalization glitch) first and ruled it out — it only moved the error rate by 3-8%.
+      The length limit was the real cause. Fixed it, retrained, confirmed: truncation dropped
+      from 52% to 3%, and Yorùbá's error rate improved from 0.68 to <b>0.53</b> — now clearly
+      ahead of Igbo despite similar data, which is what the original data-volume theory
+      predicted all along, once the bug wasn't distorting the number.</div>
+      <div class="callout">Yorùbá still trails Wolof even fixed — likely genuine diacritic
+      complexity (Yorùbá scored worst of all 5 languages on a diacritic-density check run
+      before any training happened at all), not an artifact this time.</div>
     </div>
   </section>
 
@@ -226,7 +235,7 @@ table.results tr:last-child td{border-bottom:none;}
       </div>
       <div class="qa">
         <div class="q">"What's next?"</div>
-        <div class="a">Finish training all 5 languages on the full dataset, extend to more languages, then publish (arXiv preprint + AfricaNLP workshop submission).</div>
+        <div class="a">We checked whether Fon had the same length-limit issue Yorùbá had — it didn't fix Fon the way it fixed Yorùbá, which points to a different, more specific decoding bug now under investigation. Then: comparison baselines, extend to more languages, publish (arXiv preprint + AfricaNLP workshop submission).</div>
       </div>
     </div>
   </section>

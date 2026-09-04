@@ -13,9 +13,12 @@ ablation via `model_name` for languages with more data.
 
 from __future__ import annotations
 
+import shutil
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+import torch
 from datasets import Dataset
 from transformers import (
     AutoModelForSeq2SeqLM,
@@ -30,7 +33,15 @@ from transformers import (
 from afrinorm.data.afriadr import AfriADRExample
 
 DEFAULT_MODEL_NAME = "google/byt5-small"
-DEFAULT_MAX_LENGTH = 256  # bytes; AfriADR sentences are short (see VALIDATION.md)
+# bytes (ByT5 is byte-level, so this is also the token budget). 256 was the original
+# assumption ("AfriADR sentences are short", see VALIDATION.md) but measuring the real
+# tokenized length of every target sentence across all 5 languages found it was too tight:
+# yor has 24.2% of targets over 256 tokens (p95=393, p99=533) and fon 18.1% (p99=557) --
+# confirmed as the dominant cause of yor's truncated Phase 1 outputs (see
+# PHASE1_TRAINING_RESULTS.md). 512 covers the bulk of both distributions without chasing
+# the extreme long tail (yor's max is 1649, a rare outlier not worth 3x'ing every sequence
+# for). wol/ibo/bbj are already well within 256 at these percentiles and unaffected either way.
+DEFAULT_MAX_LENGTH = 512
 
 
 def load_model_and_tokenizer(
@@ -77,6 +88,8 @@ class TrainConfig:
     max_train_samples: int | None = None  # cap, for fast smoke runs
     max_eval_samples: int | None = None
     seed: int = 42
+    use_fp16: bool = True  # mixed precision -- real speed/memory win on T4's Tensor Cores;
+    # auto-disabled below when no CUDA GPU is present (unsupported/no benefit on CPU).
 
 
 def train_byt5(
@@ -115,6 +128,7 @@ def train_byt5(
         predict_with_generate=True,
         logging_steps=10,
         seed=config.seed,
+        fp16=config.use_fp16 and torch.cuda.is_available(),
         report_to=[],  # no wandb/etc -- keep this dependency-free
     )
 
@@ -134,23 +148,52 @@ def train_byt5(
     return trainer.model, tokenizer, final_dir
 
 
+def cleanup_intermediate_checkpoints(final_dir: Path) -> list[Path]:
+    """Remove Trainer's intermediate `checkpoint-N` saves next to `final_dir`,
+    keeping only the final export. `Seq2SeqTrainer`'s own intermediate
+    checkpoints (needed during training for `load_best_model_at_end`) are
+    redundant with `final_dir` once training finishes and roughly double the
+    on-disk footprint per language -- this caused a real Kaggle disk-quota
+    exhaustion mid-run once (see CHANGELOG.md): one language's checkpoint
+    write got corrupted, another failed outright with "No space left on
+    device". Centralized here (code review finding, development..
+    feature/phase1-full-training) after this exact cleanup was found
+    copy-pasted across 5 separate Kaggle training scripts. Returns the list
+    of directories removed, for callers that want to log/print them.
+    """
+    removed = []
+    for sibling in final_dir.parent.glob("checkpoint-*"):
+        if sibling.is_dir():
+            shutil.rmtree(sibling)
+            removed.append(sibling)
+    return removed
+
+
 def generate_predictions(
     model: PreTrainedModel,
     tokenizer: PreTrainedTokenizerBase,
     texts: list[str],
     max_length: int = DEFAULT_MAX_LENGTH,
     batch_size: int = 16,
-    no_repeat_ngram_size: int = 3,
+    no_repeat_ngram_size: int = 0,
 ) -> list[str]:
     """Run inference: undiacritized text in, restored text out. Used to build
     the (reference, hypothesis) pairs afrinorm.eval.metrics scores.
 
-    `no_repeat_ngram_size` guards against a real failure mode confirmed on an
-    undertrained checkpoint (Phase 1 smoke test): greedy decoding degenerating
-    into runaway repeated byte sequences, producing hypotheses far longer than
-    any reasonable reference and wrecking every length-sensitive metric (CER
-    can exceed 1.0). This doesn't fix an undertrained model, but it stops a
-    specific, well-known generation pathology from making results uninterpretable.
+    `no_repeat_ngram_size` defaults to 0 (disabled). It was set to 3 during Phase
+    1 to guard against a real failure mode seen on an undertrained checkpoint
+    (Phase 1 smoke test): greedy decoding degenerating into runaway repeated byte
+    sequences. But ByT5 operates on UTF-8 *bytes*, not characters -- real text
+    legitimately repeats 3-byte sequences constantly (a repeated accented vowel,
+    a repeated short word), so this constraint was silently forbidding the
+    decoder from producing correct output for the large majority of real
+    sentences. Confirmed directly on a real, well-trained checkpoint: removing
+    it improved DER 55-82% and CER 58-84% across three languages, and resolved
+    truncation that a doubled `max_length` alone could not (`fon`: 50.1% -> 0.4%
+    truncated). See `docs/proposed-updates.html` (finding C1) and
+    `PHASE1_TRAINING_RESULTS.md` for the full measurement. If a future
+    undertrained checkpoint reproduces the original looping failure, prefer
+    fixing the training run over re-enabling this at the byte level.
     """
     device = next(model.parameters()).device
     predictions: list[str] = []
@@ -162,5 +205,12 @@ def generate_predictions(
         output_ids = model.generate(
             **inputs, max_length=max_length, no_repeat_ngram_size=no_repeat_ngram_size
         )
-        predictions.extend(tokenizer.batch_decode(output_ids, skip_special_tokens=True))
+        decoded = tokenizer.batch_decode(output_ids, skip_special_tokens=True)
+        # NFC-normalize: the decoder's byte-level output has no normalization
+        # guarantee, but references are always NFC (afrinorm.data.afriadr.
+        # normalize_unicode) -- without this, jiwer's CER/WER (plain string
+        # comparison, no normalization of its own) can score a spurious
+        # character-level diff between visually-identical text (code review
+        # finding, development..feature/phase1-full-training).
+        predictions.extend(unicodedata.normalize("NFC", text) for text in decoded)
     return predictions

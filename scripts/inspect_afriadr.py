@@ -32,6 +32,9 @@ METRIC_DISPLAY = [
     ("wer", "WER", "0-1, lower is better"),
     ("der", "DER", "0-1, lower is better"),
     ("wder", "WDER", "0-1, lower is better"),
+    ("diacritic_precision", "Diacritic precision", "0-1, higher is better -- read with recall, see src/afrinorm/eval/metrics.py"),
+    ("diacritic_recall", "Diacritic recall", "0-1, higher is better -- equals 1 - DER by construction"),
+    ("diacritic_f1", "Diacritic F1", "0-1, higher is better"),
     ("skeleton_violation_rate", "Skeleton violation rate", "0-1, diagnostic only, see docs/design.html Section 4.1"),
     ("bleu", "BLEU", "0-100, higher is better"),
     ("chrf", "ChrF", "0-100, higher is better"),
@@ -150,6 +153,15 @@ def main() -> None:
         "Revisit if Phase 1 model outputs make this material; for now it's a "
         "documented, understood, and small known gap. This diagnostic gets more "
         "useful once real model hypotheses (Phase 1) are scored instead of a no-op."
+    )
+    lines.append(
+        "- The no-op baseline's diacritic_precision is 1.0 for every language, despite "
+        "restoring nothing -- a concrete demonstration of the caveat in "
+        "compute_diacritic_precision's docstring: a hypothesis with zero false "
+        "positives (because it predicted nothing) trivially scores perfect precision. "
+        "Its diacritic_recall (== 1 - DER) is 0.0, which is what actually shows the "
+        "no-op baseline does nothing useful -- read precision and recall together, "
+        "never precision alone."
     )
     lines.append(
         "- See tests/test_metrics.py for the deterministic, hand-computed unit tests "

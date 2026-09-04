@@ -1,11 +1,26 @@
 # AfriNorm
 
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](pyproject.toml)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-ee4c2c?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Transformers](https://img.shields.io/badge/%F0%9F%A4%97%20Transformers-4.40%2B-yellow)](https://huggingface.co/docs/transformers)
+[![Model: ByT5](https://img.shields.io/badge/model-ByT5--small-8A2BE2)](https://huggingface.co/google/byt5-small)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-informational)](LICENSE)
+[![Code style: ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+
 An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.
 
-> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 training
-> pipeline built and verified end-to-end on a real GPU with real pretrained weights (see
-> [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md)) — the full-scale training run hasn't happened
-> yet. `afrinorm restore` is still a stub.
+> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 trained on all
+> 5 languages; a byte-level decoding default (`no_repeat_ngram_size=3`) was silently
+> suppressing every result — root-caused, confirmed, and fixed (corrected default in
+> `src/afrinorm/models/byt5.py`). **All 5 languages are now on final, corrected numbers.**
+> DER, best to worst: **Igbo 0.06**, Yorùbá 0.10, Wolof 0.15, Fon 0.33, Ghomálá' 0.39. Igbo is
+> now the strongest language in the project — a full reversal from earlier rankings; Ghomálá'
+> remains the weakest even after also fixing a Unicode-encoding issue in its training data
+> (tested directly — that turned out not to be the actual bottleneck). Full story:
+> [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Full audit behind this
+> investigation: [docs/proposed-updates.html](docs/proposed-updates.html) (scored 51/100 for
+> publishability at the time); the corrected plan is in [docs/design.html](docs/design.html)
+> Phase 1.5. Not a packaged release yet.
 
 ## What this is
 
@@ -123,11 +138,18 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
 - [x] **Phase 0 — Scoping & harness.** Eval harness (CER/WER/DER/WDER/BLEU/ChrF) built
       and validated against real AfriADR data across all 5 languages. See
       [VALIDATION.md](VALIDATION.md).
-- [ ] **Phase 1 — Baseline on AfriADR.** Training pipeline (`src/afrinorm/models/byt5.py`,
-      `scripts/train_byt5.py`) built and verified end-to-end on a real T4 with real
-      pretrained weights — see [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md). Still to do:
-      the real full-dataset run per language, the comparison baselines, and the
-      complexity-profiling pass.
+- [x] **Phase 1 — Baseline on AfriADR.** Full-dataset training complete, all 5 languages, on
+      final corrected numbers. The results were being suppressed by a decoding default
+      (`no_repeat_ngram_size=3` applied at the byte level) — root-caused via a project audit,
+      then confirmed by directly rescoring/retraining with it removed. Final DER, best to
+      worst: **Igbo 0.74 → 0.06**, Yorùbá 0.53 → 0.10, Wolof 0.34 → 0.15, Fon 0.74 → 0.33,
+      Ghomálá' 0.77 → 0.39 — all far stronger than anything reported earlier, output
+      truncation nearly eliminated, and Igbo is the single best-performing language, a full
+      reversal from every earlier ranking. Ghomálá' remains the weakest even after also fixing
+      a real Unicode-encoding issue in its training data (tested directly — not the actual
+      bottleneck) — see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for the full
+      story and [docs/design.html](docs/design.html) Phase 1.5 for what's left. Comparison
+      baselines and the complexity-profiling pass are still to do.
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
@@ -175,6 +197,9 @@ the pattern a real training kernel should follow.
 - [VALIDATION.md](VALIDATION.md) — how the eval harness was validated, and the real numbers.
 - [PHASE1_SMOKE_TEST.md](PHASE1_SMOKE_TEST.md) — the Phase 1 training pipeline, verified
   end-to-end on a real GPU, including two real bugs found and fixed in the process.
+- [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) — the real full-dataset results,
+  all 5 languages, including a corrected hypothesis and a finding that connects a recurring
+  artifact to the metric numbers themselves.
 - [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to file an issue, open a PR, and what gets checked
   before either gets reviewed.

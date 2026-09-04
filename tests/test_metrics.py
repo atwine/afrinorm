@@ -3,6 +3,8 @@ not copied from a model run, so these validate the harness itself (see
 docs/design.html Phase 0: "validate the eval harness before writing training code").
 """
 
+import unicodedata
+
 import pytest
 
 from afrinorm.eval.metrics import (
@@ -10,7 +12,11 @@ from afrinorm.eval.metrics import (
     compute_cer,
     compute_chrf,
     compute_der,
+    compute_diacritic_f1,
+    compute_diacritic_precision,
+    compute_diacritic_recall,
     compute_skeleton_violation_rate,
+    compute_truncation_rate,
     compute_wder,
     compute_wer,
     diacritic_marks_in_use,
@@ -90,6 +96,61 @@ def test_der_leading_orphan_combining_mark_is_not_silently_dropped():
     assert compute_der(ref, hyp) > 0.0
 
 
+def test_diacritic_precision_blind_spot_der_cannot_see():
+    # The audit finding (docs/proposed-updates.html, C3) this closes: a
+    # hypothesis that ADDS a diacritic where the reference has none scores a
+    # perfect compute_der (it only looks at reference-bearing positions), but
+    # must be caught by precision.
+    ref = ["abc"]
+    hyp = ["ábć"]
+    assert compute_der(ref, hyp) == 0.0, "DER genuinely cannot see this -- that's the bug"
+    assert compute_diacritic_precision(ref, hyp) == 0.0, "but precision must catch it"
+
+
+def test_diacritic_precision_penalizes_wrong_mark_substitution():
+    # A wrong diacritic where a correct one belongs is a false positive AND a
+    # false negative -- it should hurt precision, not just recall/DER.
+    ref = ["Ṣùgbọ́n"]  # 'o' has underdot + acute
+    hyp = ["Ṣùgbọ̀n"]  # 'o' has underdot + GRAVE instead of acute -- wrong mark
+    assert compute_der(ref, hyp) > 0.0
+    assert compute_diacritic_precision(ref, hyp) < 1.0
+
+
+def test_diacritic_recall_equals_one_minus_der():
+    # Recall is defined as exactly 1 - DER (same false-negative count, same
+    # denominator) -- this must hold across a mix of correct, missing, wrong,
+    # and spurious diacritics, not just the identical-text trivial case.
+    ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Màmá ò gbàgbọ́"]
+    hyp = ["Ṣùgbọn síbẹ̀síbẹ̀ mama ò gbagbo"]  # some dropped, one over-diacritized below
+    assert compute_diacritic_recall(ref, hyp) == pytest.approx(1.0 - compute_der(ref, hyp))
+
+    # And with a pure over-diacritization thrown in (DER unaffected, recall
+    # therefore unaffected too, precision affected instead).
+    ref2 = ["abc def"]
+    hyp2 = ["ábc déf"]
+    assert compute_diacritic_recall(ref2, hyp2) == pytest.approx(1.0 - compute_der(ref2, hyp2))
+
+
+def test_diacritic_precision_perfect_score_is_vacuous_when_hypothesis_predicts_nothing():
+    # Documented caveat in compute_diacritic_precision's docstring: a
+    # do-nothing hypothesis has zero false positives and trivially scores
+    # perfect precision -- must be read alongside recall, which is near 0 here.
+    ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀"]
+    hyp = ["Sugbon sibesibe"]  # no diacritics restored at all
+    assert compute_diacritic_precision(ref, hyp) == 1.0
+    assert compute_diacritic_recall(ref, hyp) == 0.0
+
+
+def test_diacritic_f1_combines_precision_and_recall():
+    ref = ["Ṣùgbọ́n"]
+    hyp = ["Ṣùgbọ́n"]  # identical -- perfect precision and recall
+    assert compute_diacritic_f1(ref, hyp) == 1.0
+
+    ref2 = ["Ṣùgbọ́n"]
+    hyp2 = ["Sugbon"]  # nothing restored -- precision vacuous 1.0, recall 0.0 -> F1 0.0
+    assert compute_diacritic_f1(ref2, hyp2) == 0.0
+
+
 def test_wder_identical_text_is_zero():
     ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Màmá ò gbàgbọ́"]
     assert compute_wder(ref, ref) == 0.0
@@ -102,6 +163,30 @@ def test_wder_one_word_wrong_out_of_four():
     hyp = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Mama ò gbàgbọ́"]
     wder = compute_wder(ref, hyp)
     assert wder == 1 / 5
+
+
+def test_wder_catches_spurious_diacritic_in_an_otherwise_correct_bearing_word():
+    # Regression test (code review finding, development..feature/phase1-full-training):
+    # a word with one diacritic correctly restored plus a spurious diacritic
+    # added elsewhere in that SAME word used to be silently excluded from
+    # WDER's error count, even though compute_diacritic_precision already
+    # penalized it at the corpus level -- the word manifestly doesn't "fully
+    # match" per compute_wder's own docstring.
+    ref = ["Ṣùgbọ́n abc"]  # one bearing word (Ṣùgbọ́n), one non-bearing word (abc)
+    hyp = ["Ṣùgbọ́ń abc"]  # 'n' spuriously gets an acute accent -- same word as the tp
+    assert compute_der(ref, hyp) == 0.0, "no reference diacritic was missed or wrong"
+    assert compute_diacritic_precision(ref, hyp) < 1.0, "the spurious mark must cost precision"
+    assert compute_wder(ref, hyp) == 1 / 1, "the only bearing word no longer fully matches"
+
+
+def test_wder_ignores_spurious_diacritic_in_a_non_bearing_word():
+    # The companion case: a spurious diacritic in a word that has NO reference
+    # diacritics at all must not be counted -- that word isn't in WDER's
+    # denominator (n_bearing_words), so counting it would inflate the
+    # numerator without a matching denominator entry.
+    ref = ["Ṣùgbọ́n abc"]
+    hyp = ["Ṣùgbọ́n ábc"]  # spurious accent lands in "abc", not the bearing word
+    assert compute_wder(ref, hyp) == 0 / 1
 
 
 def test_skeleton_violation_does_not_crash():
@@ -158,7 +243,7 @@ def test_diacritic_marks_in_use():
     assert all(len(m) == 1 for m in marks), "each entry is one combining character"
 
 
-def test_evaluate_all_returns_all_seven_metrics():
+def test_evaluate_all_returns_all_ten_metrics():
     # 5 words, so BLEU's 4-grams actually exist -- see the short-sentence test
     # above for why a 2-word sentence would give a misleading BLEU=0 here.
     ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Màmá ò gbàgbọ́"]
@@ -171,6 +256,9 @@ def test_evaluate_all_returns_all_seven_metrics():
         "bleu",
         "chrf",
         "skeleton_violation_rate",
+        "diacritic_precision",
+        "diacritic_recall",
+        "diacritic_f1",
     }
     # identical text -> all error rates zero, all match scores at their max
     assert result["cer"] == 0.0
@@ -180,3 +268,51 @@ def test_evaluate_all_returns_all_seven_metrics():
     assert result["bleu"] == pytest.approx(100.0)
     assert result["chrf"] == pytest.approx(100.0)
     assert result["skeleton_violation_rate"] == 0.0
+    assert result["diacritic_precision"] == 1.0
+    assert result["diacritic_recall"] == 1.0
+    assert result["diacritic_f1"] == 1.0
+
+
+def test_cer_wer_ignore_unicode_normalization_form_mismatch():
+    # Regression test (code review finding, development..feature/phase1-full-training):
+    # jiwer does plain character/word comparison with no Unicode normalization
+    # of its own. A reference in NFC and a hypothesis in NFD for visually
+    # identical text used to register a spurious character-level diff.
+    nfc_text = unicodedata.normalize("NFC", "Ṣùgbọ́n síbẹ̀síbẹ̀")
+    nfd_text = unicodedata.normalize("NFD", "Ṣùgbọ́n síbẹ̀síbẹ̀")
+    assert nfc_text != nfd_text, "the two forms must actually differ for this test to mean anything"
+    assert compute_cer([nfc_text], [nfd_text]) == 0.0
+    assert compute_wer([nfc_text], [nfd_text]) == 0.0
+
+
+def test_truncation_rate_identical_text_is_zero():
+    ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀"]
+    assert compute_truncation_rate(ref, ref) == 0.0
+
+
+def test_truncation_rate_detects_short_hypothesis():
+    ref = ["a" * 10]
+    hyp_truncated = ["a" * 5]  # 50% of reference length, under the default 0.6 threshold
+    hyp_full = ["a" * 8]  # 80%, over the threshold
+    assert compute_truncation_rate(ref, hyp_truncated) == 1.0
+    assert compute_truncation_rate(ref, hyp_full) == 0.0
+
+
+def test_truncation_rate_respects_custom_threshold():
+    ref = ["a" * 10]
+    hyp = ["a" * 8]  # 80% of reference length
+    assert compute_truncation_rate(ref, hyp, threshold=0.6) == 0.0
+    assert compute_truncation_rate(ref, hyp, threshold=0.9) == 1.0
+
+
+def test_truncation_rate_empty_input_is_zero_not_a_crash():
+    # Regression test (code review finding): several Kaggle scripts computed
+    # this inline as n_truncated / len(hyps) with no guard, which would raise
+    # ZeroDivisionError on an empty test split and crash a whole multi-language
+    # kernel run. The shared helper must not have that failure mode.
+    assert compute_truncation_rate([], []) == 0.0
+
+
+def test_truncation_rate_raises_on_length_mismatch():
+    with pytest.raises(ValueError, match="same length"):
+        compute_truncation_rate(["a", "b"], ["a"])

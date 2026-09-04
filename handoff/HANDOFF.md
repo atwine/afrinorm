@@ -9,6 +9,600 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (18) — Claude (Claude Code) — code review fixed, rescore confirmed, branch ready to promote
+
+**Branch:** `feature/phase1-full-training` (off `development`, still not yet pushed to origin
+or opened as a PR as of this entry).
+
+**What changed:**
+- Ran the code-review skill against the full `development..feature/phase1-full-training`
+  diff (entry (17)'s item 1) — 10 findings, all fixed in one commit. Most severe:
+  `scripts/kaggle/rescore_no_ngram/`'s checkpoint selection picked whichever attached kernel
+  source mounted `<lang>/final` first, with no ordering guarantee — could have silently
+  scored a stale checkpoint under the wrong `max_length`. Also fixed: CER/WER not
+  NFC-normalizing before scoring (unlike DER/WDER's internal NFD handling), WDER
+  undercounting a spurious diacritic in an already-bearing word, 5-6x duplicated
+  checkpoint-cleanup/truncation-rate logic (now centralized in
+  `afrinorm.models.byt5.cleanup_intermediate_checkpoints` and
+  `afrinorm.eval.metrics.compute_truncation_rate`), `no_repeat_ngram_size` not pinned in
+  scripts whose before/after comparisons depended on the library default, unbatched
+  tokenization in `scripts/inspect_data_quality.py`. 54 tests pass (8 new), `ruff` clean.
+- **Re-ran `rescore_no_ngram` after the checkpoint-selection fix**, to check whether the bug
+  had actually mattered for the `wol`/`yor`/`fon` numbers already reported in entry (17). It
+  hadn't — the rerun returned DER 0.1497/0.0960/0.3270, matching the already-reported
+  0.150/0.096/0.327 exactly. **The final ranking in `PHASE1_TRAINING_RESULTS.md` stands
+  unchanged**; the fix only guarantees correctness on any future rerun with multiple
+  checkpoint sources attached. Noted directly in `PHASE1_TRAINING_RESULTS.md` and
+  `CHANGELOG.md`.
+- **Mistake worth flagging**: while checking on the above kernel's status, accidentally
+  re-invoked `run_kernel.py` (which unconditionally re-pushes before polling) instead of
+  polling status directly — this killed and restarted an already ~2-hour-in-progress run
+  from scratch. It re-ran cleanly and gave the same numbers, so nothing is factually wrong,
+  but it cost real GPU quota. Lesson: once a kernel is confirmed pushed and running, poll
+  `kaggle kernels status` directly — never re-invoke the push-and-poll wrapper mid-run.
+- Added README badges (Python, PyTorch, Transformers, ByT5, Apache-2.0, ruff) and 10 GitHub
+  repo topics (`python`, `pytorch`, `nlp`, `huggingface`, `byt5`, `machine-learning`,
+  `diacritics`, `low-resource-languages`, `african-languages`, `seq2seq`) at the user's
+  request, ahead of promoting this branch.
+
+**What's next — per the user's explicit direction this session:**
+1. Push `feature/phase1-full-training` to `origin`, open a PR against `development` (this
+   repo's `CONTRIBUTING.md`: PRs target `development`; `staging`/`main` are promotion
+   targets, not direct PR targets). Merge only after the user's explicit go-ahead — an open
+   PR is not itself permission to merge.
+2. After merge: `development` will be ahead of `staging` by both this branch's ~29 commits
+   *and* a handful of older commits already in `development` but never promoted (README
+   plug-in guide/CONTRIBUTING.md/GitHub templates, the presentation deck, the Phase 1 ByT5
+   pipeline groundwork) — confirmed via `git log staging..development`. Those older commits
+   have NOT been through this session's code-review pass and should get one before the
+   `development` → `staging` promotion, per the user's explicit ask for "a code review" at
+   that step.
+3. Promote `development` → `staging` directly (no PR; `staging` isn't a PR target per
+   `CONTRIBUTING.md`) only after that review and with the user's explicit go-ahead — confirmed
+   `main == staging` currently (`git log main..staging` is empty), so this step is the whole
+   gap.
+4. The user floated possibly going all the way to `main` too ("because it has been a lot of
+   work") but then settled on "we shall keep everything at the staging branch" for now — read
+   as: stop at `staging`, `main` is a separate future decision requiring its own PR, explicit
+   merge approval, and (per the user's standing global rules) a second independent review via
+   the `open-code-review-delegate` skill right before that PR goes up. Don't assume it without
+   asking again.
+5. Everything from entry (17)'s items 2-4 (presentation deck rewrite, `bbj`/`ibo` analysis,
+   baselines, complexity profiling, `wol` at `max_length=512`) is still pending and unrelated
+   to the promotion work above.
+
+**Open decisions / things to know:**
+- `scripts/kaggle/rescore_no_ngram/output/` (small JSON/log) was pulled and read, then left
+  in place — it's gitignored (`scripts/kaggle/*/output/`), no cleanup needed.
+
+---
+
+## 2026-09-04 (17) — Claude (Claude Code) — bbj settled: all 5 languages on final numbers
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Re-pushed the code dataset (was stale — the Unicode normalization fix from entry (15) had
+  never actually been pushed before entry (16)'s `ibo`/`bbj` run launched, confirmed by
+  checking rather than assuming).
+- `scripts/kaggle/train_bbj_fix2/` completed: `bbj` retrained a second time with NFC
+  normalization included, isolating its effect from the C1 fix already applied. Script
+  includes a sanity check that fails fast if `normalize_unicode` isn't present in the
+  installed package, so a stale push can't silently waste the run again — confirmed passing
+  in the live log before trusting the rest.
+- **Result: DER 0.391 → 0.386, CER 0.117 → 0.115 — a half-point move, not the large jump the
+  89.5%-affected-rows finding suggested.** The hypothesis that Unicode encoding was `bbj`'s
+  real bottleneck was tested directly and didn't hold up. `bbj` remains the clear
+  weakest-performing language of the five (still ahead of only itself, essentially) — most
+  likely explained by its training set being the smallest of all five (2,232 examples)
+  combined with genuine tonal/diacritic complexity for Ghomálá', neither yet confirmed.
+- First real-model demonstration of the new diacritic precision/recall/F1 metrics (entry 15)
+  on an actual training run: `bbj`'s result is precision 0.622 / recall 0.614 / F1 0.618.
+- **All 5 languages are now on final, corrected numbers.** Final ranking, best to worst DER:
+  `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) < `fon` (0.327) < `bbj` (0.386). The
+  retraining/rescoring phase of the C1 investigation that started in entry (14) is complete.
+- Updated `PHASE1_TRAINING_RESULTS.md` (rewrote the leading section with the final 3-way
+  comparison and final ranking table), `README.md`, `CHANGELOG.md`, and `docs/design.html`
+  (Phase 1.5 status badge, the Phase 0 Unicode-normalization suggestion box, the top callout).
+
+**What's next — per the user's explicit request, in this order:**
+1. **The code review** of this branch's accumulated work (entries 8-17) — the user asked for
+   this to happen once `bbj` settled, specifically "so we don't have so much to review."
+   `bbj` has now settled. This is the very next thing to do.
+2. Rewrite the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) — safe
+   to do now that the numbers are final rather than a moving target; still not touched.
+3. `bbj`'s real bottleneck, `ibo`'s surprising strength, and the case-artifact/data-volume
+   conclusions all need real analysis against final numbers — see
+   `PHASE1_TRAINING_RESULTS.md`'s "what this means going forward" for the full list.
+4. Baselines, complexity profiling, `wol` at `max_length=512` — all still pending.
+5. Eventually: present this branch to the user for a merge-to-`development` decision — a lot
+   of real work has accumulated on it since the last promotion past `development`.
+
+**Open decisions / things to know:**
+- A note on process, from a conversation with the user this session, worth keeping for future
+  work on this project: the distinction between a **bug** (wrong numbers — worth stopping to
+  fix, like C1) and a **limitation** (known, documented, unsolved — normal for a paper's
+  Limitations section, not something that has to be solved first) is the operating rule now.
+  The Unicode normalization retrain was justified under "plausible bug"; having tested it and
+  found it wasn't the explanation, `bbj`'s remaining gap is now correctly a limitation to
+  investigate via the complexity-profiling pass, not another retrain to chase blindly.
+- Downloaded output (`scripts/kaggle/train_bbj_fix2/output/`) is small JSON/log/config only —
+  clean up after use, same as every previous entry.
+
+---
+
+## 2026-09-04 (16) — Claude (Claude Code) — ibo/bbj retrain landed: ibo is now the best language
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- `scripts/kaggle/train_ibo_bbj_fix/` (launched in entry (14), NFC fix from entry (15) did
+  NOT make it into this run — see the timing-gap note in that entry) completed cleanly, no
+  errors for either language.
+- **`ibo`: DER 0.74 → 0.060** (92% relative reduction), CER 0.439 → 0.015 (beats its own
+  no-op baseline of 0.098 for the first time on this language), 0% truncation,
+  `skeleton_violation_rate` 0.13%. **`ibo` is now the single best-performing language in the
+  whole project** — better than `yor` (0.096) and `wol` (0.150). Complete reversal from every
+  earlier ranking, where `ibo` was solidly mid-tier.
+- **`bbj`: DER 0.77 → 0.391** (49% relative reduction) — real, from the C1 fix alone, but
+  **not final**: this run predates the Unicode normalization fix (89.5% of `bbj`'s data
+  affected). `bbj` is now the clear worst performer of the five, worse than `fon`.
+- Corrected ranking, best to worst DER: `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
+  `fon` (0.327) < `bbj` (0.391, provisional).
+- Updated `PHASE1_TRAINING_RESULTS.md` (the leading "decisive fix" section now covers all 5
+  languages), `README.md`, `CHANGELOG.md`, and `docs/design.html`'s Phase 1.5 (marked done,
+  `bbj` retrain-with-normalization now the explicit new top item).
+- Presentation decks still deliberately not touched — same reasoning as entry (14), now
+  doubly true: the story has changed twice since they were last accurate, a full rewrite is
+  needed once `bbj`'s corrected number lands, not a third patch.
+- User asked a good process question mid-session: worried that a code-review pass (planned
+  once `bbj` settles) might keep surfacing things that "require another retrain," making the
+  work never-ending. Landed on a real distinction worth keeping: a **bug** (wrong numbers,
+  like C1) is worth stopping for; a **limitation** (known, documented, unsolved — e.g. no
+  baselines yet, `ibo`'s test-set leakage) is normal and belongs in a paper's Limitations
+  section, not something that has to be fixed before merging or publishing. The code review
+  is scoped to software quality on the diff, not a re-audit of scientific validity — the audit
+  already did that pass. Any review finding that would need a retrain goes on this backlog by
+  default, not auto-triggers another cycle.
+
+**What's next:**
+1. **Retrain `bbj` once more** with Unicode normalization now included — the one remaining
+   language before all 5 are on fully corrected numbers. This was explicitly agreed as worth
+   doing (a plausible bug, not just a limitation) before the code review happens.
+2. **Then: the code review** the user asked to do once `bbj` settles — scoped to the diff's
+   software quality (correctness, simplification, efficiency), not a re-run of the audit.
+3. Re-run `wol` at `max_length=512` for consistency with the other four (still open, low
+   urgency — `wol`'s own truncation is already small at 1.8%).
+4. Revisit the case-artifact/data-volume conclusions now that 4 of 5 languages have real
+   numbers — `ibo` overtaking everyone is itself worth explaining, not just noting.
+5. Baselines, complexity profiling, presentation deck rewrite — all still pending, per
+   `PHASE1_TRAINING_RESULTS.md`'s own "what this means going forward" list.
+
+**Open decisions / things to know:**
+- This branch (`feature/phase1-full-training`) has substantial unreviewed work accumulated.
+  User explicitly wants the code review held until after the `bbj` retrain lands, specifically
+  so it doesn't accumulate even more first — asked to be reminded once `bbj` settles, which is
+  now the very next step (item 1 above), immediately followed by the review (item 2).
+
+---
+
+## 2026-09-04 (15) — Claude (Claude Code) — Phase 0 no-GPU work while ibo/bbj trains
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:** three no-GPU Phase 0 items from the audit, done while entry (14)'s
+`ibo`/`bbj` retrain ran on Kaggle (user explicitly asked what could be done in the meantime):
+
+1. **Data QA pass** (`scripts/inspect_data_quality.py` / `DATA_QA.md`, finding m3): `wol` has
+   a *second* outlier beyond the one the audit found, this one in the **test** split (1,310
+   tokens); `ibo` has **163 cross-split duplicate pairs** (same sentence in train AND
+   test/validation) — a real leakage risk in AfriADR's own published splits. `yor` has 1;
+   `bbj`/`fon` clean. Reports only, nothing excluded automatically.
+2. **Diacritic precision/recall/F1** (`src/afrinorm/eval/metrics.py`, finding C3): closes the
+   DER false-positive blind spot. Recall defined as exactly `1 - DER` by construction (can't
+   drift apart). `evaluate_all` now returns 10 metrics. `VALIDATION.md` regenerated — the
+   no-op baseline visibly shows precision=1.0/recall=0.0 for every language, a live
+   demonstration of "read them together." 5 new tests.
+3. **Unicode normalization** (`src/afrinorm/data/afriadr.py`, finding M4) — **the big one**.
+   Added `normalize_unicode` (NFC), applied to both columns in `load_split`. Measured against
+   real data before assuming impact: **`bbj` had 89.5% of rows (4,294/4,795) stored in
+   decomposed NFD form**, all changed by this fix; `fon` 6.9%; `ibo`/`wol`/`yor` already fully
+   NFC. `bbj` has been the weakest language in every Phase 1 result so far — this is a
+   plausible real contributor, not cleanup. 3 new tests, 43 total passing.
+
+**Critical timing gap — read this before trusting `bbj`'s numbers from entry (14)'s run:**
+the Unicode normalization fix (item 3) was pushed to the Kaggle code dataset *after*
+`atwine/afrinorm-train-ibo-bbj-fix` was already launched and running. That in-flight run does
+**not** include NFC normalization. Its `bbj` results, whatever they turn out to be, are not
+the final word on `bbj` — a follow-up `bbj`-only retrain with normalization included is
+needed regardless of how the current run's `bbj` numbers look.
+
+**What's next:**
+1. Wait for `atwine/afrinorm-train-ibo-bbj-fix` to complete (entry (14)'s run); pull results.
+2. **Retrain `bbj` again**, this time with Unicode normalization included — do not treat the
+   current run's `bbj` numbers as final. `ibo`'s numbers from the current run ARE final
+   (unaffected by the normalization fix — 0% of its rows changed).
+3. Consider whether `fon` also needs a normalization-only re-check (6.9% of rows affected —
+   probably not worth a full retrain on its own, but worth noting if `fon`'s numbers still
+   look off after the C1 fix already applied).
+4. Everything else in Phase 1.5 (skeleton-preserving projection, baselines, multi-seed
+   reporting) still stands.
+
+**Open decisions / things to know:**
+- `ibo`'s cross-split leakage (163 pairs, finding above) means some of its test performance
+  may reflect memorization rather than generalization — worth caveating whenever `ibo`'s
+  numbers are reported, independent of the C1/normalization fixes.
+- The code dataset (`atwine/afrinorm-code`) has been re-pushed multiple times this session
+  (after the `no_repeat_ngram_size` default change, and implicitly needs another push before
+  any new kernel picks up the Unicode normalization fix — check `push_code_dataset.py` was
+  run before launching the next training kernel).
+
+---
+
+## 2026-09-04 (14) — Claude (Claude Code) — C1 confirmed: the decoding constraint was suppressing everything
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Ran `scripts/kaggle/rescore_no_ngram/` (inference-only, no retraining): reloaded the current
+  checkpoints for `wol`, `yor`, `fon` and regenerated with `no_repeat_ngram_size=0` instead of
+  3 (the byte-level constraint the project audit flagged as finding C1). **The result is the
+  single biggest finding in this project so far.** Every metric, every language, improved
+  sharply:
+  - DER: `wol` 0.336→0.150, `yor` 0.526→0.096, `fon` 0.744→0.327 (55-82% relative reduction).
+  - CER: `wol` 0.185→0.077, `yor` 0.331→0.054, `fon` 0.564→0.115.
+  - Truncation: `wol` 4.6%→1.8%, `yor` 3.3%→0.0%, `fon` 50.1%→0.4% (essentially eliminated).
+  - `skeleton_violation_rate`: 90-97% → under 10% for all three — the case-artifact
+    investigation from entries (9)-(10) was measuring skeleton violations mostly caused by
+    this decoding bug, not case differences or "real model mistakes" as concluded at the time.
+  - `yor`'s new DER (0.096) is now better than `wol`'s old headline number (0.336). The model
+    was working far better than any number reported so far suggested.
+- **Fixed in code, not just documented**: `generate_predictions`'s default
+  `no_repeat_ngram_size` changed 3 → 0 in `src/afrinorm/models/byt5.py`, with the full
+  reasoning in the docstring. Ran the existing test suite and lint after the change — clean.
+- `ibo` and `bbj` could NOT be included — their checkpoints no longer exist (overwritten by
+  the `wol`/`yor` recovery run in entry (8), before either could be rescored the way
+  `wol`/`yor`/`fon` were here). This is now the clear next step, not one option among several.
+- Updated `PHASE1_TRAINING_RESULTS.md` with a new top section ("The decisive fix") that
+  supersedes most of the document's earlier narrative — left the original investigation trail
+  intact below it (marked historical) since it's a real record of how the finding was reached,
+  including the corrections along the way. Updated `CHANGELOG.md`, `README.md`, and
+  `docs/design.html`'s Phase 1.5 (marked the rescoring item done, added the `ibo`/`bbj`
+  retrain as the new top item) to match.
+- Did not update the presentation decks this round — they're getting stale relative to
+  `PHASE1_TRAINING_RESULTS.md` now (still show the old, suppressed `wol`/`yor`/`fon` numbers)
+  and need a real pass, not a quick patch, given how much the story has changed.
+
+**What's next:**
+1. **Retrain `ibo` and `bbj` from scratch** with the corrected default — the clear top
+   priority. Until this lands, 2 of 5 languages are still reporting suppressed numbers.
+2. Consider re-running `wol` at `max_length=512` too, for consistency and to check whether its
+   small residual truncation (1.8%) closes further.
+3. Revisit the case-artifact conclusions from entries (9)-(10) — they were measured against
+   DER numbers now known to be artificially inflated by this bug, and may not hold at the
+   much lower error rates the fix reveals.
+4. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) once all
+   5 languages are on the corrected numbers — a full pass, not a patch, given the scale of
+   the change.
+5. Everything else in Phase 1.5 (metrics precision/recall, skeleton-preserving projection,
+   baselines, multi-seed reporting) still stands, roughly in the order `docs/design.html`
+   lists them.
+
+**Open decisions / things to know:**
+- The `no_repeat_ngram_size=3` default existed for a real reason (an undertrained smoke-test
+  model looping) — if a future undertrained checkpoint reproduces that failure mode, the fix
+  is to fix the training run, not to re-enable this constraint at the byte level. Noted in the
+  `generate_predictions` docstring.
+- Downloaded output (`scripts/kaggle/rescore_no_ngram/output/`) is small JSON/log only —
+  clean up after use, same as every previous entry.
+
+---
+
+## 2026-09-03 (13) — Claude (Claude Code) — fon fix attempted: same symptom, different cause
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- `scripts/kaggle/train_fon_fix/` (launched in entry (12) below) completed. Retrained `fon`
+  at `max_length=512`, same procedure that fixed `yor`. **It didn't work**: truncated outputs
+  stayed at 50.1% (791/1,579), barely down from whatever the untracked original rate was; DER
+  0.77 → 0.744, CER 0.606 → 0.564 (still far worse than the 0.173 no-op baseline). Sample
+  predictions show generation stopping mid-sentence well short of the length cap — not a
+  length problem this time.
+- This is a real negative result, and a useful one: it weakens "`max_length` was the whole
+  story" and strengthens the audit's C1 finding (`docs/proposed-updates.html`) — the
+  byte-level `no_repeat_ngram_size=3` constraint possibly forcing early termination when no
+  legal continuation exists, independent of how high `max_length` goes. `yor` improved a lot
+  under the `max_length` fix but didn't reach zero truncation either (3.3% residual) — now
+  read as partial evidence of the same underlying mechanism, not two unrelated bugs.
+- Updated `PHASE1_TRAINING_RESULTS.md` (new "why it didn't work" section, mirroring the `yor`
+  fix section), `CHANGELOG.md`, `README.md` with the honest result.
+- Did **not** touch `docs/design.html`'s Phase 1.5 action list — the fix it already prescribes
+  (rescore with `no_repeat_ngram_size=0`, no retraining) is exactly what this finding argues
+  for doing next; no plan change needed, just stronger evidence it's the right next step.
+
+**What's next:**
+1. **This is now the clear next action, not one option among several**: rescore the saved
+   `wol`/`yor`/`fon` checkpoints (fon's is on `atwine/afrinorm-train-fon-fix`) with
+   `no_repeat_ngram_size=0` and a `max_new_tokens` bound instead. Inference only, no
+   retraining, ~1 GPU-hour per language. If it resolves `fon`'s truncation where `max_length`
+   alone didn't, that's strong confirmation of C1 as the shared root cause.
+2. Do not attempt further `max_length` increases for `fon` before the above — the evidence
+   points away from length being the bottleneck.
+3. Everything else in Phase 1.5 / the "what's next" list in `PHASE1_TRAINING_RESULTS.md` and
+   `docs/design.html` still stands unchanged.
+
+**Open decisions / things to know:**
+- `bbj` was never checked for the same truncation pattern (only `yor` and `fon` have been
+  measured/fixed). Worth a quick truncation-rate check on `bbj`'s existing predictions before
+  assuming it's fine, given it also has a smaller training set like `fon`.
+- Downloaded output (`scripts/kaggle/train_fon_fix/output/`) is small JSON/log/config only —
+  clean up after use, same as every previous entry.
+
+---
+
+## 2026-09-03 (12) — Claude (Claude Code) — audit findings folded into the phased plan
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Ran a full project audit at the user's request: idea/plan/literature/results, scored
+  51/100 for publishability. Two new critical findings not previously known: `generate_predictions`'s
+  `no_repeat_ngram_size=3` operates at the byte level and forbids the correct output for
+  89-98% of real test references (measured directly); `compute_der` is recall-only and scores
+  a hypothesis that over-diacritizes everything as 0.0 error (also measured directly). Full
+  writeup: `docs/PROPOSED_UPDATES.md` / `docs/proposed-updates.html`.
+- Folded every finding (14 total: C1-C4, M1-M6, m1-m4) into `docs/design.html`'s existing
+  phased plan under the specific phase each belongs to, rather than leaving them in a
+  separate document — added a new Phase 1.5 ("fix the result layer") between Phase 1 and
+  Phase 2, since extending coverage on unvalidated results would multiply the same problems.
+  Caught and fixed a first-pass gap where 5 of 14 findings had landed in the general Risks
+  section instead of their owning phase, after being asked to verify nothing was left out.
+- Launched `scripts/kaggle/train_fon_fix/` to test whether `fon` has the same `max_length`
+  truncation issue `yor` had (confirmed at commit time: 18.1% of `fon` targets exceed the old
+  256-token cap, independently re-verified locally before committing to the fix).
+
+**What's next:** see entry (13) above — the `fon` run this entry launched has already
+completed and produced a real finding.
+
+**Open decisions / things to know:** none new beyond what entry (13) states.
+
+---
+
+## 2026-09-03 (11) — Claude (Claude Code) — yor truncation fix verified by retraining
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Sized the fix with real data before touching code: tokenized every language's target
+  sentences with the actual ByT5 tokenizer. `yor` had 24.2% of targets over the old 256-token
+  cap (p95=393, p99=533), `fon` 18.1% (p99=557); `wol`/`ibo`/`bbj` mostly unaffected. Picked
+  512 as the new `DEFAULT_MAX_LENGTH` (`src/afrinorm/models/byt5.py`) -- covers the bulk of
+  both distributions without chasing rare long-tail outliers (`yor`'s max is 1,649).
+- Re-pushed the code dataset, then retrained **`yor` only** (`scripts/kaggle/train_yor_fix/`)
+  -- not all 5, the others don't need it or need it far less. Batch size dropped 8 -> 4 as a
+  precaution (doubling sequence length carries similar OOM risk to the batch-size increase
+  that failed earlier this session).
+- **Fix confirmed, not assumed**: truncated outputs dropped from 52.4% (816/1,558) to 3.3%
+  (51/1,558). DER improved 0.684 -> 0.526 (23% relative). CER improved 0.592 -> 0.331 (44%
+  relative) -- the first time `yor`'s fine-tuned CER has beaten its own no-op baseline (0.342)
+  anywhere in this project.
+- **`yor` now outperforms `ibo`** (0.526 vs 0.74 DER) despite similar training data -- this
+  actually restores support for the original "more data helps" theory, which looked broken
+  only because `yor`'s original number was confounded by the truncation bug, not a clean test
+  of the theory.
+- `yor` still trails `wol` (0.336) post-fix, and `skeleton_violation_rate` barely moved
+  (96.7% -> 96.4%) -- real character-level noise remains in `yor`'s output (stray/duplicated
+  combining marks visible in the sample predictions), unrelated to length or case. The
+  diacritic-complexity hypothesis (Phase 0: `yor` has the highest no-op CER of all 5) regains
+  credibility now that it's not entangled with the length-cap artifact.
+- Updated all docs with the confirmed numbers: `PHASE1_TRAINING_RESULTS.md`, `README.md`,
+  `CHANGELOG.md`, both presentation decks (HTML republished to the same artifact URL).
+
+**What's next:**
+1. `fon` showed a similar (18.1%) affected-token rate in the same measurement but hasn't been
+   retrained/verified the way `yor` was -- real candidate for the same fix, not yet done.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines (still not started).
+3. Run the Cohen et al. complexity-profiling pass -- more meaningful now that truncation isn't
+   masking `yor`'s real complexity signal.
+4. This branch (`feature/phase1-full-training`) still hasn't been presented to the user for a
+   merge-to-`development` decision -- four commits of real work have landed on it since the
+   last time this was raised.
+
+**Open decisions / things to know:**
+- `scripts/kaggle/train_yor_fix/output/` (and the rescore/train output dirs from earlier
+  entries) are gitignored, small JSON/log pulls -- deleted after use each time, not meant to
+  accumulate in the working tree.
+- The `yor` checkpoint on Kaggle under `atwine/afrinorm-train-yor-fix`'s own output is now the
+  current one to use for `yor` specifically; the one under `atwine/afrinorm-train` (entry 8)
+  is the stale, truncation-affected version for that language only -- `wol`/`ibo`/`fon`/`bbj`
+  checkpoints under `atwine/afrinorm-train` are still the current ones for those languages.
+
+---
+
+## 2026-09-03 (10) — Claude (Claude Code) — full-corpus confirmation: truncation, not case, is the real yor problem
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- `scripts/kaggle/rescore/` (launched in entry (9)) completed. Confirms the sample-based
+  correction with real numbers across the full test sets (1,500 `wol`, 1,558 `yor`):
+  - Case-only differences account for **13.6%** of `wol`'s counted diacritic errors and
+    **4.2%** of `yor`'s. Ignoring case entirely moves DER by only 8.4% / 3.4% relative. Real,
+    small, confirmed — not the top-priority fix entry (8) originally flagged it as.
+  - **The actual finding: 52.4% of `yor`'s test predictions (816/1,558) are truncated to
+    under 60% of the reference length**, vs. 4.6% (69/1,500) for `wol`. This is not subtle
+    and is almost certainly the real reason `yor` underperforms `ibo` despite near-identical
+    training data — ahead of both the case artifact and the earlier "diacritic complexity"
+    hypothesis (entry (8)), though complexity may still matter once truncation stops masking
+    it. Consistent with `max_length=256` bytes in `src/afrinorm/models/byt5.py` being tight
+    for `yor` specifically.
+- Updated `PHASE1_TRAINING_RESULTS.md`, `README.md`, `CHANGELOG.md`, `docs/PRESENTATION.md`,
+  `docs/presentation.html` (republished) with the confirmed percentages, replacing the
+  sample-based estimates from entry (9).
+- One recurring operational note worth keeping: the local `run_kernel.py` poller's own
+  60-minute timeout expired while this kernel was still legitimately running (inference over
+  ~3,000 sentences with `no_repeat_ngram_size` greedy decoding took longer than training-run
+  timings suggested) — this surfaced to the user as a "failed" background task even though
+  the Kaggle-side job was healthy throughout. Recovered by checking `kaggle kernels status`
+  directly rather than trusting the local wrapper's exit code, same lesson as the earlier
+  session/background-task orphaning incident. Consider a longer default `--timeout-minutes`
+  for inference-heavy (not just training) kernels if this recurs.
+- Downloaded output (`scripts/kaggle/rescore/output/`, `scripts/kaggle/train/output/`) is
+  small JSON/log only, not committed — clean up if left lying around.
+
+**What's next:**
+1. Fix `yor`'s truncation — check `yor` reference sentences' actual byte length distribution
+   against `max_length=256` first, to size the fix (raise `max_length` for `yor`, or all
+   languages) correctly rather than guessing a new number.
+2. Re-run `yor` (just that language, not all 5) after the fix and compare before/after.
+3. Revisit the Cohen et al. complexity-profiling pass once truncation is fixed — it may reveal
+   a real complexity signal that was being masked by truncated outputs.
+4. Train the BiLSTM-CRF and zero-shot-LLM baselines (still not started).
+5. This branch (`feature/phase1-full-training`) still hasn't been presented to the user for a
+   merge-to-`development` decision.
+
+**Open decisions / things to know:**
+- None blocking — investigation is closed out for now; next work is the actual truncation fix,
+  which is a real code/config change, not another measurement pass.
+
+---
+
+## 2026-09-03 (9) — Claude (Claude Code) — case-artifact hypothesis corrected
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Entry (8) below flagged the case-inconsistency artifact as "the single highest-leverage
+  next investigation" for DER. Actually investigated it now, and the earlier read doesn't
+  hold: reused the real production scoring code (`_to_letter_units`, the same
+  `SequenceMatcher` alignment `compute_der` uses) to classify every skeleton-violation span
+  in the real `wol`/`yor` test predictions as either purely a case difference or a genuine
+  divergence. On a 10-sentence sample, case-only spans account for a small minority of the
+  diacritic-error positions actually swept into DER (0% for `wol`, ~4% for `yor`) — most of
+  the inflation is real model mistakes. A high `skeleton_violation_rate` mostly just means
+  "the model made *some* mistake in this sentence," which is true almost always for reasons
+  unrelated to case.
+- A more concrete, previously-unnoticed lead surfaced from the same predictions: **several
+  `yor` outputs are truncated mid-sentence**, well short of the reference. Plausibly
+  `max_length=256` (bytes, in `src/afrinorm/models/byt5.py`) is too tight for Yorùbá, whose
+  diacritics push UTF-8 byte length up faster per character than the other 4 languages.
+  Not yet confirmed as the root cause — flagged as the better next thing to check, ahead of
+  the case artifact.
+- Corrected the claim everywhere it had been stated: `PHASE1_TRAINING_RESULTS.md`,
+  `README.md`, `CHANGELOG.md`, `docs/PRESENTATION.md`, `docs/presentation.html` (republished
+  to the same artifact URL).
+- Launched `scripts/kaggle/rescore/` — a new, training-free Kaggle kernel that reloads the
+  two already-trained checkpoints (via `kernel_sources: ["atwine/afrinorm-train"]`, no
+  retraining) and reruns this same case-only vs. real-divergence classification across the
+  FULL test sets (1500 `wol`, 1558 `yor`) instead of the 10-sentence sample, plus a
+  truncation-rate check. Running as of this entry — pull `rescore_results.json` via
+  `run_kernel.py`'s pattern once complete and update the docs above with the real percentage
+  in place of the sample-based estimate.
+- User raised a real scope question mid-investigation: is this project about the *tool*
+  (build a working, honest pipeline — garbage in, garbage out is not our problem) or about
+  chasing result accuracy indefinitely? Landed on: the eval harness (`metrics.py`) is our own
+  code, not the user's data — miscalibration in it is in-scope to fix (it's the actual Phase 0
+  deliverable). Open-ended chasing of *why the model underperforms* (baselines, complexity
+  profiling, etc.) is the part that should stay bounded and decided per-topic, not pursued by
+  default.
+
+**What's next:**
+1. Pull `scripts/kaggle/rescore/` results once the kernel completes; replace the sample-based
+   estimate in `PHASE1_TRAINING_RESULTS.md` (and the other docs) with the real full-test-set
+   percentage.
+2. Investigate the `yor` truncation pattern (`max_length` vs. actual byte-length distribution
+   of `yor` references) — now the more promising lead than the case artifact.
+3. Train the BiLSTM-CRF and zero-shot-LLM baselines for a real comparison point (still not
+   started).
+4. Run the Cohen et al. complexity-profiling pass (still not started).
+
+**Open decisions / things to know:**
+- `scripts/kaggle/rescore/` may still be running when this is read — check
+  `kaggle kernels status atwine/afrinorm-rescore` before assuming it's done.
+- This branch (`feature/phase1-full-training`) still hasn't been presented to the user for a
+  merge-to-`development` decision — substantial work has landed since Phase 0's promotion to
+  `staging`/`main`, none of it promoted past `development` yet.
+
+---
+
+## 2026-09-03 (8) — Claude (Claude Code) — real training complete, results in
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- The training run noted as in-progress in the entry below completed. Needed a recovery
+  run for `wol`/`yor` after the first attempt hit a real disk-space bug (checkpoints never
+  cleaned up across languages — see `CHANGELOG.md`), then a second recovery attempt after a
+  batch-size increase caused an immediate CUDA OOM. Both fixed for real, not worked around.
+- **Real results, all 5 languages**: `wol` is the standout — DER 1.00 → 0.34 (66% relative
+  reduction), one test example an exact character-for-character match. `ibo` and `yor` are
+  mid-tier (~0.68-0.74). `bbj`/`fon` (smallest datasets) and `yor` (large dataset but highest
+  diacritic complexity) show a truncation pattern. Full writeup: `PHASE1_TRAINING_RESULTS.md`.
+- **Corrected an earlier conclusion**: after the first 3 languages, the read was "more data
+  → better results." That doesn't hold once all 5 are in — `yor` has almost as much data as
+  `ibo` but performs like the smallest languages. Diacritic density (Phase 0 already showed
+  `yor` has the highest no-op CER of all 5) is a more likely factor. Flagged as an open
+  question, not asserted as settled.
+- **A real, connecting finding**: confirmed directly that the recurring case-inconsistency
+  artifact (seen in every training run so far) registers as a "skeleton violation" in the
+  eval harness — a pure case difference alone triggers it, since NFD decomposition treats
+  upper/lowercase as different base characters. `skeleton_violation_rate` is 87-97% for every
+  language post-training. Per the harness's own documented DER over-penalization limitation,
+  this means every DER number in this run is likely somewhat pessimistic — fixing the case
+  artifact is now the single highest-leverage next investigation, ahead of anything else.
+- User asked two good infrastructure questions mid-run, both answered by checking the actual
+  API rather than guessing: (1) why not use Kaggle's 2x-T4 option — checked the kernel-push
+  API source directly, confirmed only single T4/P100/TPU are supported, no dual-GPU option
+  exists through this pipeline's API. (2) can live progress be monitored — yes,
+  `kaggle kernels logs -f <kernel>` streams real running output (`kernels output` returns
+  nothing until a run completes); confirmed working live against the actual in-progress run.
+
+**What's next:**
+1. Investigate the case-artifact / skeleton-violation connection — a quick diagnostic
+   (case-insensitive re-scoring) would show how much it's actually costing every language's
+   reported DER before deciding whether to fix it in training or generation.
+2. Train the BiLSTM-CRF and zero-shot-LLM baselines for a real comparison point.
+3. Run the Cohen et al. complexity-profiling pass — `yor` vs `wol`'s difference here is
+   exactly what that framework exists to predict ahead of time.
+
+**Open decisions / things to know:**
+- This branch needs a documentation pass (README/CHANGELOG/this log) before it's ready to
+  merge — in progress as this entry is being written.
+- The preserved `bbj`/`fon`/`ibo` results from the first run
+  (`scripts/kaggle/train/first_run_partial_results.json`) and the `wol`/`yor` results from
+  the recovery run are both real, both used in `PHASE1_TRAINING_RESULTS.md` — don't treat
+  either as stale relative to the other, they're from the same overall Phase 1 attempt.
+
+---
+
+## 2026-09-03 (7) — Claude (Claude Code) — IN PROGRESS, real training running now
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged — code
+committed, but results aren't in yet, don't merge until they are)
+
+**What changed:**
+- Added `scripts/kaggle/train/` — the real Phase 1 training kernel: full AfriADR
+  train/val/test splits (no caps), all 5 languages, 5 epochs each, in one kernel run.
+  Built on the exact pattern `train_smoke/` proved: per-language try/except, incremental
+  results-writing after each language, checkpoints on Kaggle (not auto-pulled).
+- **A real training run is live on Kaggle right now**, launched via `run_kernel.py`
+  with a 600-minute local timeout and `--output-file-pattern` so only small text/log/json
+  comes back automatically. Estimated several hours (rough math from the smoke test's
+  per-step timing: ~4-8 hours for all 5 languages combined).
+
+**If you're picking this up before it finishes:** don't launch a second training kernel
+in parallel — check `kaggle kernels status atwine/afrinorm-train` first. If it's still
+running, wait for it or check `scripts/kaggle/train/output/train_all_results.json` (if a
+prior pull captured it) for whatever's completed so far — results are written after each
+language, not just at the end, so partial progress isn't lost even if the kernel times out.
+
+**What's next once results land:** write a PHASE1_TRAINING_RESULTS.md (same rigor as
+PHASE1_SMOKE_TEST.md), read the sample predictions before trusting the metrics alone,
+then decide whether any language needs more epochs before moving on to the baselines.
+
+---
+
 ## 2026-09-03 (6) — Claude (Claude Code)
 
 **Branch:** `feature/phase1-byt5-training` (off `development`, not yet merged)

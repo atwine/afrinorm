@@ -15,6 +15,8 @@ approach Phase 0 used for the eval harness.
 
 from __future__ import annotations
 
+import unicodedata
+
 import pytest
 from transformers import AutoTokenizer, T5Config, T5ForConditionalGeneration
 
@@ -23,6 +25,7 @@ from afrinorm.models.byt5 import (
     DEFAULT_MODEL_NAME,
     TrainConfig,
     build_dataset,
+    cleanup_intermediate_checkpoints,
     generate_predictions,
 )
 
@@ -98,6 +101,54 @@ def test_generate_predictions_produces_one_string_per_input(tiny_model, tokenize
     predictions = generate_predictions(tiny_model, tokenizer, texts, max_length=16, batch_size=2)
     assert len(predictions) == len(texts)
     assert all(isinstance(p, str) for p in predictions)
+
+
+def test_generate_predictions_normalizes_output_to_nfc(tiny_model, tokenizer, monkeypatch):
+    # Regression test (code review finding, development..feature/phase1-full-training):
+    # the decoder's byte-level output has no Unicode normalization guarantee,
+    # but references are always NFC (afrinorm.data.afriadr.normalize_unicode),
+    # and jiwer's CER/WER do no normalization of their own -- an un-normalized
+    # hypothesis could register a spurious character-level diff. Force a
+    # deterministic decomposed (NFD) decode result to verify the fix directly,
+    # rather than relying on the random tiny_model happening to produce
+    # combining marks.
+    nfd_text = unicodedata.normalize("NFD", "Ṣùgbọ́n")
+    nfc_text = unicodedata.normalize("NFC", "Ṣùgbọ́n")
+    assert nfd_text != nfc_text, "the two forms must actually differ for this test to mean anything"
+    monkeypatch.setattr(tokenizer, "batch_decode", lambda *args, **kwargs: [nfd_text])
+
+    predictions = generate_predictions(tiny_model, tokenizer, ["irrelevant input"], max_length=16)
+
+    assert predictions == [nfc_text]
+
+
+def test_cleanup_intermediate_checkpoints_removes_only_checkpoint_dirs(tmp_path):
+    # Regression coverage for the shared helper (code review finding,
+    # development..feature/phase1-full-training) extracted from 5 near-identical
+    # copies of this exact cleanup across the Kaggle training scripts.
+    final_dir = tmp_path / "final"
+    final_dir.mkdir()
+    checkpoint_1 = tmp_path / "checkpoint-100"
+    checkpoint_1.mkdir()
+    (checkpoint_1 / "model.bin").write_text("fake")
+    checkpoint_2 = tmp_path / "checkpoint-200"
+    checkpoint_2.mkdir()
+    unrelated_file = tmp_path / "checkpoint-notes.txt"  # not a directory -- must survive
+    unrelated_file.write_text("keep me")
+
+    removed = cleanup_intermediate_checkpoints(final_dir)
+
+    assert not checkpoint_1.exists()
+    assert not checkpoint_2.exists()
+    assert final_dir.exists()
+    assert unrelated_file.exists()
+    assert {p.name for p in removed} == {"checkpoint-100", "checkpoint-200"}
+
+
+def test_cleanup_intermediate_checkpoints_no_op_when_none_exist(tmp_path):
+    final_dir = tmp_path / "final"
+    final_dir.mkdir()
+    assert cleanup_intermediate_checkpoints(final_dir) == []
 
 
 def test_tiny_end_to_end_training_runs_without_error(tiny_model, tokenizer, tmp_path):

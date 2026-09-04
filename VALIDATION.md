@@ -28,6 +28,9 @@ column across train+validation+test, not assumed from the paper.
   - WER (0-1, lower is better): 0.8625
   - DER (0-1, lower is better): 1.0000
   - WDER (0-1, lower is better): 1.0000
+  - Diacritic precision (0-1, higher is better -- read with recall, see src/afrinorm/eval/metrics.py): 1.0000
+  - Diacritic recall (0-1, higher is better -- equals 1 - DER by construction): 0.0000
+  - Diacritic F1 (0-1, higher is better): 0.0000
   - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0000
   - BLEU (0-100, higher is better): 10.1127
   - ChrF (0-100, higher is better): 48.1411
@@ -53,6 +56,9 @@ column across train+validation+test, not assumed from the paper.
   - WER (0-1, lower is better): 0.6289
   - DER (0-1, lower is better): 1.0000
   - WDER (0-1, lower is better): 1.0000
+  - Diacritic precision (0-1, higher is better -- read with recall, see src/afrinorm/eval/metrics.py): 1.0000
+  - Diacritic recall (0-1, higher is better -- equals 1 - DER by construction): 0.0000
+  - Diacritic F1 (0-1, higher is better): 0.0000
   - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0000
   - BLEU (0-100, higher is better): 13.3521
   - ChrF (0-100, higher is better): 43.1318
@@ -75,6 +81,9 @@ column across train+validation+test, not assumed from the paper.
   - WER (0-1, lower is better): 0.3478
   - DER (0-1, lower is better): 1.0000
   - WDER (0-1, lower is better): 1.0000
+  - Diacritic precision (0-1, higher is better -- read with recall, see src/afrinorm/eval/metrics.py): 1.0000
+  - Diacritic recall (0-1, higher is better -- equals 1 - DER by construction): 0.0000
+  - Diacritic F1 (0-1, higher is better): 0.0000
   - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0000
   - BLEU (0-100, higher is better): 38.8198
   - ChrF (0-100, higher is better): 68.2807
@@ -95,6 +104,9 @@ column across train+validation+test, not assumed from the paper.
   - WER (0-1, lower is better): 0.2225
   - DER (0-1, lower is better): 1.0000
   - WDER (0-1, lower is better): 1.0000
+  - Diacritic precision (0-1, higher is better -- read with recall, see src/afrinorm/eval/metrics.py): 1.0000
+  - Diacritic recall (0-1, higher is better -- equals 1 - DER by construction): 0.0000
+  - Diacritic F1 (0-1, higher is better): 0.0000
   - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0180
   - BLEU (0-100, higher is better): 57.8531
   - ChrF (0-100, higher is better): 80.9625
@@ -120,6 +132,9 @@ column across train+validation+test, not assumed from the paper.
   - WER (0-1, lower is better): 0.8249
   - DER (0-1, lower is better): 1.0000
   - WDER (0-1, lower is better): 1.0000
+  - Diacritic precision (0-1, higher is better -- read with recall, see src/afrinorm/eval/metrics.py): 1.0000
+  - Diacritic recall (0-1, higher is better -- equals 1 - DER by construction): 0.0000
+  - Diacritic F1 (0-1, higher is better): 0.0000
   - Skeleton violation rate (0-1, diagnostic only, see docs/design.html Section 4.1): 0.0026
   - BLEU (0-100, higher is better): 6.6918
   - ChrF (0-100, higher is better): 23.3529
@@ -129,4 +144,5 @@ column across train+validation+test, not assumed from the paper.
 - The eval harness runs end-to-end against real, non-synthetic data across all 5 AfriADR languages without errors.
 - The no-op baseline's DER is high (it never restores anything) while its CER is well below 100% (it still gets every non-diacritic character right, since text and target share the same base letters) -- exactly the pattern the skeleton-preservation assumption in Section 4.2 predicts, which is a real, falsifiable check the harness could have failed.
 - The no-op baseline's skeleton_violation_rate is 0 for bbj/fon/ibo, and near-zero for wol (1.8%) and yor (0.26%) -- not exactly 0 everywhere, and that gap is itself a real finding, not a diagnostic bug. It's fully explained by two source-data encoding inconsistencies between AfriADR's `text` and `target` columns, neither related to diacritics: bbj/fon/ibo originally showed violations too, traced to U+00A0 (non-breaking space) in `target` vs a plain space in `text` -- now normalized in _to_letter_units, which is why those three read exactly 0. The residual wol/yor violations are a different cause (U+2026 ellipsis in `target` vs literal "..." in `text`) that was not normalized, a deliberate scope decision rather than an oversight -- fixing it would require expanding one letter-unit into several during alignment, materially more complex than the whitespace fix, for a residual affecting under 2% of rows. Revisit if Phase 1 model outputs make this material; for now it's a documented, understood, and small known gap. This diagnostic gets more useful once real model hypotheses (Phase 1) are scored instead of a no-op.
+- The no-op baseline's diacritic_precision is 1.0 for every language, despite restoring nothing -- a concrete demonstration of the caveat in compute_diacritic_precision's docstring: a hypothesis with zero false positives (because it predicted nothing) trivially scores perfect precision. Its diacritic_recall (== 1 - DER) is 0.0, which is what actually shows the no-op baseline does nothing useful -- read precision and recall together, never precision alone.
 - See tests/test_metrics.py for the deterministic, hand-computed unit tests that validate each metric formula independent of any real data.

@@ -1,0 +1,302 @@
+# Phase 1: full-dataset training results
+
+All 5 AfriADR languages, full train/val/test splits (no caps), `google/byt5-small`, 5 epochs,
+run on real Kaggle GPU hardware (`scripts/kaggle/train/`). Not a smoke test — see
+`PHASE1_SMOKE_TEST.md` for that. This is the actual Phase 1 deliverable.
+
+Two runs were needed: `bbj`/`fon`/`ibo` completed in the first attempt; `wol`/`yor` needed a
+recovery run after the first attempt hit a disk-space bug (see `CHANGELOG.md` and the handoff
+log for the full incident — checkpoints weren't being cleaned up across languages). The
+recovery run also fixed a batch-size regression (16 → OOM → reverted to 8) along the way.
+
+## The decisive fix: a byte-level decoding constraint was suppressing every result
+
+**Read this section first — it supersedes most of the numbers below.** Everything from here
+down to "The decisive fix" (further below) documents the real investigation trail as it
+happened, including several corrections along the way; it's kept because the trail itself is
+useful, but the numbers in it are historical, not current.
+
+`generate_predictions()` (`src/afrinorm/models/byt5.py`) forbade the decoder from ever
+repeating the same 3-*byte* sequence within a sentence — added during the Phase 1 smoke test
+to stop an undertrained model from looping. A project audit (`docs/proposed-updates.html`,
+finding C1) measured that 89-98% of real test references contain a repeated byte trigram, so
+for almost every sentence the decoder was **forbidden from producing the correct output** and
+had to substitute something else instead. The `fon` `max_length` fix (below) then provided
+direct evidence this was the real bottleneck: doubling `max_length` fixed `yor`'s truncation
+almost completely but barely touched `fon`'s — a pattern consistent with a decoding constraint,
+not a length limit.
+
+Confirmed directly (`scripts/kaggle/rescore_no_ngram/`, inference-only, no retraining) by
+reloading the three checkpoints that still exist and regenerating with the constraint removed:
+
+| | `wol` (max_length=256) | `yor` (max_length=512) | `fon` (max_length=512) |
+|---|---|---|---|
+| DER: with guard → without | 0.336 → **0.150** | 0.526 → **0.096** | 0.744 → **0.327** |
+| CER: with guard → without | 0.185 → **0.077** | 0.331 → **0.054** | 0.564 → **0.115** |
+| BLEU: with guard → without | 43.6 → **86.5** | 16.0 → **71.7** | 9.9 → **42.3** |
+| ChrF: with guard → without | 67.4 → **91.6** | 42.9 → **85.9** | 30.6 → **68.2** |
+| Truncated outputs: with guard → without | 4.6% → **1.8%** | 3.3% → **0.0%** | 50.1% → **0.4%** |
+| `skeleton_violation_rate`: with guard → without | 90.4% → **9.6%** | 96.4% → **3.8%** | 96.8% → **9.4%** |
+
+Every metric, every language, moved sharply in the right direction — a 55-82% relative DER
+reduction, truncation essentially eliminated for all three, and `skeleton_violation_rate`
+(which earlier sections below spent real effort investigating as a case-artifact question)
+collapsing from ~90-97% to under 10%. This single decoding default was quietly capping every
+result in the project so far, not the model's actual diacritic-restoration ability.
+
+**Fixed in code**, not just documented: `generate_predictions`'s default
+`no_repeat_ngram_size` changed from 3 to 0 (disabled) in `src/afrinorm/models/byt5.py`, with
+the reasoning recorded in the docstring. `ibo` and `bbj` couldn't be rescored the way
+`wol`/`yor`/`fon` were — their checkpoints no longer existed — so both were retrained from
+scratch with the corrected default (`scripts/kaggle/train_ibo_bbj_fix/`):
+
+| | `ibo` (max_length=512) | `bbj` (max_length=512) |
+|---|---|---|
+| DER: original run → corrected | 0.74 → **0.060** | 0.77 → **0.391** |
+| CER: original run → corrected | 0.439 → **0.015** | 0.44 → **0.117** |
+| BLEU: original run → corrected | — → **87.5** | — → **32.7** |
+| Truncated outputs (corrected) | — → **0.0%** | — → **0.0%** |
+| `skeleton_violation_rate` (corrected) | — → **0.13%** | — → **3.4%** |
+
+**`ibo` is now the single best-performing language in the entire project** — DER 0.060, better
+than `yor` (0.096), `wol` (0.150), and everything else. That's a real reversal: `ibo` looked
+solidly mid-tier under the old, suppressed numbers.
+
+**`bbj` improved substantially from the C1 fix alone (0.77 → 0.391, a 49% relative DER
+reduction)** — but unlike `ibo`, it stayed the clear worst performer, and a natural hypothesis
+followed: 89.5% of `bbj`'s training data was stored in decomposed (NFD) Unicode form (see
+`CHANGELOG.md`), so maybe *that* was still holding it back. Tested directly, not assumed:
+`bbj` was retrained a second time with NFC normalization included
+(`scripts/kaggle/train_bbj_fix2/`), isolating normalization's own effect from the C1 fix
+already applied:
+
+| | Original (pre-fix) | C1 fix only | C1 fix + normalization |
+|---|---|---|---|
+| DER | 0.77 | 0.391 | **0.386** |
+| CER | 0.44 | 0.117 | **0.115** |
+| Diacritic precision / recall / F1 | — | — | **0.622 / 0.614 / 0.618** |
+
+**The hypothesis didn't hold up: normalization moved `bbj`'s DER by half a point, not the
+large jump the 89.5%-affected-rows finding suggested it might.** `bbj` remains the clear
+worst-performing language of the five — its actual bottleneck is something else, most likely
+its training set being the smallest of all five (2,232 examples) combined with genuine
+diacritic/tonal complexity for Ghomálá' specifically, not primarily a data-encoding artifact.
+Worth having tested rather than assumed either way: the normalization fix itself is still
+correct to keep (it's more robust regardless of its size of effect here), but it does not
+explain `bbj`'s gap to the other four languages.
+
+**All 5 languages are now on fully corrected numbers.** Final ranking, best to worst DER:
+
+| Language | Train | DER (corrected, final) |
+|---|---|---|
+| `ibo` | 6,998 | **0.060** |
+| `yor` | 6,644 | **0.096** |
+| `wol` | 3,360 | **0.150** |
+| `fon` | 2,637 | **0.327** |
+| `bbj` | 2,232 | **0.386** |
+
+This is a near-total reshuffle from every earlier ranking in this document — everything below
+this point, including the `wol`/`yor`/`fon` "headline" numbers, the case-artifact
+investigation, and the two `max_length` fixes, was working with artificially suppressed
+results and should be read as historical process, not current findings.
+
+## Results (historical — see "The decisive fix" above for current numbers)
+
+| Language | Train | CER before→after | DER before→after | WDER before→after | BLEU before→after | ChrF before→after |
+|---|---|---|---|---|---|---|
+| wol | 3,360 | 0.048 → 0.185 | **1.00 → 0.34** | 1.00 → 0.34 | 57.9 → 43.6 | 81.0 → 67.4 |
+| ibo | 6,998 | 0.098 → 0.439 | 1.00 → 0.74 | 1.00 → 0.78 | 38.8 → 21.3 | 68.3 → 47.2 |
+| yor* | 6,644 | 0.342 → 0.592 | 1.00 → 0.68 | 1.00 → 0.74 | 6.7 → 10.6 | 23.4 → 30.9 |
+| fon** | 2,637 | 0.173 → 0.606 | 1.00 → 0.77 | 1.00 → 0.78 | 13.4 → 8.5 | 43.1 → 28.4 |
+| bbj | 2,232 | 0.182 → 0.440 | 1.00 → 0.77 | 1.00 → 0.78 | 10.1 → 6.8 | 48.1 → 38.4 |
+
+CER/WER/BLEU/ChrF getting worse while DER improves isn't a contradiction — see below for why,
+and don't read CER in isolation for `bbj`/`fon`/`yor` specifically.
+
+*`yor`'s numbers above are from the original `max_length=256` run. They've since been
+superseded by a real fix — see "The `yor` fix, verified" below for the current numbers
+(`max_length=512`: DER 0.53, CER 0.33).
+
+**`fon` was also retried at `max_length=512`, unlike `yor` the fix barely moved the numbers
+(DER 0.77 → 0.744, CER 0.606 → 0.564) — see "The `fon` fix — and why, unlike `yor`, it didn't
+work" below.
+
+## The headline: `wol` is a real, strong result *(historical — see "The decisive fix" above)*
+
+DER dropped from 1.00 to **0.34** — a 66% relative reduction, the best of all 5 languages
+(next-best is `yor` at 0.53 once its `max_length` fix is included, see below). One test
+example is an exact character-for-character match:
+
+```
+input:      Manchester City waroon naa denc benn pon ngir bokk ci ni raw.
+reference:  Manchester City waroon naa denc benn poñ ngir bokk ci ñi raw.
+fine-tuned: Manchester City waroon naa denc benn poñ ngir bokk ci ñi raw.
+```
+
+Longer Wolof sentences degrade toward the end (more diacritic/case noise as length grows,
+not truncation), but the core diacritic-restoration behavior on this language is genuinely
+strong.
+
+## Correcting an earlier hypothesis
+
+After `bbj`/`fon`/`ibo`, the working theory was "more training data → better results" —
+`ibo` (6,998 examples) looked far better than `bbj`/`fon` (~2,200-2,600 examples). `yor`
+(6,644 examples, almost as much as `ibo`) initially looked like a counterexample — it scored
+worse than `ibo` despite similar data volume, which seemed to break the theory entirely.
+
+That reading turned out to be confounded: `yor`'s original number was inflated by the
+`max_length` truncation bug (see below), not a clean test of the data-volume theory at all.
+**Once truncation was fixed, `yor` (DER 0.53) clearly outperforms `ibo` (DER 0.74)** — data
+volume being similar between them now points the *right* direction, not the wrong one. `wol`,
+with less data than either, is still the best result of all five, so data volume alone still
+isn't the whole story. Phase 0's own `VALIDATION.md` showing `yor` has the **highest no-op CER
+of all 5 languages (34%)** while `wol` has the **lowest (4.8%)** — diacritic complexity per
+sentence — remains a plausible factor in why `yor` still trails `wol` even post-fix. Flagged
+as an open question, not settled — would need a controlled comparison to confirm.
+
+## The case-inconsistency artifact: measured, and it's a minor factor, not the top one
+
+Every trained model (all 5 languages) shows a recurring artifact across every run so far
+(smoke test and this one): random capitalization on diacritic-bearing letters
+(`nGir`, `Dayo`, `bokK`, `Ọmửnìyàn`). `skeleton_violation_rate` — which measures how often the
+model's base letters diverge from the reference, a known DER over-penalization risk documented
+in `src/afrinorm/eval/metrics.py`'s docstring — jumped from ~0 to **87-97%** for every language
+after training, and a pure case difference alone (`"gi"` vs `"Gi"`) is confirmed to register as
+a skeleton violation in the current metric implementation (NFD decomposition treats uppercase
+and lowercase as different base characters). Those two facts were previously read as "case is
+likely why DER looks worse than the model really is" and flagged as the top-priority fix.
+
+That reading didn't hold up once actually measured — first on a 10-sentence sample, then
+confirmed against the full test sets via `scripts/kaggle/rescore/` (a training-free rerun of
+the two saved checkpoints: reload, re-generate, re-score, no retraining). Reusing the real
+scoring code (`_to_letter_units`, the same `SequenceMatcher` alignment `compute_der` uses),
+every skeleton violation across all 1,500 `wol` and 1,558 `yor` test predictions was
+classified as either purely a case difference (`ref.casefold() == hyp.casefold()`) or a
+genuine divergence (typo, substitution, truncation):
+
+| | `wol` (n=1,500) | `yor` (n=1,558) |
+|---|---|---|
+| DER as scored today | 0.336 | 0.684 |
+| DER if everything is case-folded before scoring | 0.308 | 0.661 |
+| Relative DER drop from ignoring case entirely | **8.4%** | **3.4%** |
+| Diacritic error positions caused purely by case | 13.6% (248 / 1,822) | 4.2% (1,598 / 38,442) |
+
+Case is real but small — fixing it would move `wol`'s DER by less than a point, `yor`'s by
+even less. A high `skeleton_violation_rate` mostly means "the model made *some* mistake in
+this sentence," true almost always for reasons unrelated to case.
+
+**The real driver of `yor`'s poor numbers is truncation, and it's not subtle:**
+
+| | `wol` | `yor` |
+|---|---|---|
+| Hypotheses under 60% of reference length | 4.6% (69 / 1,500) | **52.4% (816 / 1,558)** |
+
+Over half of `yor`'s test predictions are cut off well short of the correct output. This is
+almost certainly the dominant reason `yor` underperforms `ibo` despite near-identical training
+set sizes — not primarily diacritic complexity as first hypothesized, and clearly not the case
+artifact. Consistent with `max_length=256` (bytes) in `src/afrinorm/models/byt5.py` being too
+tight for `yor`, whose diacritics push UTF-8 byte length up faster per character than the other
+four languages — this is now the concrete, confirmed next thing to fix, not a guess.
+
+## The `yor` fix, verified
+
+Measured the actual tokenized length of every language's target sentences before picking a
+new value (not guessing): `yor` had 24.2% of targets exceeding the old 256-token cap (p95=393,
+p99=533), `fon` 18.1% (p99=557) — `wol`/`ibo`/`bbj` were largely unaffected. Raised
+`DEFAULT_MAX_LENGTH` 256 → 512 (`src/afrinorm/models/byt5.py`) and retrained `yor` only
+(`scripts/kaggle/train_yor_fix/`) — same 5 epochs, full data, for a fair before/after:
+
+| | `max_length=256` (original) | `max_length=512` (fixed) |
+|---|---|---|
+| DER | 0.684 | **0.526** (23% relative reduction) |
+| CER | 0.592 | **0.331** (44% relative reduction, first time `yor`'s fine-tuned CER beats its own no-op baseline of 0.342) |
+| BLEU | 10.6 | 16.0 |
+| ChrF | 30.9 | 42.9 |
+| Truncated outputs (<60% of reference length) | 52.4% (816/1,558) | **3.3% (51/1,558)** |
+
+The fix worked as predicted: truncation collapsed from over half of outputs to a small
+residual. DER and CER both improved substantially and for the first time on `yor`, CER
+actually beat the no-op baseline rather than getting worse.
+
+**`yor` still trails `wol`'s 0.336 DER even with truncation fixed**, and
+`skeleton_violation_rate` barely moved (96.7% → 96.4%) — the fixed model's sample predictions
+still show real character-level noise (stray/duplicated combining marks, capitalization
+glitches) that has nothing to do with length. Truncation was the dominant confound, not the
+whole story: `yor` genuinely remains the harder language of the two, which gives the original
+diacritic-complexity hypothesis (Phase 0's no-op CER was highest for `yor` of all 5 languages)
+some of its credibility back, now that it's no longer entangled with a length-cap artifact.
+
+## The `fon` fix — and why, unlike `yor`, it didn't work
+
+Same procedure as `yor`: `fon` showed 18.1% of targets exceeding the old 256-token cap
+(p99=557), so `DEFAULT_MAX_LENGTH` was raised to 512 and `fon` was retrained from scratch
+(`scripts/kaggle/train_fon_fix/`). `fon`'s original checkpoint no longer exists (overwritten
+by the `wol`/`yor` recovery run), so this compares against the already-documented original
+numbers rather than a fresh no-op/before pair from the same checkpoint:
+
+| | `max_length=256` (original) | `max_length=512` (retrained) |
+|---|---|---|
+| DER | 0.77 | 0.744 (small, not the `yor`-sized improvement) |
+| CER | 0.606 | 0.564 (still far worse than the 0.173 no-op baseline) |
+| BLEU | 8.5 | 9.9 |
+| ChrF | 28.4 | 30.6 |
+| Truncated outputs (<60% of reference length) | not measured (checkpoint lost) | **50.1% (791/1,579)** |
+
+**The fix that worked for `yor` did not work for `fon`.** Half of `fon`'s outputs are still
+truncated even at double the length cap — and the sample predictions show why: generation is
+stopping dead mid-sentence (`"To ye sɔ́ dó w‘azɔ ná lɛ́ɛ mɛ."` for a reference three times that
+long), not running out of allowed length. Doubling `max_length` only helps if the model is
+actually using the extra room; here it mostly isn't.
+
+This is a real, useful negative result, not a dead end: it points away from `max_length` as
+`fon`'s root cause and toward the decoding constraint flagged in the project audit
+(`docs/proposed-updates.html`, finding C1) — `no_repeat_ngram_size=3` applied at the *byte*
+level, which can make every valid continuation of a sentence illegal and force early
+termination regardless of how high `max_length` goes. `yor` improved a lot under the
+`max_length` fix but didn't reach zero truncation (3.3% residual); `fon` barely improved at
+all. That's consistent with `fon`'s output containing more/longer repeated byte sequences than
+`yor`'s relative to what the decoder is allowed to produce — plausible given `fon`'s longer
+average sentence length in this dataset — but not yet confirmed. The audit's roadmap item 1
+(rescore with `no_repeat_ngram_size=0`, no retraining, ~1 GPU-hour) is now the more urgent
+next step for `fon` specifically, ahead of any further `max_length` tuning.
+
+## What this means going forward
+
+All 5 languages are now on fully corrected numbers — the retraining/rescoring phase of this
+investigation is done. What's left is analysis and the items every version of this document
+has deferred until the numbers stopped moving:
+
+1. **`bbj`'s real bottleneck is still unexplained**, and normalization ruled out as the
+   primary cause — it's the smallest training set (2,232 examples) of all five, and Ghomálá'
+   is tonally complex, but neither has been confirmed as the actual driver. The Cohen et al.
+   complexity-profiling pass (item 5 below) is the right tool to test this properly instead of
+   guessing further.
+2. **`ibo` overtaking everyone else is itself worth a real explanation**, not just a footnote
+   — more training data (6,998 examples, second only to `yor`) combined with no data-quality
+   issue found for it in `DATA_QA.md` (aside from the cross-split leakage, which would inflate
+   its number if anything, not deflate it) is a plausible start, not a settled answer.
+3. **The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
+   hypothesis all need revisiting** against the final numbers — several conclusions in this
+   document (e.g. "the case artifact is a minor factor") were measured against results now
+   known to have been suppressed by the decoding bug, and may not hold at the new, much lower
+   error rates.
+4. **Re-run `wol` at `max_length=512`** for consistency with the other four, and to check
+   whether its own small residual truncation (1.8%) closes further — it's the one language
+   still at the original 256 cap. Low urgency; `wol`'s truncation was already small.
+5. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
+   comparison point — right now these numbers exist in isolation.
+6. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — now
+   possible against final numbers for all 5 languages, and the best tool available for item 1.
+7. Don't average results across languages into one "Phase 1 works" or "Phase 1 doesn't work"
+   conclusion — the final per-language spread (DER 0.060 to 0.386) is wide enough that an
+   average would hide more than it reveals.
+8. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) — now
+   safe to do a real rewrite, since the numbers are final rather than a moving target.
+9. ~~The code review of this branch's accumulated work, planned once `bbj` settled~~ — done.
+   10 findings, all fixed (see `CHANGELOG.md`). The most severe was a real bug in
+   `scripts/kaggle/rescore_no_ngram/`: checkpoint selection picked whichever attached
+   kernel source mounted `<lang>/final` first, with no ordering guarantee. Re-ran the
+   kernel after the fix to check whether it had actually mattered for the numbers
+   above — it hadn't: `wol`/`yor`/`fon` DER came back at 0.1497/0.0960/0.3270,
+   matching the already-reported 0.150/0.096/0.327 exactly. The numbers in this
+   document stand as final; the fix just makes that guaranteed on any future rerun.
