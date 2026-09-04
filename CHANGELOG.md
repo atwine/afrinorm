@@ -262,3 +262,21 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   follow-up `bbj`-only retrain with normalization included is still needed.
 - Corrected ranking, best to worst DER: `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
   `fon` (0.327) < `bbj` (0.391, provisional). Full writeup: `PHASE1_TRAINING_RESULTS.md`.
+
+### Fixed (bbj retrained with Unicode normalization — hypothesis tested, not confirmed)
+- `scripts/kaggle/train_bbj_fix2/` completed: `bbj` retrained a second time with NFC
+  normalization included, isolating its effect from the C1 fix already applied
+  (`train_ibo_bbj_fix`'s DER 0.391, CER 0.117, no normalization).
+- **DER 0.391 → 0.386, CER 0.117 → 0.115 — a half-point move, not the large jump the
+  89.5%-affected-rows finding suggested it might.** The hypothesis that Unicode encoding was
+  holding `bbj` back didn't hold up when actually tested. `bbj` remains the clear
+  worst-performing language of the five; its real bottleneck is most likely its training set
+  being the smallest of all five (2,232 examples) combined with genuine diacritic/tonal
+  complexity for Ghomálá', not primarily a data-encoding artifact. The normalization fix
+  itself stays in place (more robust regardless of effect size here) — this result just means
+  it isn't the explanation for `bbj`'s gap.
+- First real-model demonstration of the new diacritic precision/recall/F1 metrics on an actual
+  training run: `bbj`'s corrected result is precision 0.622 / recall 0.614 / F1 0.618.
+- **All 5 languages are now on fully corrected numbers.** Final ranking, best to worst DER:
+  `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) < `fon` (0.327) < `bbj` (0.386). The
+  retraining/rescoring phase of the C1 investigation is complete.

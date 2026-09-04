@@ -9,6 +9,60 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (17) — Claude (Claude Code) — bbj settled: all 5 languages on final numbers
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- Re-pushed the code dataset (was stale — the Unicode normalization fix from entry (15) had
+  never actually been pushed before entry (16)'s `ibo`/`bbj` run launched, confirmed by
+  checking rather than assuming).
+- `scripts/kaggle/train_bbj_fix2/` completed: `bbj` retrained a second time with NFC
+  normalization included, isolating its effect from the C1 fix already applied. Script
+  includes a sanity check that fails fast if `normalize_unicode` isn't present in the
+  installed package, so a stale push can't silently waste the run again — confirmed passing
+  in the live log before trusting the rest.
+- **Result: DER 0.391 → 0.386, CER 0.117 → 0.115 — a half-point move, not the large jump the
+  89.5%-affected-rows finding suggested.** The hypothesis that Unicode encoding was `bbj`'s
+  real bottleneck was tested directly and didn't hold up. `bbj` remains the clear
+  weakest-performing language of the five (still ahead of only itself, essentially) — most
+  likely explained by its training set being the smallest of all five (2,232 examples)
+  combined with genuine tonal/diacritic complexity for Ghomálá', neither yet confirmed.
+- First real-model demonstration of the new diacritic precision/recall/F1 metrics (entry 15)
+  on an actual training run: `bbj`'s result is precision 0.622 / recall 0.614 / F1 0.618.
+- **All 5 languages are now on final, corrected numbers.** Final ranking, best to worst DER:
+  `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) < `fon` (0.327) < `bbj` (0.386). The
+  retraining/rescoring phase of the C1 investigation that started in entry (14) is complete.
+- Updated `PHASE1_TRAINING_RESULTS.md` (rewrote the leading section with the final 3-way
+  comparison and final ranking table), `README.md`, `CHANGELOG.md`, and `docs/design.html`
+  (Phase 1.5 status badge, the Phase 0 Unicode-normalization suggestion box, the top callout).
+
+**What's next — per the user's explicit request, in this order:**
+1. **The code review** of this branch's accumulated work (entries 8-17) — the user asked for
+   this to happen once `bbj` settled, specifically "so we don't have so much to review."
+   `bbj` has now settled. This is the very next thing to do.
+2. Rewrite the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) — safe
+   to do now that the numbers are final rather than a moving target; still not touched.
+3. `bbj`'s real bottleneck, `ibo`'s surprising strength, and the case-artifact/data-volume
+   conclusions all need real analysis against final numbers — see
+   `PHASE1_TRAINING_RESULTS.md`'s "what this means going forward" for the full list.
+4. Baselines, complexity profiling, `wol` at `max_length=512` — all still pending.
+5. Eventually: present this branch to the user for a merge-to-`development` decision — a lot
+   of real work has accumulated on it since the last promotion past `development`.
+
+**Open decisions / things to know:**
+- A note on process, from a conversation with the user this session, worth keeping for future
+  work on this project: the distinction between a **bug** (wrong numbers — worth stopping to
+  fix, like C1) and a **limitation** (known, documented, unsolved — normal for a paper's
+  Limitations section, not something that has to be solved first) is the operating rule now.
+  The Unicode normalization retrain was justified under "plausible bug"; having tested it and
+  found it wasn't the explanation, `bbj`'s remaining gap is now correctly a limitation to
+  investigate via the complexity-profiling pass, not another retrain to chase blindly.
+- Downloaded output (`scripts/kaggle/train_bbj_fix2/output/`) is small JSON/log/config only —
+  clean up after use, same as every previous entry.
+
+---
+
 ## 2026-09-04 (16) — Claude (Claude Code) — ibo/bbj retrain landed: ibo is now the best language
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)

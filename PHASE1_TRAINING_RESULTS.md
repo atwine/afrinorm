@@ -62,19 +62,43 @@ scratch with the corrected default (`scripts/kaggle/train_ibo_bbj_fix/`):
 than `yor` (0.096), `wol` (0.150), and everything else. That's a real reversal: `ibo` looked
 solidly mid-tier under the old, suppressed numbers.
 
-**`bbj` improved substantially too (0.77 → 0.391, a 49% relative DER reduction) even without
-the Unicode normalization fix** (see `CHANGELOG.md` — this training run predates that fix
-being pushed to the code dataset). `bbj` is now the clear worst performer of the five, worse
-even than `fon`, and is the one remaining language where the correction isn't finished: a
-follow-up `bbj`-only retrain with NFC normalization included is still needed before its number
-is final. Everything else — `wol`, `yor`, `fon`, `ibo` — reflects the fully corrected pipeline.
+**`bbj` improved substantially from the C1 fix alone (0.77 → 0.391, a 49% relative DER
+reduction)** — but unlike `ibo`, it stayed the clear worst performer, and a natural hypothesis
+followed: 89.5% of `bbj`'s training data was stored in decomposed (NFD) Unicode form (see
+`CHANGELOG.md`), so maybe *that* was still holding it back. Tested directly, not assumed:
+`bbj` was retrained a second time with NFC normalization included
+(`scripts/kaggle/train_bbj_fix2/`), isolating normalization's own effect from the C1 fix
+already applied:
 
-Corrected ranking, best to worst DER: **`ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
-`fon` (0.327) < `bbj` (0.391, provisional)**. This is a near-total reshuffle from every
-earlier ranking in this document — everything below this point, including the `wol`/`yor`/`fon`
-"headline" numbers, the case-artifact investigation, and the two `max_length` fixes, was
-working with artificially suppressed results and should be read as historical process, not
-current findings.
+| | Original (pre-fix) | C1 fix only | C1 fix + normalization |
+|---|---|---|---|
+| DER | 0.77 | 0.391 | **0.386** |
+| CER | 0.44 | 0.117 | **0.115** |
+| Diacritic precision / recall / F1 | — | — | **0.622 / 0.614 / 0.618** |
+
+**The hypothesis didn't hold up: normalization moved `bbj`'s DER by half a point, not the
+large jump the 89.5%-affected-rows finding suggested it might.** `bbj` remains the clear
+worst-performing language of the five — its actual bottleneck is something else, most likely
+its training set being the smallest of all five (2,232 examples) combined with genuine
+diacritic/tonal complexity for Ghomálá' specifically, not primarily a data-encoding artifact.
+Worth having tested rather than assumed either way: the normalization fix itself is still
+correct to keep (it's more robust regardless of its size of effect here), but it does not
+explain `bbj`'s gap to the other four languages.
+
+**All 5 languages are now on fully corrected numbers.** Final ranking, best to worst DER:
+
+| Language | Train | DER (corrected, final) |
+|---|---|---|
+| `ibo` | 6,998 | **0.060** |
+| `yor` | 6,644 | **0.096** |
+| `wol` | 3,360 | **0.150** |
+| `fon` | 2,637 | **0.327** |
+| `bbj` | 2,232 | **0.386** |
+
+This is a near-total reshuffle from every earlier ranking in this document — everything below
+this point, including the `wol`/`yor`/`fon` "headline" numbers, the case-artifact
+investigation, and the two `max_length` fixes, was working with artificially suppressed
+results and should be read as historical process, not current findings.
 
 ## Results (historical — see "The decisive fix" above for current numbers)
 
@@ -238,32 +262,35 @@ next step for `fon` specifically, ahead of any further `max_length` tuning.
 
 ## What this means going forward
 
-1. **Retrain `bbj` once more, this time with Unicode normalization included.** The current
-   `bbj` number (DER 0.391) reflects the C1 fix only — 89.5% of `bbj`'s training data was
-   stored in decomposed (NFD) Unicode form and is only now normalized (see `CHANGELOG.md`),
-   *after* this training run was already launched. `bbj` is the last language whose reported
-   number isn't final. This is now the single remaining priority before all 5 languages are on
-   fully corrected results.
-2. **Re-run `wol` at `max_length=512`** for consistency with the other four, and to check
-   whether its own small residual truncation (1.8%) closes further — it's the one language
-   still at the original 256 cap.
+All 5 languages are now on fully corrected numbers — the retraining/rescoring phase of this
+investigation is done. What's left is analysis and the items every version of this document
+has deferred until the numbers stopped moving:
+
+1. **`bbj`'s real bottleneck is still unexplained**, and normalization ruled out as the
+   primary cause — it's the smallest training set (2,232 examples) of all five, and Ghomálá'
+   is tonally complex, but neither has been confirmed as the actual driver. The Cohen et al.
+   complexity-profiling pass (item 5 below) is the right tool to test this properly instead of
+   guessing further.
+2. **`ibo` overtaking everyone else is itself worth a real explanation**, not just a footnote
+   — more training data (6,998 examples, second only to `yor`) combined with no data-quality
+   issue found for it in `DATA_QA.md` (aside from the cross-split leakage, which would inflate
+   its number if anything, not deflate it) is a plausible start, not a settled answer.
 3. **The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
-   hypothesis all need revisiting** now that real numbers exist for `wol`/`yor`/`fon`/`ibo` —
-   several of the conclusions in this document (e.g. "the case artifact is a minor factor",
-   "`skeleton_violation_rate` mostly reflects real model mistakes") were measured against
-   results now known to have been suppressed by the decoding bug, and may not hold at the new,
-   much lower error rates. `ibo` overtaking everyone else is itself worth a real explanation,
-   not just a footnote — more training data (6,998 examples, second only to `yor`) combined
-   with no data-quality issue found for it in `DATA_QA.md` is a plausible start.
-4. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
-   comparison point — right now these numbers exist in isolation, and are about to look very
-   different against the corrected results.
-5. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — wait
-   for `bbj`'s corrected number first; the ranking it should predict may shift once more.
-6. Don't average results across languages into one "Phase 1 works" or "Phase 1 doesn't work"
-   conclusion — still true, and the corrected per-language spread (DER 0.060 to 0.391) is wide
-   enough that an average would hide more than it reveals.
-7. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) once
-   `bbj`'s corrected number lands — still deliberately not touched, per the reasoning in
-   handoff entry (14): a full rewrite is needed given how much the story has changed twice
-   now, not a patch, and patching mid-story would mean doing it a third time.
+   hypothesis all need revisiting** against the final numbers — several conclusions in this
+   document (e.g. "the case artifact is a minor factor") were measured against results now
+   known to have been suppressed by the decoding bug, and may not hold at the new, much lower
+   error rates.
+4. **Re-run `wol` at `max_length=512`** for consistency with the other four, and to check
+   whether its own small residual truncation (1.8%) closes further — it's the one language
+   still at the original 256 cap. Low urgency; `wol`'s truncation was already small.
+5. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
+   comparison point — right now these numbers exist in isolation.
+6. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — now
+   possible against final numbers for all 5 languages, and the best tool available for item 1.
+7. Don't average results across languages into one "Phase 1 works" or "Phase 1 doesn't work"
+   conclusion — the final per-language spread (DER 0.060 to 0.386) is wide enough that an
+   average would hide more than it reveals.
+8. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) — now
+   safe to do a real rewrite, since the numbers are final rather than a moving target.
+9. The code review of this branch's accumulated work, planned once `bbj` settled — `bbj` has
+   now settled. This is the next thing to do, per the user's explicit request.
