@@ -25,7 +25,7 @@ Claude's review) · `in review` (Claude is reviewing/fixing) · `merged` (landed
 | ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
 |---|---|---|---|---|---|---|---|
 | T1 | Add missing citation (Chen et al. 2024) to the complexity-profiling section | trivial | Devin | `../afrinorm-worktrees/devin-t1-missing-citation` on branch `agent/devin/t1-missing-citation` | assigned | | [tasks/t1-missing-citation.md](tasks/t1-missing-citation.md) |
-| T2 | Soften the "beats GPT-5.2/Gemini" claim; cite the counter-finding (Toyin et al. 2025) | trivial | Codex | `../afrinorm-worktrees/codex-t2-llm-claim-nuance` on branch `agent/codex/t2-llm-claim-nuance` | assigned | | [tasks/t2-llm-claim-nuance.md](tasks/t2-llm-claim-nuance.md) |
+| T2 | Soften the "beats GPT-5.2/Gemini" claim; cite the counter-finding (Toyin et al. 2025) | trivial | Codex | `../afrinorm-worktrees/codex-t2-llm-claim-nuance` on branch `agent/codex/t2-llm-claim-nuance` | blocked | Documentation is committed as `82becd6`, but this worktree has no `.venv` or available `ruff`/`pytest` to run the required checks. | [tasks/t2-llm-claim-nuance.md](tasks/t2-llm-claim-nuance.md) |
 | T3 | Reproducibility artifacts: committed `results/` directory + pinned `requirements-kaggle.txt` | simple | — | — | unassigned | | [tasks/t3-reproducibility-artifacts.md](tasks/t3-reproducibility-artifacts.md) |
 | T4 | Implement skeleton-preserving projection at inference (reuse existing alignment code) | medium | — | — | unassigned | | [tasks/t4-skeleton-projection.md](tasks/t4-skeleton-projection.md) |
 | T5 | Implement the `afrinorm restore` CLI command (currently a stub) | medium | — | — | unassigned | | [tasks/t5-cli-restore.md](tasks/t5-cli-restore.md) |
