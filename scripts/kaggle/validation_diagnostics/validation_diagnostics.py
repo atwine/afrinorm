@@ -177,75 +177,85 @@ def main() -> None:
         print(f"Language: {lang}  (max_length={cfg['max_length']}, split=validation)")
         print("=" * 60)
 
-        checkpoint_dir = select_checkpoint(input_root, lang, cfg["source_kernel_slug"])
-        if checkpoint_dir is None:
-            print(f"  SKIP: no saved checkpoint found for {lang} under /kaggle/input")
-            results[lang] = {"error": "no checkpoint found"}
-            continue
-        print(f"  Loading checkpoint from {checkpoint_dir}")
-        model, tokenizer = load_model_and_tokenizer(str(checkpoint_dir))
-        if torch.cuda.is_available():
-            model = model.to("cuda")
+        try:
+            checkpoint_dir = select_checkpoint(input_root, lang, cfg["source_kernel_slug"])
+            if checkpoint_dir is None:
+                print(f"  SKIP: no saved checkpoint found for {lang} under /kaggle/input")
+                results[lang] = {"error": "no checkpoint found"}
+                continue
+            print(f"  Loading checkpoint from {checkpoint_dir}")
+            model, tokenizer = load_model_and_tokenizer(str(checkpoint_dir))
+            if torch.cuda.is_available():
+                model = model.to("cuda")
 
-        # VALIDATION split, not test -- the whole point of this kernel.
-        val_examples = load_split(lang, "validation")
-        refs = [ex.target for ex in val_examples]
-        texts = [ex.text for ex in val_examples]
-        print(f"  Generating predictions on {len(val_examples)} validation examples "
-              f"(current library defaults: no_repeat_ngram_size=0, enforce_skeleton=True) ...")
-        # No no_repeat_ngram_size / enforce_skeleton override: measure current
-        # behavior, not a historical number. max_length is the only override,
-        # and only because each checkpoint was trained under a different bound.
-        hyps = generate_predictions(model, tokenizer, texts, max_length=cfg["max_length"])
+            # VALIDATION split, not test -- the whole point of this kernel.
+            val_examples = load_split(lang, "validation")
+            refs = [ex.target for ex in val_examples]
+            texts = [ex.text for ex in val_examples]
+            print(f"  Generating predictions on {len(val_examples)} validation examples "
+                  f"(current library defaults: no_repeat_ngram_size=0, enforce_skeleton=True) ...")
+            # No no_repeat_ngram_size / enforce_skeleton override: measure current
+            # behavior, not a historical number. max_length is the only override,
+            # and only because each checkpoint was trained under a different bound.
+            hyps = generate_predictions(model, tokenizer, texts, max_length=cfg["max_length"])
 
-        scores = evaluate_all(refs, hyps)
-        fraction_truncated = compute_truncation_rate(refs, hyps)
-        n_truncated = round(fraction_truncated * len(hyps))
+            scores = evaluate_all(refs, hyps)
+            fraction_truncated = compute_truncation_rate(refs, hyps)
+            n_truncated = round(fraction_truncated * len(hyps))
 
-        # Case-artifact classification (same logic as scripts/kaggle/rescore/).
-        ci_der = casefold_der(refs, hyps)
-        relative_drop = (1 - ci_der / scores["der"]) if scores["der"] else 0.0
+            # Case-artifact classification (same logic as scripts/kaggle/rescore/).
+            ci_der = casefold_der(refs, hyps)
+            relative_drop = (1 - ci_der / scores["der"]) if scores["der"] else 0.0
 
-        total_case_only = 0
-        total_real = 0
-        for ref, hyp in zip(refs, hyps):
-            c, r = classify_spans(ref, hyp)
-            total_case_only += c
-            total_real += r
-        total = total_case_only + total_real
-        case_only_fraction = (total_case_only / total) if total else 0.0
+            total_case_only = 0
+            total_real = 0
+            for ref, hyp in zip(refs, hyps):
+                c, r = classify_spans(ref, hyp)
+                total_case_only += c
+                total_real += r
+            total = total_case_only + total_real
+            case_only_fraction = (total_case_only / total) if total else 0.0
 
-        result = {
-            "lang": lang,
-            "split": "validation",
-            "max_length": cfg["max_length"],
-            "n_validation": len(val_examples),
-            # Full metric suite -- directly comparable to the test-split numbers
-            # in results/rescore_no_ngram.json and PHASE1_TRAINING_RESULTS.md.
-            "scores": scores,
-            # Truncation diagnostic (same field names as rescore_no_ngram.json).
-            "fraction_truncated_under_60pct": fraction_truncated,
-            "n_truncated_under_60pct": n_truncated,
-            # Case-artifact diagnostic (same field names as
-            # results/rescore_case_artifact.json).
-            "der": scores["der"],
-            "der_case_insensitive": ci_der,
-            "relative_der_drop_from_case_insensitivity": relative_drop,
-            "diacritic_error_positions_total": total,
-            "diacritic_error_positions_case_only": total_case_only,
-            "diacritic_error_positions_real_divergence": total_real,
-            "case_only_fraction_of_error_positions": case_only_fraction,
-        }
-        results[lang] = result
+            result = {
+                "lang": lang,
+                "split": "validation",
+                "max_length": cfg["max_length"],
+                "n_validation": len(val_examples),
+                # Full metric suite -- directly comparable to the test-split numbers
+                # in results/rescore_no_ngram.json and PHASE1_TRAINING_RESULTS.md.
+                "scores": scores,
+                # Truncation diagnostic (same field names as rescore_no_ngram.json).
+                "fraction_truncated_under_60pct": fraction_truncated,
+                "n_truncated_under_60pct": n_truncated,
+                # Case-artifact diagnostic (same field names as
+                # results/rescore_case_artifact.json).
+                "der": scores["der"],
+                "der_case_insensitive": ci_der,
+                "relative_der_drop_from_case_insensitivity": relative_drop,
+                "diacritic_error_positions_total": total,
+                "diacritic_error_positions_case_only": total_case_only,
+                "diacritic_error_positions_real_divergence": total_real,
+                "case_only_fraction_of_error_positions": case_only_fraction,
+            }
+            results[lang] = result
 
-        print(f"  DER (validation):                        {scores['der']:.4f}")
-        print(f"  DER if case-folded before scoring:       {ci_der:.4f}")
-        print(f"  Relative drop from case-insensitivity:   {100 * relative_drop:.1f}%")
-        print(f"  Diacritic error positions: {total} total -- "
-              f"{total_case_only} case-only ({100 * case_only_fraction:.1f}%), "
-              f"{total_real} real divergence")
-        print(f"  Truncated (<60% ref length): "
-              f"{n_truncated}/{len(hyps)} ({100 * fraction_truncated:.1f}%)")
+            print(f"  DER (validation):                        {scores['der']:.4f}")
+            print(f"  DER if case-folded before scoring:       {ci_der:.4f}")
+            print(f"  Relative drop from case-insensitivity:   {100 * relative_drop:.1f}%")
+            print(f"  Diacritic error positions: {total} total -- "
+                  f"{total_case_only} case-only ({100 * case_only_fraction:.1f}%), "
+                  f"{total_real} real divergence")
+            print(f"  Truncated (<60% ref length): "
+                  f"{n_truncated}/{len(hyps)} ({100 * fraction_truncated:.1f}%)")
+        except Exception as exc:  # noqa: BLE001 -- one language's failure must not
+            # lose the others, same pattern as scripts/kaggle/train/train_all.py.
+            # Added during Claude's Tier 3 review (code review finding): the
+            # original version had no per-language isolation, so a crash on
+            # language 3 of 5 would take down the whole kernel run instead of
+            # preserving 1-2's already-computed results and trying 4-5 anyway.
+            results[lang] = {"error": f"{type(exc).__name__}: {exc}"}
+            print(f"  WARNING: {lang} failed, continuing with remaining languages: "
+                  f"{results[lang]['error']}")
 
         out_path = working_dir / "validation_diagnostics_results.json"
         out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
