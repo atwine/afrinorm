@@ -1,0 +1,20 @@
+{
+  "id": "atwine/afrinorm-validation-diagnostics",
+  "title": "Afrinorm Validation Diagnostics",
+  "code_file": "validation_diagnostics.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["atwine/afrinorm-code"],
+  "competition_sources": [],
+  "kernel_sources": [
+    "atwine/afrinorm-train",
+    "atwine/afrinorm-train-yor-fix",
+    "atwine/afrinorm-train-fon-fix",
+    "atwine/afrinorm-train-ibo-bbj-fix",
+    "atwine/afrinorm-train-bbj-fix2"
+  ]
+}
