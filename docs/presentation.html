@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriNorm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#f1efe7; --paper-raised:#ffffff; --ink:#1b2420; --ink-soft:#3f4a44;
+  --line:#d8d3c4; --teal:#1f4b49; --teal-soft:#e6efee; --gold:#b5842a; --gold-soft:#f3e6cb;
+  --good:#3d7a4a; --bad:#a13a2c; --bad-soft:#f4e3df; --good-soft:#e4f0e6;
+  --shadow: 0 1px 2px rgba(27,36,32,0.06), 0 6px 20px -8px rgba(27,36,32,0.12);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#161c19; --paper-raised:#1e2622; --ink:#eae6da; --ink-soft:#b7bdb5;
+    --line:#333f39; --teal:#7fc4bc; --teal-soft:#20302d; --gold:#e0b354; --gold-soft:#332a15;
+    --good:#7cc98e; --bad:#e08a78; --bad-soft:#3a231e; --good-soft:#1f2e22;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -10px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161c19; --paper-raised:#1e2622; --ink:#eae6da; --ink-soft:#b7bdb5;
+  --line:#333f39; --teal:#7fc4bc; --teal-soft:#20302d; --gold:#e0b354; --gold-soft:#332a15;
+  --good:#7cc98e; --bad:#e08a78; --bad-soft:#3a231e; --good-soft:#1f2e22;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -10px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;}
+html,body{background:var(--paper);height:100%;margin:0;overflow:hidden;}
+body{color:var(--ink);font-family:'Karla',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;text-wrap:balance;color:var(--ink);}
+
+.deck{position:relative;height:100vh;width:100vw;overflow:hidden;}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  padding:6vh 8vw;opacity:0;pointer-events:none;transition:opacity 0.35s ease;
+}
+.slide.active{opacity:1;pointer-events:auto;}
+.slide-inner{max-width:900px;margin:0 auto;width:100%;}
+@media (prefers-reduced-motion: reduce){
+  .slide{transition:none;}
+  .progress{transition:none;}
+}
+
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+.eyebrow::before{content:"";width:7px;height:7px;background:var(--gold);border-radius:50%;display:inline-block;}
+
+h1.title{font-size:clamp(2rem,5vw,3.4rem);font-weight:700;line-height:1.05;margin:0 0 20px;letter-spacing:-0.01em;}
+h2.slide-title{font-size:clamp(1.5rem,3.4vw,2.2rem);font-weight:600;margin:0 0 28px;}
+p.lede{font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--ink-soft);max-width:720px;margin:0 0 20px;}
+p.body{font-size:clamp(1rem,1.5vw,1.15rem);color:var(--ink);max-width:760px;margin:0 0 18px;}
+p.body b{color:var(--ink);}
+
+.example{
+  background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;
+  padding:20px 26px;margin:14px 0;box-shadow:var(--shadow);font-family:'IBM Plex Mono',monospace;
+  font-size:clamp(1rem,1.8vw,1.3rem);
+}
+.example .before{color:var(--bad);}
+.example .after{color:var(--good);font-weight:600;}
+.example .arrow{color:var(--teal);margin:0 14px;}
+
+.callout{
+  background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;
+  padding:16px 22px;margin-top:18px;font-size:clamp(0.95rem,1.5vw,1.1rem);color:var(--ink);
+}
+
+ul.plain{margin:0 0 16px;padding-left:22px;}
+ul.plain li{margin-bottom:10px;font-size:clamp(1rem,1.5vw,1.15rem);color:var(--ink);}
+
+table.results{width:100%;border-collapse:collapse;margin:18px 0;box-shadow:var(--shadow);border-radius:10px;overflow:hidden;font-size:clamp(0.85rem,1.4vw,1.05rem);}
+table.results th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-soft);padding:12px 16px;background:var(--teal-soft);border-bottom:1px solid var(--line);}
+table.results td{padding:12px 16px;background:var(--paper-raised);border-bottom:1px solid var(--line);}
+table.results tr:last-child td{border-bottom:none;}
+.pending{color:var(--gold);font-style:italic;}
+
+.qa{margin-bottom:20px;}
+.qa .q{font-weight:600;font-size:clamp(1rem,1.6vw,1.15rem);margin-bottom:6px;}
+.qa .a{color:var(--ink-soft);font-size:clamp(0.95rem,1.4vw,1.05rem);}
+
+.links a{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--line);margin-right:18px;font-size:0.95rem;}
+
+.nav{position:fixed;bottom:24px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;z-index:10;}
+.nav button{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--paper-raised);
+  border:1px solid var(--line);border-radius:20px;padding:8px 18px;cursor:pointer;color:var(--ink);
+  box-shadow:var(--shadow);
+}
+.nav button:hover{border-color:var(--teal);color:var(--teal);}
+.nav button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+.nav button:disabled{opacity:0.35;cursor:default;}
+.links a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;}
+.nav .counter{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);transition:width 0.35s ease;z-index:10;}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <section class="slide active">
+    <div class="slide-inner">
+      <div class="eyebrow">AfriNorm · Project brief</div>
+      <h1 class="title">Restoring the marks that carry meaning</h1>
+      <p class="lede">An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">01 · The what</div>
+      <h2 class="slide-title">AfriNorm restores missing accent marks in African-language text</h2>
+      <div class="example">
+        <span class="before">Sugbon o daadaa</span>
+        <span class="arrow">→</span>
+        <span class="after">Ṣùgbọ́n ó dáadáa</span>
+      </div>
+      <p class="body">Works today for five languages: <b>Yorùbá, Igbo, Wolof, Fon, Ghomálá'</b>.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">02 · The why — step 1</div>
+      <h2 class="slide-title">This isn't cosmetic</h2>
+      <p class="body">In these languages, diacritics aren't decoration — they carry meaning.
+      Two words can look identical without their marks and mean completely different things.</p>
+      <p class="body"><b>Text without marks isn't "less pretty." It's ambiguous, sometimes wrong.</b></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">03 · The why — step 2</div>
+      <h2 class="slide-title">It breaks everything built on top of it</h2>
+      <p class="body">Translation, text-to-speech, search — almost every language tool assumes
+      correctly-marked input. Most people type <i>without</i> the marks (no easy way to type
+      them on a standard keyboard).</p>
+      <p class="body">Feed unmarked text into any of those tools and quality drops: worse
+      translations, mispronounced speech, missed search matches.</p>
+      <div class="callout"><b>Fix the marks first, and every tool built on top gets better — for free.</b></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">04 · The why — step 3</div>
+      <h2 class="slide-title">The real gap</h2>
+      <p class="body">People have already built fixes for this — one language at a time, each
+      from scratch, none of them sharing code. Want it for a sixth language? Write an entirely
+      new model.</p>
+      <div class="callout"><b>There's no shared, reusable piece of infrastructure a new
+      language can just plug into.</b> That gap — not the underlying difficulty of the task —
+      is the actual opening.</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">05 · The solution</div>
+      <h2 class="slide-title">One system, not one model per language</h2>
+      <ul class="plain">
+        <li>Reads text <b>one byte at a time</b>, not from a fixed word-list — no
+        per-language vocabulary needed.</li>
+        <li>Adding a new language = a config file + example sentences, not a new model
+        built from zero.</li>
+        <li>Same architecture the strongest recent single-language papers in this space
+        converged on independently — we didn't invent the method, we packaged it as
+        reusable infrastructure.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">06 · Proof, not claims</div>
+      <h2 class="slide-title">We didn't just say it works</h2>
+      <p class="body"><b>1. Automated checks</b> — 35+ hand-verified unit tests confirming the
+      scoring math itself is correct, independent of any model.</p>
+      <p class="body"><b>2. A real run on real data</b> — actual fine-tuning on real sentences,
+      on real GPU hardware, results measured honestly. Including a bug we caught and fixed
+      mid-run: a misleading "success" check that would have reported a broken model as working.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">07 · Real results, all 5 languages</div>
+      <h2 class="slide-title">Wolof cut its diacritic error rate by two-thirds</h2>
+      <div class="table-scroll">
+        <table class="results">
+          <thead><tr><th>Language</th><th>Training examples</th><th>DER: before → after</th></tr></thead>
+          <tbody>
+            <tr><td><b>Wolof</b></td><td>3,360</td><td><b>1.00 → 0.34</b> — best result, one sentence an exact match</td></tr>
+            <tr><td>Yorùbá (fixed)</td><td>6,644</td><td>1.00 → 0.53</td></tr>
+            <tr><td>Igbo</td><td>6,998</td><td>1.00 → 0.74</td></tr>
+            <tr><td>Fon</td><td>2,637</td><td>1.00 → 0.74</td></tr>
+            <tr><td>Ghomálá'</td><td>2,232</td><td>1.00 → 0.77</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><b>We caught our own bug, fixed it, and re-ran the numbers.</b>
+      Yorùbá initially scored worse than Igbo despite similar training data — investigating
+      why found that 52% of its outputs were being cut off mid-sentence by a length limit too
+      tight for Yorùbá's heavier accent-mark encoding. We checked a second suspect (a
+      capitalization glitch) first and ruled it out — it only moved the error rate by 3-8%.
+      The length limit was the real cause. Fixed it, retrained, confirmed: truncation dropped
+      from 52% to 3%, and Yorùbá's error rate improved from 0.68 to <b>0.53</b> — now clearly
+      ahead of Igbo despite similar data, which is what the original data-volume theory
+      predicted all along, once the bug wasn't distorting the number.</div>
+      <div class="callout">Yorùbá still trails Wolof even fixed — likely genuine diacritic
+      complexity (Yorùbá scored worst of all 5 languages on a diacritic-density check run
+      before any training happened at all), not an artifact this time.</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">08 · Anticipated questions</div>
+      <h2 class="slide-title">Questions to expect</h2>
+      <div class="qa">
+        <div class="q">"Does it actually work?"</div>
+        <div class="a">Partially, and we can say exactly how well, per language, right now — not a vague "mostly."</div>
+      </div>
+      <div class="qa">
+        <div class="q">"Why not just use an LLM for this?"</div>
+        <div class="a">Tested against the literature: a smaller, purpose-built model beat GPT-5.2 and Gemini 3.1 Pro on this exact task in a recent published head-to-head.</div>
+      </div>
+      <div class="qa">
+        <div class="q">"Isn't this already solved somewhere?"</div>
+        <div class="a">The core technique is published and known. What's missing — and what we built — is the reusable, multi-language package around it.</div>
+      </div>
+      <div class="qa">
+        <div class="q">"What's next?"</div>
+        <div class="a">We checked whether Fon had the same length-limit issue Yorùbá had — it didn't fix Fon the way it fixed Yorùbá, which points to a different, more specific decoding bug now under investigation. Then: comparison baselines, extend to more languages, publish (arXiv preprint + AfricaNLP workshop submission).</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="eyebrow">Links</div>
+      <h2 class="slide-title">Full detail</h2>
+      <div class="links">
+        <a href="design.html">Full design & methodology</a>
+        <a href="../VALIDATION.md">Phase 0 validation</a>
+        <a href="../PHASE1_SMOKE_TEST.md">Phase 1 training validation</a>
+        <a href="https://github.com/atwine/afrinorm" target="_blank" rel="noopener">Repository</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prevBtn">← Prev</button>
+  <span class="counter" id="counter">1 / 9</span>
+  <button id="nextBtn">Next →</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let current = 0;
+
+function render() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === current));
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === total - 1;
+  document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+}
+
+function go(delta) {
+  current = Math.min(total - 1, Math.max(0, current + delta));
+  render();
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => go(-1));
+document.getElementById('nextBtn').addEventListener('click', () => go(1));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+
+render();
+</script>
+
+</body>
+</html>

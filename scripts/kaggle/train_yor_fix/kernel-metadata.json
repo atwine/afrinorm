@@ -1,0 +1,14 @@
+{
+  "id": "atwine/afrinorm-train-yor-fix",
+  "title": "Afrinorm Train Yor Fix",
+  "code_file": "train_yor_fix.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["atwine/afrinorm-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

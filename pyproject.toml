@@ -11,6 +11,7 @@ authors = [
 dependencies = [
     "torch>=2.2",
     "transformers>=4.40",
+    "accelerate>=0.26",
     "datasets>=2.19",
     "evaluate>=0.4",
     "sacrebleu>=2.4",
@@ -28,6 +29,9 @@ api = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.4",
+]
+kaggle = [
+    "kaggle>=1.6",
 ]
 
 [project.scripts]

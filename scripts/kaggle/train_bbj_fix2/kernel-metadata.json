@@ -1,0 +1,14 @@
+{
+  "id": "atwine/afrinorm-train-bbj-fix2",
+  "title": "Afrinorm Train Bbj Fix2",
+  "code_file": "train_bbj_fix2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["atwine/afrinorm-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

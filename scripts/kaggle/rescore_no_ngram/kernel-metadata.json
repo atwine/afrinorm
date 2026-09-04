@@ -1,0 +1,18 @@
+{
+  "id": "atwine/afrinorm-rescore-no-ngram",
+  "title": "Afrinorm Rescore No Ngram",
+  "code_file": "rescore_no_ngram.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["atwine/afrinorm-code"],
+  "competition_sources": [],
+  "kernel_sources": [
+    "atwine/afrinorm-train",
+    "atwine/afrinorm-train-yor-fix",
+    "atwine/afrinorm-train-fon-fix"
+  ]
+}

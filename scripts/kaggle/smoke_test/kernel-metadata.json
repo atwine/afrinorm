@@ -1,0 +1,14 @@
+{
+  "id": "atwine/afrinorm-smoke-test",
+  "title": "AfriNorm smoke test",
+  "code_file": "smoke_test.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["atwine/afrinorm-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

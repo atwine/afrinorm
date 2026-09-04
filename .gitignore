@@ -11,8 +11,19 @@ dist/
 venv/
 .env
 
+# Credentials — never commit these. kaggle.json belongs in ~/.kaggle/, not here,
+# but this is a safety net in case it's ever downloaded into the repo by habit.
+kaggle.json
+*_credentials.json
+credentials.json
+*.pem
+*.key
+
 # uv
 # (uv.lock IS committed intentionally — remove this line if you decide not to track it)
+
+# Kaggle kernel output (pulled by scripts/kaggle/run_kernel.py)
+scripts/kaggle/*/output/
 
 # Data & model artifacts — never commit raw data or trained weights
 # (anchored to repo root so it doesn't also match src/afrinorm/data/, the Python package)
