@@ -314,3 +314,35 @@ has deferred until the numbers stopped moving:
    above — it hadn't: `wol`/`yor`/`fon` DER came back at 0.1497/0.0960/0.3270,
    matching the already-reported 0.150/0.096/0.327 exactly. The numbers in this
    document stand as final; the fix just makes that guaranteed on any future rerun.
+
+### Caveat: these are automatic-metric numbers against a synthetic benchmark
+
+**Every number in this document is an automatic metric (DER/CER/WER/BLEU/ChrF)
+scored against AfriADR, whose inputs are synthetic** — diacritics were
+mechanically stripped from already-clean, consistently-diacritized text to
+construct the undiacritized input. A real user's actual undiacritized text is
+different in ways that matter: partially marked (some diacritics present, others
+missing), code-switched, and containing typos. None of those conditions are
+what AfriADR simulates, and **no hand-check against real user text — or even
+against real, messier examples — has been done yet.**
+
+This isn't a hypothetical concern. [Náplava et al.
+(2021)](https://doi.org/10.14712/00326585.013) hand-checked their Czech
+diacritization model's "errors" on real text and found **~44% of them weren't
+errors at all** — 19% were plausible variants the reference hadn't recorded, and
+25% were the model correctly fixing a flaw in the reference itself. The same
+effect could easily apply here: a meaningful share of the DER reported above
+(final range 0.060–0.386 across the five languages) may be the metric penalizing
+outputs a native speaker would accept, not the model genuinely failing. The
+concern applies **regardless of the DER level** — lower automatic error rates
+don't make a hand-check any less necessary, they just change how big the gap
+between automatic and human judgment might turn out to be.
+
+This is why the native-speaker error annotation pass (~100 sentences per
+language, already on Phase 4's action list in `docs/design.html` Section 8)
+isn't just due diligence — it may materially change how these headline numbers
+should be read. A paper that reports automatic metrics without checking this is
+exactly what got called out in every comparable published system. Until that
+pass happens, the numbers here should be read as **automatic-metric results
+against a synthetic benchmark**, not as settled ground truth about how well the
+model restores diacritics on real user text.

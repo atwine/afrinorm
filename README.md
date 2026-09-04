@@ -149,7 +149,10 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
       a real Unicode-encoding issue in its training data (tested directly — not the actual
       bottleneck) — see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for the full
       story and [docs/design.html](docs/design.html) Phase 1.5 for what's left. Comparison
-      baselines and the complexity-profiling pass are still to do.
+      baselines and the complexity-profiling pass are still to do. These are automatic-metric
+      numbers against a synthetic benchmark (diacritics mechanically stripped from clean text);
+      a hand-check against real user text hasn't been done yet — see the "Caveat" subsection of
+      PHASE1_TRAINING_RESULTS.md's "What this means going forward".
 - [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
