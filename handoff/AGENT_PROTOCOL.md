@@ -4,6 +4,11 @@ This is the exact text to paste into whichever agent (Devin, Codex, or anything 
 handed a task from `TASKS.md`. It assumes the agent has local filesystem and git access to
 this machine, but does NOT assume it has GitHub access — nothing here requires GitHub.
 
+**If your assigned task is in `TASKS.md`'s Tier 3 section** (needs Kaggle/GPU/an LLM API),
+read [`TIER3_PROTOCOL.md`](TIER3_PROTOCOL.md) instead of relying only on this file — Tier 3
+tasks follow a different split: you write/update the Kaggle script, but you never run
+`kaggle kernels push` or anything else that talks to Kaggle's API. That part is Claude's.
+
 ---
 
 ## Your assignment

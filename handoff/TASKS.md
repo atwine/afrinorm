@@ -36,7 +36,14 @@ Claude's review) · `in review` (Claude is reviewing/fixing) · `merged` (landed
 |---|---|---|---|---|---|---|---|
 | T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | Devin | (merged, worktree removed) | merged | Claude independently fetched the real Náplava et al. (2021) PDF and confirmed Devin's specific 19%/25% error breakdown is exact, sourced directly from the paper's own table — not a plausible-sounding fabrication. Clean, honest caveat; 72/72 tests pass, ruff clean. | [tasks/t6-metric-strictness-caveat.md](tasks/t6-metric-strictness-caveat.md) |
 
-## Tier 3 — needs Kaggle GPU and/or an LLM API — bottom of the list, deferred until the workflow is proven
+## Tier 3 — needs Kaggle GPU and/or an LLM API
+
+The local workflow proved itself across T1-T6 (all merged, real issues caught and fixed each
+round). Tier 3 tasks now follow a different split — **see [`TIER3_PROTOCOL.md`](TIER3_PROTOCOL.md)
+before assigning or working any of these**: the assigned agent writes/updates the Kaggle
+script inside its own worktree but never runs it; Claude reviews it, then handles the actual
+`kaggle kernels push`/monitoring/pull, since that's a real external action spending shared,
+finite GPU quota, and this project has already made (and documented) real mistakes there.
 
 | ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Notes |
 |---|---|---|---|---|---|---|---|
