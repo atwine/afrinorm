@@ -280,3 +280,26 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - **All 5 languages are now on fully corrected numbers.** Final ranking, best to worst DER:
   `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) < `fon` (0.327) < `bbj` (0.386). The
   retraining/rescoring phase of the C1 investigation is complete.
+
+### Fixed (code review of the branch's accumulated work — 10 findings, all fixed)
+- Most severe: `scripts/kaggle/rescore_no_ngram/`'s checkpoint selection picked whichever
+  attached kernel source mounted `<lang>/final` first, with no ordering guarantee — could
+  have silently scored a stale checkpoint under the wrong `max_length`. Now selects
+  deterministically by the expected source kernel slug, with a loud fallback warning.
+- CER/WER now NFC-normalize before scoring (`jiwer` does no Unicode normalization of its
+  own, unlike DER/WDER's internal NFD handling) — fixed both at the generation source
+  (`byt5.generate_predictions`) and the metrics layer, for defense in depth.
+- WDER no longer undercounts a spurious diacritic added to a word that already carries one
+  elsewhere (a real correctness gap in the denominator/numerator accounting).
+- Centralized checkpoint-cleanup and truncation-rate logic — previously copy-pasted across
+  5-6 Kaggle scripts — into `afrinorm.models.byt5.cleanup_intermediate_checkpoints` and
+  `afrinorm.eval.metrics.compute_truncation_rate`; pinned `no_repeat_ngram_size` explicitly
+  in scripts whose before/after comparisons depended on the (now-changed) library default;
+  batched tokenization in `scripts/inspect_data_quality.py`; documented the
+  skeleton-violation over-penalization caveat on the diacritic precision/F1 docstrings.
+- 54 tests pass (8 new), `ruff` clean across the repo.
+- **Re-ran `rescore_no_ngram` after the checkpoint-selection fix** to check whether the bug
+  had actually affected the `wol`/`yor`/`fon` numbers already reported above. It hadn't:
+  the rerun returned DER 0.1497/0.0960/0.3270, matching the already-reported
+  0.150/0.096/0.327 exactly. The final ranking above stands unchanged; the fix only
+  guarantees correctness on any future rerun with multiple attached checkpoint sources.

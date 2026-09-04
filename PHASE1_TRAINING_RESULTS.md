@@ -292,5 +292,11 @@ has deferred until the numbers stopped moving:
    average would hide more than it reveals.
 8. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) — now
    safe to do a real rewrite, since the numbers are final rather than a moving target.
-9. The code review of this branch's accumulated work, planned once `bbj` settled — `bbj` has
-   now settled. This is the next thing to do, per the user's explicit request.
+9. ~~The code review of this branch's accumulated work, planned once `bbj` settled~~ — done.
+   10 findings, all fixed (see `CHANGELOG.md`). The most severe was a real bug in
+   `scripts/kaggle/rescore_no_ngram/`: checkpoint selection picked whichever attached
+   kernel source mounted `<lang>/final` first, with no ordering guarantee. Re-ran the
+   kernel after the fix to check whether it had actually mattered for the numbers
+   above — it hadn't: `wol`/`yor`/`fon` DER came back at 0.1497/0.0960/0.3270,
+   matching the already-reported 0.150/0.096/0.327 exactly. The numbers in this
+   document stand as final; the fix just makes that guaranteed on any future rerun.
