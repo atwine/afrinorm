@@ -308,3 +308,25 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - README badges (Python version, PyTorch, Transformers, ByT5, Apache-2.0 license, ruff) and
   GitHub repo topics (`python`, `pytorch`, `nlp`, `huggingface`, `byt5`, `machine-learning`,
   `diacritics`, `low-resource-languages`, `african-languages`, `seq2seq`) for discoverability.
+
+### Added (diacritic-complexity profiling — `docs/design.html` Section 4.3, "Contribution 3")
+- `afrinorm.eval.complexity`: implements Cohen & Pinter's (2026, CAWL, best student paper)
+  four corpus-level information-theoretic diacritic-complexity metrics (Rune Surprisal,
+  Diacritic Token Surprisal, Diacritic Structural Surprisal, Diacritic Density), reusing the
+  project's existing NFD letter-unit decomposition. 10 new tests, all hand-computed.
+- `scripts/complexity_profile.py` runs it across all 5 AfriADR languages and checks each
+  metric's correlation with final DER — writes `COMPLEXITY_PROFILE.md`.
+- **This was meant to run *before* training as a pre-registered prediction; it didn't, on this
+  project's actual timeline (a more urgent decoding bug came first) — this is a retrospective
+  check, documented as such, not a blind prediction dressed up as one.**
+- **Real findings, not just a settled score table**: Diacritic Structural Surprisal (DSS) — a
+  frequency-independent measure of how many different diacritic forms a base letter can take
+  — correlates most with final DER of the 4 metrics tested (Spearman r=+0.60), matching Cohen &
+  Pinter's own finding that DSS is the strongest predictor for multi-diacritic scripts. `bbj`
+  has both the most distinct diacritic-marked letter forms of any language (194) and the
+  smallest corpus, giving "more forms, less data" as a concrete, evidence-backed hypothesis for
+  its weak performance instead of "smallest dataset" alone. `ibo` has by far the lowest
+  Diacritic Token Surprisal (0.007 bits, near-perfectly predictable which mark occurs where),
+  a plausible mechanistic contributor to it being the strongest language, alongside its large
+  training set. With only 5 languages, none of this is statistically decisive on its own — see
+  `COMPLEXITY_PROFILE.md` for the full caveat and per-language breakdown.

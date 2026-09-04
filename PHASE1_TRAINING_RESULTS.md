@@ -266,15 +266,29 @@ All 5 languages are now on fully corrected numbers — the retraining/rescoring 
 investigation is done. What's left is analysis and the items every version of this document
 has deferred until the numbers stopped moving:
 
-1. **`bbj`'s real bottleneck is still unexplained**, and normalization ruled out as the
-   primary cause — it's the smallest training set (2,232 examples) of all five, and Ghomálá'
-   is tonally complex, but neither has been confirmed as the actual driver. The Cohen et al.
-   complexity-profiling pass (item 5 below) is the right tool to test this properly instead of
-   guessing further.
-2. **`ibo` overtaking everyone else is itself worth a real explanation**, not just a footnote
-   — more training data (6,998 examples, second only to `yor`) combined with no data-quality
-   issue found for it in `DATA_QA.md` (aside from the cross-split leakage, which would inflate
-   its number if anything, not deflate it) is a plausible start, not a settled answer.
+1. ~~`bbj`'s real bottleneck is still unexplained~~ — the Cohen & Pinter complexity-profiling
+   pass (item 6, now done: `COMPLEXITY_PROFILE.md`) adds real evidence, not a settled answer.
+   `bbj` has the most distinct diacritic-marked letter forms of any language (194, vs. 92-182
+   for the rest) and the second-highest Diacritic Structural Surprisal (2.34 bits) — a
+   frequency-independent measure of how many different diacritic forms a base letter can
+   structurally take. Combined with `bbj` still having the smallest corpus of the five across
+   all splits combined (4,795 examples train+validation+test, vs. 5,443-9,998 for the rest --
+   its 2,232-example train split alone is also the smallest), the picture is "genuinely more
+   forms to learn from genuinely less data," not one dominant cause. Across all 5 languages, DSS is the
+   metric that correlates most with final DER (Spearman r=+0.60, the strongest of the 4
+   metrics tested) — consistent with Cohen & Pinter's own finding that DSS is the strongest
+   predictor specifically for multi-diacritic scripts like these. With only 5 languages this
+   isn't statistically decisive on its own (see `COMPLEXITY_PROFILE.md`'s own caveat), but it's
+   a real, mechanistic hypothesis where before there was only "smallest dataset" to point to.
+2. ~~`ibo` overtaking everyone else is itself worth a real explanation~~ — the same profiling
+   pass gives a concrete mechanistic candidate here too: `ibo` has by far the lowest Diacritic
+   Token Surprisal of the five (0.007 bits, next-lowest is `wol` at 0.03) — meaning once you
+   know a diacritic mark occurs on an Igbo base letter, which mark it is is almost perfectly
+   predictable. Combined with `ibo` having the second-largest corpus across all splits combined
+   (9,998 examples, only `yor` is larger -- its 6,998-example train split alone is also
+   second-largest) and no confirmed data-quality issue in `DATA_QA.md`, low structural
+   ambiguity plus ample data is a plausible, evidence-backed explanation — not just "more data
+   helped," but "more data helped an already low-ambiguity system."
 3. **The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
    hypothesis all need revisiting** against the final numbers — several conclusions in this
    document (e.g. "the case artifact is a minor factor") were measured against results now
@@ -285,8 +299,8 @@ has deferred until the numbers stopped moving:
    still at the original 256 cap. Low urgency; `wol`'s truncation was already small.
 5. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
    comparison point — right now these numbers exist in isolation.
-6. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — now
-   possible against final numbers for all 5 languages, and the best tool available for item 1.
+6. ~~Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3~~ —
+   done, see item 1/2 above and `COMPLEXITY_PROFILE.md` for the full per-language breakdown.
 7. Don't average results across languages into one "Phase 1 works" or "Phase 1 doesn't work"
    conclusion — the final per-language spread (DER 0.060 to 0.386) is wide enough that an
    average would hide more than it reveals.

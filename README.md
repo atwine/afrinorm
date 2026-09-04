@@ -213,6 +213,8 @@ and any future fix to this block needs to be hand-applied to all of them.
 - [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) — the real full-dataset results,
   all 5 languages, including a corrected hypothesis and a finding that connects a recurring
   artifact to the metric numbers themselves.
+- [COMPLEXITY_PROFILE.md](COMPLEXITY_PROFILE.md) — why Igbo is the strongest language and
+  Ghomálá' the weakest, using a published diacritic-complexity framework rather than guessing.
 - [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to file an issue, open a PR, and what gets checked
   before either gets reviewed.
