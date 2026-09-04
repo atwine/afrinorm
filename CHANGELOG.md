@@ -196,3 +196,15 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   (overwritten by the `wol`/`yor` recovery run before either could be rescored). Retraining
   both from scratch with the corrected default is now the top-priority remaining item — see
   `PHASE1_TRAINING_RESULTS.md`.
+
+### Added (data quality QA pass)
+- `scripts/inspect_data_quality.py` / `DATA_QA.md` — length/duplication/encoding QA pass
+  across all 5 AfriADR languages (audit finding m3), run while the `ibo`/`bbj` retrain was in
+  progress. Two new findings beyond what the audit already knew: `wol` has a **second**
+  outlier beyond the one the audit found, this one in the *test* split (1,310 tokens vs. a
+  p99 of 432); `ibo` has **163 cross-split duplicate (text, target) pairs** — the same
+  sentence appearing in more than one of train/validation/test, a real leakage risk in
+  AfriADR's own published splits, not this project's loading code. `yor` has 1 such pair;
+  `bbj`/`fon` are clean on both counts. Reports only — no filtering behavior changed, since
+  excluding rows from a published benchmark's splits is a reproducibility decision that needs
+  a human call, not a script's.

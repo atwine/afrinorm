@@ -314,10 +314,10 @@ eval_metrics: [cer, wer, der, wder, chrf]
             <p>Section 4.2 lists NFC/NFD normalization as a hard constraint for this phase. It exists in the metrics module (which decomposes to NFD for scoring) but not in the data-loading path itself (<code>afrinorm.data.afriadr</code>) — confirmed by Phase 0's own finding of NBSP/ellipsis encoding inconsistencies in AfriADR that had to be patched around in the metrics code instead.</p>
             <p class="why"><b>Why:</b> normalizing once at the data layer, rather than compensating for it downstream in scoring, is more robust and is what the design doc originally specified — worth closing this gap now while the harness is still small.</p>
           </div>
-          <div class="suggestion">
-            <div class="stag"><span class="sev">minor</span> An outlier slipped through the initial inspection</div>
-            <p>One <code>wol</code> reference sentence is 4,196 tokens long against a p99 of 432 for that language — almost certainly a concatenation or encoding artifact in AfriADR, not a real sentence.</p>
-            <p class="why"><b>Why:</b> Phase 2 will build new train/dev/test pairs the same way for 4–6 more languages — run a length/duplication/encoding QA pass over the existing 5 first (the same kind of check that already found the NBSP/ellipsis issue above) and report what, if anything, gets excluded, before repeating the process at a larger scale.</p>
+          <div class="suggestion added-ok">
+            <div class="stag"><span class="sev">done</span> Data-quality QA pass run — two new findings</div>
+            <p><s>One <code>wol</code> reference sentence is 4,196 tokens long against a p99 of 432.</s> <b>Done</b> via <code>scripts/inspect_data_quality.py</code> / <code>DATA_QA.md</code>: length, duplication, and encoding checked across all 5 languages. Two things beyond the original finding: <code>wol</code> has a <i>second</i> outlier, this one in the <b>test</b> split (1,310 tokens); <code>ibo</code> has <b>163 cross-split duplicate pairs</b> — the same sentence appearing in more than one of train/validation/test, a real leakage risk in AfriADR's own published splits. <code>yor</code> has 1 such pair; <code>bbj</code>/<code>fon</code> are clean on both counts.</p>
+            <p class="why"><b>Why this matters going forward:</b> nothing was excluded automatically — that's a reproducibility decision needing a human call, not a script's — but the <code>ibo</code> leakage means some of its reported test performance may reflect memorization rather than generalization, worth caveating whenever <code>ibo</code>'s numbers are reported. Phase 2 should run this same check on any new language before training, not after.</p>
           </div>
         </div>
       </div>
