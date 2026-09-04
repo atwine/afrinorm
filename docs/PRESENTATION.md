@@ -70,49 +70,48 @@ One system, not one model per language:
 
 ## Slide 6 — We didn't just claim it works
 
-**1. Automated checks** — 35+ hand-verified unit tests confirming the scoring math itself
+**1. Automated checks** — 64 hand-verified unit tests confirming the scoring math itself
 is correct, independent of any model.
 
 **2. Full-dataset training on real GPU hardware, all 5 languages** — not a demo, the actual
-Phase 1 deliverable, with results measured and reported honestly, including two real bugs
-caught and fixed mid-run rather than papered over. See
-[`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md) for the full writeup.
+Phase 1 deliverable.
+
+**3. We found a bug that was quietly wrecking almost every result, and proved it.** A
+decoding setting meant to stop a broken model from looping was instead forbidding the model
+from producing correct output for the vast majority of real sentences — confirmed directly by
+removing it and re-measuring: error rates dropped 55-84% across the board once it was gone.
+See [`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md) for the full writeup.
 
 ---
 
-## Slide 7 — Real results, all 5 languages
+## Slide 7 — Real results, all 5 languages, final numbers
 
-| Language | Training examples | DER: before → after |
+| Language | Training examples | Diacritic error rate |
 |---|---|---|
-| **Wolof** | 3,360 | **1.00 → 0.34** — best result, one test sentence an exact match |
-| Yorùbá (fixed) | 6,644 | 1.00 → 0.53 |
-| Igbo | 6,998 | 1.00 → 0.74 |
-| Fon | 2,637 | 1.00 → 0.74 |
-| Ghomálá' | 2,232 | 1.00 → 0.77 |
+| **Igbo** | 6,998 | **0.06** — best result, ~94% accurate |
+| Yorùbá | 6,644 | 0.10 |
+| Wolof | 3,360 | 0.15 |
+| Fon | 2,637 | 0.33 |
+| Ghomálá' | 2,232 | 0.39 |
 
-**Wolof cut its diacritic error rate by two-thirds.** One test sentence came back an exact,
-character-for-character match to the correct Wolof.
+**Igbo restores diacritics with about 94% accuracy.** The full ranking, best to worst:
+Igbo, Yorùbá, Wolof, Fon, Ghomálá'.
 
-**We caught our own bug, fixed it, and re-ran the numbers.** Yorùbá initially scored worse
-than Igbo despite similar training data — investigating why found that 52% of its outputs
-were being cut off mid-sentence by a length limit that was too tight for Yorùbá's heavier
-accent-mark encoding. We checked a second suspect (a recurring capitalization glitch) first
-and ruled it out — it only moved the error rate by 3-8%. The length limit was the real cause.
-Fixed it, retrained, and confirmed: truncation dropped from 52% to 3%, and Yorùbá's error
-rate improved from 0.68 to **0.53** — now clearly ahead of Igbo despite similar data, which is
-what the original data-volume theory predicted all along, once the bug wasn't distorting the
-number.
-
-Yorùbá still trails Wolof even fixed — likely genuine diacritic complexity (Yorùbá scored
-worst of all 5 languages on a diacritic-density check run before any training happened at
-all), not an artifact this time.
+**We didn't just report these numbers — we explained them.** Using a published framework for
+measuring how "hard" a language's diacritic system structurally is (Cohen & Pinter, 2026), two
+findings line up with what actually happened: Igbo's diacritic marks are the most predictable
+of the five (once you know a mark occurs, which one it is is almost never in doubt) — a
+plausible reason it's the strongest result. Ghomálá' has the most distinct diacritic-marked
+letter forms of any of the five languages *and* the smallest training set — "more to learn,
+from less data" is a real, evidence-backed explanation, not a guess. Full breakdown:
+[`COMPLEXITY_PROFILE.md`](../COMPLEXITY_PROFILE.md).
 
 ---
 
 ## Slide 8 — Questions to expect
 
 **"Does it actually work?"**
-Partially, and we can say exactly how well, per language, right now — not a vague "mostly."
+Yes, and we can say exactly how well, per language, right now — not a vague "mostly."
 
 **"Why not just use an LLM for this?"**
 Tested against the literature: a smaller, purpose-built model beat general-purpose LLMs
@@ -125,10 +124,10 @@ reusable, multi-language *package* around it. We're claiming the infrastructure,
 underlying idea.
 
 **"What's next?"**
-We checked whether Fon had the same length-limit issue Yorùbá had — it didn't fix Fon the way
-it fixed Yorùbá, which points to a different, more specific decoding bug now under
-investigation. Then: comparison baselines, extend to more languages, package and publish
-(arXiv preprint + AfricaNLP workshop submission — see `docs/design.html` Section 6-7).
+We already explained why Igbo and Ghomálá' landed where they did (previous slide). Next:
+train comparison baselines so these numbers aren't just standing alone, extend to more
+languages, and package and publish (arXiv preprint + AfricaNLP workshop submission — see
+`docs/design.html` Section 6-7).
 
 ---
 
@@ -138,4 +137,5 @@ investigation. Then: comparison baselines, extend to more languages, package and
 - Phase 0 validation (eval harness, real-data checks): [`VALIDATION.md`](../VALIDATION.md)
 - Phase 1 pipeline validation (smoke test): [`PHASE1_SMOKE_TEST.md`](../PHASE1_SMOKE_TEST.md)
 - Phase 1 real training results (all 5 languages): [`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md)
+- Why Igbo is strongest and Ghomálá' weakest: [`COMPLEXITY_PROFILE.md`](../COMPLEXITY_PROFILE.md)
 - Repository: [github.com/atwine/afrinorm](https://github.com/atwine/afrinorm)

@@ -178,42 +178,42 @@ table.results tr:last-child td{border-bottom:none;}
     <div class="slide-inner">
       <div class="eyebrow">06 · Proof, not claims</div>
       <h2 class="slide-title">We didn't just say it works</h2>
-      <p class="body"><b>1. Automated checks</b> — 35+ hand-verified unit tests confirming the
+      <p class="body"><b>1. Automated checks</b> — 64 hand-verified unit tests confirming the
       scoring math itself is correct, independent of any model.</p>
-      <p class="body"><b>2. A real run on real data</b> — actual fine-tuning on real sentences,
-      on real GPU hardware, results measured honestly. Including a bug we caught and fixed
-      mid-run: a misleading "success" check that would have reported a broken model as working.</p>
+      <p class="body"><b>2. Full-dataset training on real GPU hardware, all 5 languages</b> —
+      not a demo, the actual Phase 1 deliverable.</p>
+      <p class="body"><b>3. We found a bug that was quietly wrecking almost every result, and
+      proved it.</b> A decoding setting meant to stop a broken model from looping was instead
+      forbidding the model from producing correct output for the vast majority of real
+      sentences — confirmed directly by removing it and re-measuring: error rates dropped
+      55-84% across the board once it was gone.</p>
     </div>
   </section>
 
   <section class="slide">
     <div class="slide-inner">
-      <div class="eyebrow">07 · Real results, all 5 languages</div>
-      <h2 class="slide-title">Wolof cut its diacritic error rate by two-thirds</h2>
+      <div class="eyebrow">07 · Real results, all 5 languages, final numbers</div>
+      <h2 class="slide-title">Igbo restores diacritics with about 94% accuracy</h2>
       <div class="table-scroll">
         <table class="results">
-          <thead><tr><th>Language</th><th>Training examples</th><th>DER: before → after</th></tr></thead>
+          <thead><tr><th>Language</th><th>Training examples</th><th>Diacritic error rate</th></tr></thead>
           <tbody>
-            <tr><td><b>Wolof</b></td><td>3,360</td><td><b>1.00 → 0.34</b> — best result, one sentence an exact match</td></tr>
-            <tr><td>Yorùbá (fixed)</td><td>6,644</td><td>1.00 → 0.53</td></tr>
-            <tr><td>Igbo</td><td>6,998</td><td>1.00 → 0.74</td></tr>
-            <tr><td>Fon</td><td>2,637</td><td>1.00 → 0.74</td></tr>
-            <tr><td>Ghomálá'</td><td>2,232</td><td>1.00 → 0.77</td></tr>
+            <tr><td><b>Igbo</b></td><td>6,998</td><td><b>0.06</b> — best result, ~94% accurate</td></tr>
+            <tr><td>Yorùbá</td><td>6,644</td><td>0.10</td></tr>
+            <tr><td>Wolof</td><td>3,360</td><td>0.15</td></tr>
+            <tr><td>Fon</td><td>2,637</td><td>0.33</td></tr>
+            <tr><td>Ghomálá'</td><td>2,232</td><td>0.39</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="callout"><b>We caught our own bug, fixed it, and re-ran the numbers.</b>
-      Yorùbá initially scored worse than Igbo despite similar training data — investigating
-      why found that 52% of its outputs were being cut off mid-sentence by a length limit too
-      tight for Yorùbá's heavier accent-mark encoding. We checked a second suspect (a
-      capitalization glitch) first and ruled it out — it only moved the error rate by 3-8%.
-      The length limit was the real cause. Fixed it, retrained, confirmed: truncation dropped
-      from 52% to 3%, and Yorùbá's error rate improved from 0.68 to <b>0.53</b> — now clearly
-      ahead of Igbo despite similar data, which is what the original data-volume theory
-      predicted all along, once the bug wasn't distorting the number.</div>
-      <div class="callout">Yorùbá still trails Wolof even fixed — likely genuine diacritic
-      complexity (Yorùbá scored worst of all 5 languages on a diacritic-density check run
-      before any training happened at all), not an artifact this time.</div>
+      <div class="callout"><b>We didn't just report these numbers — we explained them.</b>
+      Using a published framework for measuring how "hard" a language's diacritic system
+      structurally is (Cohen &amp; Pinter, 2026), two findings line up with what actually
+      happened: Igbo's diacritic marks are the most predictable of the five (once you know a
+      mark occurs, which one it is is almost never in doubt) — a plausible reason it's the
+      strongest result. Ghomálá' has the most distinct diacritic-marked letter forms of any of
+      the five languages <i>and</i> the smallest training set — "more to learn, from less
+      data" is a real, evidence-backed explanation, not a guess.</div>
     </div>
   </section>
 
@@ -223,7 +223,7 @@ table.results tr:last-child td{border-bottom:none;}
       <h2 class="slide-title">Questions to expect</h2>
       <div class="qa">
         <div class="q">"Does it actually work?"</div>
-        <div class="a">Partially, and we can say exactly how well, per language, right now — not a vague "mostly."</div>
+        <div class="a">Yes, and we can say exactly how well, per language, right now — not a vague "mostly."</div>
       </div>
       <div class="qa">
         <div class="q">"Why not just use an LLM for this?"</div>
@@ -235,7 +235,7 @@ table.results tr:last-child td{border-bottom:none;}
       </div>
       <div class="qa">
         <div class="q">"What's next?"</div>
-        <div class="a">We checked whether Fon had the same length-limit issue Yorùbá had — it didn't fix Fon the way it fixed Yorùbá, which points to a different, more specific decoding bug now under investigation. Then: comparison baselines, extend to more languages, publish (arXiv preprint + AfricaNLP workshop submission).</div>
+        <div class="a">We already explained why Igbo and Ghomálá' landed where they did (previous slide). Next: train comparison baselines so these numbers aren't just standing alone, extend to more languages, and package and publish (arXiv preprint + AfricaNLP workshop submission).</div>
       </div>
     </div>
   </section>
@@ -248,6 +248,8 @@ table.results tr:last-child td{border-bottom:none;}
         <a href="design.html">Full design & methodology</a>
         <a href="../VALIDATION.md">Phase 0 validation</a>
         <a href="../PHASE1_SMOKE_TEST.md">Phase 1 training validation</a>
+        <a href="../PHASE1_TRAINING_RESULTS.md">Phase 1 full results</a>
+        <a href="../COMPLEXITY_PROFILE.md">Why Igbo/Ghomálá' landed where they did</a>
         <a href="https://github.com/atwine/afrinorm" target="_blank" rel="noopener">Repository</a>
       </div>
     </div>
