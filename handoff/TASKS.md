@@ -1,0 +1,56 @@
+# Task board
+
+Local, offline coordination between multiple agents (Claude, Devin, Codex) working on this
+repo without all of them needing GitHub access. See `AGENT_PROTOCOL.md` in this same folder
+for exactly what an assigned agent should do. See `../HANDOFF.md` for the narrative session
+log — this file is the structured status board, that one is the story.
+
+**How this works:** tasks are pre-assigned by the user, not self-claimed — no race condition
+to worry about. Each assigned task gets its own git worktree (a real local checkout on its own
+branch, sibling folder `../afrinorm-worktrees/<worktree-name>/`, not inside this repo). The
+assigned agent works there, commits there, and marks itself `done` in the table below when
+finished. Claude periodically checks this table and the branches for `done` rows, reviews the
+work in place, fixes what it can, and merges into `development` locally — no GitHub push
+required for any of this. GitHub only re-enters the picture when the user wants a checkpoint
+published (`git push origin development`) or when work is ready to move toward `staging`/`main`.
+
+Status values: `unassigned` · `assigned` · `in progress` · `done` (agent finished, awaiting
+Claude's review) · `in review` (Claude is reviewing/fixing) · `merged` (landed on local
+`development`) · `blocked` (needs the user's input).
+
+---
+
+## Tier 1 — simple, no GPU/Kaggle/API needed, good first tasks
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
+|---|---|---|---|---|---|---|---|
+| T1 | Add missing citation (Chen et al. 2024) to the complexity-profiling section | trivial | — | — | unassigned | | [tasks/t1-missing-citation.md](tasks/t1-missing-citation.md) |
+| T2 | Soften the "beats GPT-5.2/Gemini" claim; cite the counter-finding (Toyin et al. 2025) | trivial | — | — | unassigned | | [tasks/t2-llm-claim-nuance.md](tasks/t2-llm-claim-nuance.md) |
+| T3 | Reproducibility artifacts: committed `results/` directory + pinned `requirements-kaggle.txt` | simple | — | — | unassigned | | [tasks/t3-reproducibility-artifacts.md](tasks/t3-reproducibility-artifacts.md) |
+| T4 | Implement skeleton-preserving projection at inference (reuse existing alignment code) | medium | — | — | unassigned | | [tasks/t4-skeleton-projection.md](tasks/t4-skeleton-projection.md) |
+| T5 | Implement the `afrinorm restore` CLI command (currently a stub) | medium | — | — | unassigned | | [tasks/t5-cli-restore.md](tasks/t5-cli-restore.md) |
+
+## Tier 2 — needs judgment calls or touches shared analysis code, still no GPU
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
+|---|---|---|---|---|---|---|---|
+| T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | — | — | unassigned | | not yet written |
+
+## Tier 3 — needs Kaggle GPU and/or an LLM API — bottom of the list, deferred until the workflow is proven
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Notes |
+|---|---|---|---|---|---|---|---|
+| T7 | Redo `max_length`/truncation/case-artifact diagnostics on the **validation** split, not test | hard (Kaggle) | — | — | unassigned | | Needs an inference-only Kaggle kernel against saved checkpoints. |
+| T8 | Train BiLSTM-CRF baseline; run one zero-shot LLM baseline; reproduce Ayoola et al.'s published number | hard (Kaggle + LLM API) | — | — | unassigned | | Already tracked as [GitHub issue #5](https://github.com/atwine/afrinorm/issues/5). |
+| T9 | Re-run all 5 languages with 3 seeds each, report mean ± std; switch `metric_for_best_model` to DER/CER | hard (Kaggle, heavy) | — | — | unassigned | | 15 training runs total. |
+| T10 | Phase 2: extend to 4-6 more languages (data prep + training) | hard (Kaggle) | — | — | unassigned | | Design doc flags per-language data prep as cleanly parallelizable across agents once this workflow is trusted. |
+| T11 | Phase 3: HuggingFace model/dataset cards, FastAPI demo endpoint | medium-hard | — | — | unassigned | | Partly code-only, but needs trained checkpoints to attach real numbers. |
+
+---
+
+## How to update this table
+
+Whoever is working a task edits only their own row — change `Status`, `Assigned to`, and
+`Worktree / branch` as it changes. Commit that single change to the row with a short message
+like `TASKS: mark T4 in progress (devin)`. This file lives in the main repo (not in any
+worktree), so every agent sees the same table by just reading this path.
