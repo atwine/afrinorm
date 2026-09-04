@@ -4,15 +4,16 @@ An open, language-agnostic toolkit for African-language text normalization and d
 
 > **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 trained on all
 > 5 languages, but a byte-level decoding default (`no_repeat_ngram_size=3`) was silently
-> suppressing every result — confirmed and fixed. Removing it improved DER 55-82% relative
-> across the 3 languages checked so far (Yorùbá: 0.53 → **0.10**, better than Wolof's old
-> headline number) and nearly eliminated output truncation. Full story, including the
-> corrected default in `src/afrinorm/models/byt5.py`:
-> [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Igbo and Ghomálá' still need
-> retraining with the fix (their checkpoints from before it were lost) — that's the current
-> top priority, not a packaged release yet. Full audit behind this investigation:
-> [docs/proposed-updates.html](docs/proposed-updates.html) (scored 51/100 for publishability
-> at the time); the corrected plan is in [docs/design.html](docs/design.html) Phase 1.5.
+> suppressing every result — confirmed and fixed (corrected default in
+> `src/afrinorm/models/byt5.py`). Corrected DER, best to worst: **Igbo 0.06**, Yorùbá 0.10,
+> Wolof 0.15, Fon 0.33, Ghomálá' 0.39 (provisional). Igbo is now the strongest language in
+> the project — a full reversal from earlier rankings. Ghomálá' is the one language whose
+> number isn't final yet: 89.5% of its training data was stored in a Unicode form that's only
+> now normalized, *after* its retrain already ran — a follow-up retrain is still needed. Full
+> story: [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Full audit behind this
+> investigation: [docs/proposed-updates.html](docs/proposed-updates.html) (scored 51/100 for
+> publishability at the time); the corrected plan is in [docs/design.html](docs/design.html)
+> Phase 1.5. Not a packaged release yet.
 
 ## What this is
 
@@ -133,13 +134,14 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
 - [~] **Phase 1 — Baseline on AfriADR.** Full-dataset training completed for all 5 languages,
       but the results were being suppressed by a decoding default (`no_repeat_ngram_size=3`
       applied at the byte level) — root-caused via a project audit, then confirmed by directly
-      rescoring the checkpoints with it removed. Corrected results for the 3 languages checked
-      so far: Wolof DER 0.34 → **0.15**, Yorùbá 0.53 → **0.10**, Fon 0.74 → **0.33** — all far
-      stronger than anything reported earlier, and output truncation (a separate real bug,
-      also found and partially fixed via `max_length`) is now nearly eliminated. Igbo and
-      Ghomálá' still need retraining with the corrected default (their old checkpoints were
-      lost) before Phase 1 can be called complete — see
-      [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for the full story and
+      rescoring/retraining with it removed. Corrected DER, best to worst: **Igbo 0.74 → 0.06**,
+      Yorùbá 0.53 → 0.10, Wolof 0.34 → 0.15, Fon 0.74 → 0.33, Ghomálá' 0.77 → 0.39
+      (provisional) — all far stronger than anything reported earlier, output truncation is
+      now nearly eliminated, and Igbo is the single best-performing language, a full reversal
+      from every earlier ranking. Ghomálá' is the one number not yet final: 89.5% of its
+      training data was in a Unicode form only now normalized, after its retrain already ran
+      — a follow-up retrain is the last thing needed before Phase 1 can be called complete —
+      see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for the full story and
       [docs/design.html](docs/design.html) Phase 1.5 for what's left. Comparison baselines
       and the complexity-profiling pass are still to do, and now more meaningful once all 5
       languages are on the corrected numbers.

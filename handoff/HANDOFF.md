@@ -9,6 +9,61 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (16) — Claude (Claude Code) — ibo/bbj retrain landed: ibo is now the best language
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:**
+- `scripts/kaggle/train_ibo_bbj_fix/` (launched in entry (14), NFC fix from entry (15) did
+  NOT make it into this run — see the timing-gap note in that entry) completed cleanly, no
+  errors for either language.
+- **`ibo`: DER 0.74 → 0.060** (92% relative reduction), CER 0.439 → 0.015 (beats its own
+  no-op baseline of 0.098 for the first time on this language), 0% truncation,
+  `skeleton_violation_rate` 0.13%. **`ibo` is now the single best-performing language in the
+  whole project** — better than `yor` (0.096) and `wol` (0.150). Complete reversal from every
+  earlier ranking, where `ibo` was solidly mid-tier.
+- **`bbj`: DER 0.77 → 0.391** (49% relative reduction) — real, from the C1 fix alone, but
+  **not final**: this run predates the Unicode normalization fix (89.5% of `bbj`'s data
+  affected). `bbj` is now the clear worst performer of the five, worse than `fon`.
+- Corrected ranking, best to worst DER: `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
+  `fon` (0.327) < `bbj` (0.391, provisional).
+- Updated `PHASE1_TRAINING_RESULTS.md` (the leading "decisive fix" section now covers all 5
+  languages), `README.md`, `CHANGELOG.md`, and `docs/design.html`'s Phase 1.5 (marked done,
+  `bbj` retrain-with-normalization now the explicit new top item).
+- Presentation decks still deliberately not touched — same reasoning as entry (14), now
+  doubly true: the story has changed twice since they were last accurate, a full rewrite is
+  needed once `bbj`'s corrected number lands, not a third patch.
+- User asked a good process question mid-session: worried that a code-review pass (planned
+  once `bbj` settles) might keep surfacing things that "require another retrain," making the
+  work never-ending. Landed on a real distinction worth keeping: a **bug** (wrong numbers,
+  like C1) is worth stopping for; a **limitation** (known, documented, unsolved — e.g. no
+  baselines yet, `ibo`'s test-set leakage) is normal and belongs in a paper's Limitations
+  section, not something that has to be fixed before merging or publishing. The code review
+  is scoped to software quality on the diff, not a re-audit of scientific validity — the audit
+  already did that pass. Any review finding that would need a retrain goes on this backlog by
+  default, not auto-triggers another cycle.
+
+**What's next:**
+1. **Retrain `bbj` once more** with Unicode normalization now included — the one remaining
+   language before all 5 are on fully corrected numbers. This was explicitly agreed as worth
+   doing (a plausible bug, not just a limitation) before the code review happens.
+2. **Then: the code review** the user asked to do once `bbj` settles — scoped to the diff's
+   software quality (correctness, simplification, efficiency), not a re-run of the audit.
+3. Re-run `wol` at `max_length=512` for consistency with the other four (still open, low
+   urgency — `wol`'s own truncation is already small at 1.8%).
+4. Revisit the case-artifact/data-volume conclusions now that 4 of 5 languages have real
+   numbers — `ibo` overtaking everyone is itself worth explaining, not just noting.
+5. Baselines, complexity profiling, presentation deck rewrite — all still pending, per
+   `PHASE1_TRAINING_RESULTS.md`'s own "what this means going forward" list.
+
+**Open decisions / things to know:**
+- This branch (`feature/phase1-full-training`) has substantial unreviewed work accumulated.
+  User explicitly wants the code review held until after the `bbj` retrain lands, specifically
+  so it doesn't accumulate even more first — asked to be reminded once `bbj` settles, which is
+  now the very next step (item 1 above), immediately followed by the review (item 2).
+
+---
+
 ## 2026-09-04 (15) — Claude (Claude Code) — Phase 0 no-GPU work while ibo/bbj trains
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)

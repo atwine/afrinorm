@@ -246,3 +246,19 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   the `ibo`/`bbj` retrain (the C1 fix, launched earlier the same session) was already running
   — that in-flight run does not include this normalization. Its `bbj` numbers should not be
   read as final; a follow-up `bbj`-only retrain with normalization included is now warranted.
+
+### Fixed (ibo/bbj retrained with the corrected default — ibo now the best language)
+- `scripts/kaggle/train_ibo_bbj_fix/` completed: both languages retrained from scratch
+  (`max_length=512`, `no_repeat_ngram_size=0`), since their pre-fix checkpoints no longer
+  existed and couldn't be rescored the way `wol`/`yor`/`fon` were.
+- **`ibo`: DER 0.74 → 0.060** (92% relative reduction), CER 0.439 → 0.015 (beats its own no-op
+  baseline of 0.098 for the first time), 0% truncation, `skeleton_violation_rate` 0.13%.
+  **`ibo` is now the single best-performing language in the project** — better than `yor`
+  (0.096) and `wol` (0.150), a complete reversal from every earlier ranking, where `ibo` was
+  solidly mid-tier.
+- **`bbj`: DER 0.77 → 0.391** (49% relative reduction) — substantial, even though this run
+  predates the Unicode normalization fix above. `bbj` is now the clear worst performer of the
+  five (worse than `fon`), and is the one remaining language whose number isn't final: a
+  follow-up `bbj`-only retrain with normalization included is still needed.
+- Corrected ranking, best to worst DER: `ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
+  `fon` (0.327) < `bbj` (0.391, provisional). Full writeup: `PHASE1_TRAINING_RESULTS.md`.

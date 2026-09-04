@@ -41,20 +41,40 @@ reloading the three checkpoints that still exist and regenerating with the const
 Every metric, every language, moved sharply in the right direction — a 55-82% relative DER
 reduction, truncation essentially eliminated for all three, and `skeleton_violation_rate`
 (which earlier sections below spent real effort investigating as a case-artifact question)
-collapsing from ~90-97% to under 10%. `yor`'s new DER (0.096) is now *better* than `wol`'s
-old headline number (0.336) — this single decoding default was quietly capping every result
-in the project so far, not the model's actual diacritic-restoration ability.
+collapsing from ~90-97% to under 10%. This single decoding default was quietly capping every
+result in the project so far, not the model's actual diacritic-restoration ability.
 
 **Fixed in code**, not just documented: `generate_predictions`'s default
 `no_repeat_ngram_size` changed from 3 to 0 (disabled) in `src/afrinorm/models/byt5.py`, with
-the reasoning recorded in the docstring. `ibo` and `bbj` could not be included in this test —
-their checkpoints no longer exist (overwritten by the `wol`/`yor` recovery run before either
-could be rescored) — so it's not yet confirmed whether they'd show the same magnitude of
-improvement, though there's no reason to expect otherwise. **Retraining `ibo` and `bbj` from
-scratch with the corrected default, and re-running the full 5-language comparison, is now the
-top priority** — everything below this point, including the `wol`/`yor`/`fon` "headline"
-numbers, the case-artifact investigation, and the two `max_length` fixes, was working with
-artificially suppressed results.
+the reasoning recorded in the docstring. `ibo` and `bbj` couldn't be rescored the way
+`wol`/`yor`/`fon` were — their checkpoints no longer existed — so both were retrained from
+scratch with the corrected default (`scripts/kaggle/train_ibo_bbj_fix/`):
+
+| | `ibo` (max_length=512) | `bbj` (max_length=512) |
+|---|---|---|
+| DER: original run → corrected | 0.74 → **0.060** | 0.77 → **0.391** |
+| CER: original run → corrected | 0.439 → **0.015** | 0.44 → **0.117** |
+| BLEU: original run → corrected | — → **87.5** | — → **32.7** |
+| Truncated outputs (corrected) | — → **0.0%** | — → **0.0%** |
+| `skeleton_violation_rate` (corrected) | — → **0.13%** | — → **3.4%** |
+
+**`ibo` is now the single best-performing language in the entire project** — DER 0.060, better
+than `yor` (0.096), `wol` (0.150), and everything else. That's a real reversal: `ibo` looked
+solidly mid-tier under the old, suppressed numbers.
+
+**`bbj` improved substantially too (0.77 → 0.391, a 49% relative DER reduction) even without
+the Unicode normalization fix** (see `CHANGELOG.md` — this training run predates that fix
+being pushed to the code dataset). `bbj` is now the clear worst performer of the five, worse
+even than `fon`, and is the one remaining language where the correction isn't finished: a
+follow-up `bbj`-only retrain with NFC normalization included is still needed before its number
+is final. Everything else — `wol`, `yor`, `fon`, `ibo` — reflects the fully corrected pipeline.
+
+Corrected ranking, best to worst DER: **`ibo` (0.060) < `yor` (0.096) < `wol` (0.150) <
+`fon` (0.327) < `bbj` (0.391, provisional)**. This is a near-total reshuffle from every
+earlier ranking in this document — everything below this point, including the `wol`/`yor`/`fon`
+"headline" numbers, the case-artifact investigation, and the two `max_length` fixes, was
+working with artificially suppressed results and should be read as historical process, not
+current findings.
 
 ## Results (historical — see "The decisive fix" above for current numbers)
 
@@ -218,25 +238,32 @@ next step for `fon` specifically, ahead of any further `max_length` tuning.
 
 ## What this means going forward
 
-1. **Retrain `ibo` and `bbj` from scratch** with the corrected default
-   (`no_repeat_ngram_size=0`) — their checkpoints from before the fix no longer exist, so
-   unlike `wol`/`yor`/`fon` they can't just be rescored, they need a real training run. This is
-   now the single highest-priority item: without it, 2 of 5 languages' numbers are still the
-   artificially suppressed ones.
-2. **Re-run `wol` at `max_length=512`** for consistency with `yor`/`fon`, and to check whether
-   its own small residual truncation (1.8%) closes further — it's the one language still at
-   the original 256 cap.
+1. **Retrain `bbj` once more, this time with Unicode normalization included.** The current
+   `bbj` number (DER 0.391) reflects the C1 fix only — 89.5% of `bbj`'s training data was
+   stored in decomposed (NFD) Unicode form and is only now normalized (see `CHANGELOG.md`),
+   *after* this training run was already launched. `bbj` is the last language whose reported
+   number isn't final. This is now the single remaining priority before all 5 languages are on
+   fully corrected results.
+2. **Re-run `wol` at `max_length=512`** for consistency with the other four, and to check
+   whether its own small residual truncation (1.8%) closes further — it's the one language
+   still at the original 256 cap.
 3. **The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
-   hypothesis all need revisiting** once real numbers exist for all 5 languages — several of
-   the conclusions in this document (e.g. "the case artifact is a minor factor",
+   hypothesis all need revisiting** now that real numbers exist for `wol`/`yor`/`fon`/`ibo` —
+   several of the conclusions in this document (e.g. "the case artifact is a minor factor",
    "`skeleton_violation_rate` mostly reflects real model mistakes") were measured against
    results now known to have been suppressed by the decoding bug, and may not hold at the new,
-   much lower error rates.
+   much lower error rates. `ibo` overtaking everyone else is itself worth a real explanation,
+   not just a footnote — more training data (6,998 examples, second only to `yor`) combined
+   with no data-quality issue found for it in `DATA_QA.md` is a plausible start.
 4. Train the BiLSTM-CRF and zero-shot-LLM baselines (not yet implemented) for a real
    comparison point — right now these numbers exist in isolation, and are about to look very
    different against the corrected results.
 5. Run the Cohen et al. complexity-profiling pass from `docs/design.html` Section 4.3 — wait
-   for the corrected 5-language results first; the ranking it should predict may have changed.
+   for `bbj`'s corrected number first; the ranking it should predict may shift once more.
 6. Don't average results across languages into one "Phase 1 works" or "Phase 1 doesn't work"
-   conclusion — still true, and more so now that `fon`'s and `wol`'s relative standing may
-   shift again once `ibo`/`bbj` are corrected too.
+   conclusion — still true, and the corrected per-language spread (DER 0.060 to 0.391) is wide
+   enough that an average would hide more than it reveals.
+7. Update the presentation decks (`docs/PRESENTATION.md` / `docs/presentation.html`) once
+   `bbj`'s corrected number lands — still deliberately not touched, per the reasoning in
+   handoff entry (14): a full rewrite is needed given how much the story has changed twice
+   now, not a patch, and patching mid-story would mean doing it a third time.
