@@ -29,8 +29,15 @@ this machine, but does NOT assume it has GitHub access — nothing here requires
   ruff check .
   pytest
   ```
-  (from inside your worktree; the project's `.venv` should already be set up the same way as
-  the main repo — if it isn't, that's worth flagging rather than working around silently.)
+  **Your worktree does NOT have its own `.venv`** — worktrees share the main repo's git
+  history but not its virtual environment. Run these checks using the *main* repo's `.venv`
+  directly, from inside your worktree, e.g. on this machine:
+  ```
+  ../../AfriNorm/.venv/Scripts/python -m ruff check .
+  ../../AfriNorm/.venv/Scripts/python -m pytest
+  ```
+  (adjust the relative path if your worktree folder is nested differently). Don't mark a task
+  `blocked` over a missing `.venv` — this is expected, not a real blocker.
 - **Do not push to GitHub, and do not touch `development`, `staging`, or `main`.** Those are
   reviewed and merged by Claude after your work is checked, not by you directly.
 - **Do not edit `handoff/HANDOFF.md`** — that's the narrative session log Claude maintains.
