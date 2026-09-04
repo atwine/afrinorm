@@ -208,3 +208,25 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   `bbj`/`fon` are clean on both counts. Reports only — no filtering behavior changed, since
   excluding rows from a published benchmark's splits is a reproducibility decision that needs
   a human call, not a script's.
+
+### Added (diacritic precision/recall/F1 — closes the DER blind spot)
+- `compute_diacritic_precision`, `compute_diacritic_recall`, `compute_diacritic_f1` added to
+  `src/afrinorm/eval/metrics.py` (audit finding C3: `compute_der` only counts errors at
+  reference diacritic-bearing positions, so a hypothesis that adds spurious diacritics is
+  invisible to it — `compute_der(["abc"], ["ábć"])` returns `0.0`). Recall is defined as
+  exactly `1 - DER` by construction (same false-negative count, same denominator), not
+  recomputed independently, so the two can never silently drift apart. Precision counts both
+  pure over-diacritization (reference has none, hypothesis adds one) and wrong-mark
+  substitutions (reference has one diacritic, hypothesis emits a different one) as false
+  positives. `evaluate_all` now returns 10 metrics, not 7.
+- Internals refactored to support this without duplicating the alignment pass:
+  `_diacritic_errors_for_pair` → `_diacritic_stats_for_pair`, now returning a `_PairStats`
+  dataclass (tp/fp/fn/bearing/...) instead of a growing positional tuple;
+  `_corpus_diacritic_stats` now returns a dict instead of a fixed 3-tuple.
+- 5 new tests in `tests/test_metrics.py`, including a regression test asserting
+  `diacritic_recall == 1 - der` holds across a mix of correct/missing/wrong/spurious
+  diacritics, and a test reproducing the audit's exact blind-spot example.
+  `VALIDATION.md` regenerated: the no-op baseline now visibly shows
+  `diacritic_precision=1.0` / `diacritic_recall=0.0` for every language — a live
+  demonstration of the documented caveat that precision alone can be trivially perfect for a
+  hypothesis that predicts nothing, and must be read alongside recall.

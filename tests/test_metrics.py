@@ -10,6 +10,9 @@ from afrinorm.eval.metrics import (
     compute_cer,
     compute_chrf,
     compute_der,
+    compute_diacritic_f1,
+    compute_diacritic_precision,
+    compute_diacritic_recall,
     compute_skeleton_violation_rate,
     compute_wder,
     compute_wer,
@@ -90,6 +93,61 @@ def test_der_leading_orphan_combining_mark_is_not_silently_dropped():
     assert compute_der(ref, hyp) > 0.0
 
 
+def test_diacritic_precision_blind_spot_der_cannot_see():
+    # The audit finding (docs/proposed-updates.html, C3) this closes: a
+    # hypothesis that ADDS a diacritic where the reference has none scores a
+    # perfect compute_der (it only looks at reference-bearing positions), but
+    # must be caught by precision.
+    ref = ["abc"]
+    hyp = ["ábć"]
+    assert compute_der(ref, hyp) == 0.0, "DER genuinely cannot see this -- that's the bug"
+    assert compute_diacritic_precision(ref, hyp) == 0.0, "but precision must catch it"
+
+
+def test_diacritic_precision_penalizes_wrong_mark_substitution():
+    # A wrong diacritic where a correct one belongs is a false positive AND a
+    # false negative -- it should hurt precision, not just recall/DER.
+    ref = ["Ṣùgbọ́n"]  # 'o' has underdot + acute
+    hyp = ["Ṣùgbọ̀n"]  # 'o' has underdot + GRAVE instead of acute -- wrong mark
+    assert compute_der(ref, hyp) > 0.0
+    assert compute_diacritic_precision(ref, hyp) < 1.0
+
+
+def test_diacritic_recall_equals_one_minus_der():
+    # Recall is defined as exactly 1 - DER (same false-negative count, same
+    # denominator) -- this must hold across a mix of correct, missing, wrong,
+    # and spurious diacritics, not just the identical-text trivial case.
+    ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Màmá ò gbàgbọ́"]
+    hyp = ["Ṣùgbọn síbẹ̀síbẹ̀ mama ò gbagbo"]  # some dropped, one over-diacritized below
+    assert compute_diacritic_recall(ref, hyp) == pytest.approx(1.0 - compute_der(ref, hyp))
+
+    # And with a pure over-diacritization thrown in (DER unaffected, recall
+    # therefore unaffected too, precision affected instead).
+    ref2 = ["abc def"]
+    hyp2 = ["ábc déf"]
+    assert compute_diacritic_recall(ref2, hyp2) == pytest.approx(1.0 - compute_der(ref2, hyp2))
+
+
+def test_diacritic_precision_perfect_score_is_vacuous_when_hypothesis_predicts_nothing():
+    # Documented caveat in compute_diacritic_precision's docstring: a
+    # do-nothing hypothesis has zero false positives and trivially scores
+    # perfect precision -- must be read alongside recall, which is near 0 here.
+    ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀"]
+    hyp = ["Sugbon sibesibe"]  # no diacritics restored at all
+    assert compute_diacritic_precision(ref, hyp) == 1.0
+    assert compute_diacritic_recall(ref, hyp) == 0.0
+
+
+def test_diacritic_f1_combines_precision_and_recall():
+    ref = ["Ṣùgbọ́n"]
+    hyp = ["Ṣùgbọ́n"]  # identical -- perfect precision and recall
+    assert compute_diacritic_f1(ref, hyp) == 1.0
+
+    ref2 = ["Ṣùgbọ́n"]
+    hyp2 = ["Sugbon"]  # nothing restored -- precision vacuous 1.0, recall 0.0 -> F1 0.0
+    assert compute_diacritic_f1(ref2, hyp2) == 0.0
+
+
 def test_wder_identical_text_is_zero():
     ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Màmá ò gbàgbọ́"]
     assert compute_wder(ref, ref) == 0.0
@@ -158,7 +216,7 @@ def test_diacritic_marks_in_use():
     assert all(len(m) == 1 for m in marks), "each entry is one combining character"
 
 
-def test_evaluate_all_returns_all_seven_metrics():
+def test_evaluate_all_returns_all_ten_metrics():
     # 5 words, so BLEU's 4-grams actually exist -- see the short-sentence test
     # above for why a 2-word sentence would give a misleading BLEU=0 here.
     ref = ["Ṣùgbọ́n síbẹ̀síbẹ̀ Màmá ò gbàgbọ́"]
@@ -171,6 +229,9 @@ def test_evaluate_all_returns_all_seven_metrics():
         "bleu",
         "chrf",
         "skeleton_violation_rate",
+        "diacritic_precision",
+        "diacritic_recall",
+        "diacritic_f1",
     }
     # identical text -> all error rates zero, all match scores at their max
     assert result["cer"] == 0.0
@@ -180,3 +241,6 @@ def test_evaluate_all_returns_all_seven_metrics():
     assert result["bleu"] == pytest.approx(100.0)
     assert result["chrf"] == pytest.approx(100.0)
     assert result["skeleton_violation_rate"] == 0.0
+    assert result["diacritic_precision"] == 1.0
+    assert result["diacritic_recall"] == 1.0
+    assert result["diacritic_f1"] == 1.0
