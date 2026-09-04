@@ -433,9 +433,15 @@ def compute_truncation_rate(
 def evaluate_all(references: list[str], hypotheses: list[str]) -> dict[str, float]:
     """Compute the full metric suite for a batch of (reference, hypothesis) pairs."""
     diacritic_stats = _corpus_diacritic_stats(references, hypotheses)
+    # Normalized once and reused for both jiwer calls -- compute_cer/compute_wer
+    # each normalize internally too (needed when called standalone), which would
+    # otherwise mean 4 passes over these two lists instead of 2 (code review
+    # finding, staging..development).
+    normalized_refs = _normalize_for_comparison(references)
+    normalized_hyps = _normalize_for_comparison(hypotheses)
     return {
-        "cer": compute_cer(references, hypotheses),
-        "wer": compute_wer(references, hypotheses),
+        "cer": jiwer.cer(normalized_refs, normalized_hyps),
+        "wer": jiwer.wer(normalized_refs, normalized_hyps),
         "der": diacritic_stats["der"],
         "wder": diacritic_stats["wder"],
         "bleu": compute_bleu(references, hypotheses),

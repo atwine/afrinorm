@@ -187,6 +187,19 @@ artifacts; the checkpoint stays retained on Kaggle, browsable/downloadable from 
 kernel's own page whenever it's actually needed. See `scripts/kaggle/train_smoke/` for
 the pattern a real training kernel should follow.
 
+**Every `scripts/kaggle/*/*.py` entry script repeats the same ~6-line "find the
+attached `afrinorm-code` dataset, `pip install` it" block, deliberately, not by
+oversight** (code review finding, `staging..development`). A Kaggle `script`-type
+kernel only uploads and runs its one `code_file` — it cannot `import` a sibling
+`.py` file from the same local directory the way a normal package can, so this
+bootstrap logic can't be centralized into a shared module without either
+publishing it as its own separate utility-script kernel and wiring every kernel's
+`kernel_sources` to it (real extra infrastructure, not attempted here), or
+templating each script at push time. Given the constraint, the priority was
+making the duplication *correct* rather than eliminating it: it's now covered by
+the fact that `p.parent.name != "src"` detail exists identically in all 9 copies,
+and any future fix to this block needs to be hand-applied to all of them.
+
 ## More
 
 - [`docs/PRESENTATION.md`](docs/PRESENTATION.md) / [`docs/presentation.html`](docs/presentation.html)

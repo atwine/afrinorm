@@ -68,12 +68,16 @@ def main() -> None:
         train_byt5,
     )
 
-    # Recovery run: bbj/fon/ibo already completed successfully in the first attempt
-    # (real results, unaffected by the disk-space bug -- that only hit wol/yor, which
-    # ran out of space because every language's checkpoint was being kept simultaneously,
-    # now fixed below). Re-running all 5 from scratch would waste GPU quota already spent.
-    # Revert LANGUAGES_TO_TRAIN to LANGUAGES for a genuine from-scratch all-5 run.
-    LANGUAGES_TO_TRAIN = [lang for lang in LANGUAGES if lang in ("wol", "yor")]
+    # Defaults to all 5 languages, matching this script's own banner/docstring.
+    # Historical note: the run that actually produced this project's original
+    # wol/yor results was a one-off recovery after a disk-space bug (bbj/fon/ibo
+    # had already completed and were left out to avoid re-spending GPU quota) --
+    # that was a temporary hardcoded override of this line, not the default
+    # behavior. Restored to LANGUAGES here so a future rerun of this script does
+    # what it says it does instead of silently training a 2-language subset
+    # while printing "all 5 AfriADR languages" (code review finding,
+    # staging..development).
+    LANGUAGES_TO_TRAIN = LANGUAGES
 
     working_dir = Path("/kaggle/working")
     summary: dict[str, dict] = {}

@@ -33,6 +33,13 @@ N_SAMPLE_PREDICTIONS = 5
 
 # From PHASE1_TRAINING_RESULTS.md (the original max_length=256 run). No truncation
 # percentage is available for fon specifically -- see module docstring for why.
+# Caveat (code review finding, staging..development): this baseline predates
+# afrinorm.data.afriadr.normalize_unicode, which load_split now applies
+# unconditionally -- so the DER/CER delta below isn't purely a max_length effect,
+# it's also confounded by NFC normalization. Measured directly elsewhere (bbj,
+# the language most affected by NFD rows: 89.5% of rows) the normalization effect
+# alone is small (DER moved only 0.391 -> 0.386), so this is unlikely to change
+# the conclusion here, but it's an undisclosed second variable worth naming.
 PREVIOUS_RESULT = {
     "der": 0.77,
     "cer": 0.606,

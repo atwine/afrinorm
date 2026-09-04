@@ -80,17 +80,16 @@ def main() -> None:
           "script's docstring on why it isn't auto-pulled locally).")
 
     print(f"\n[5/5] Generating predictions on the {N_TEST}-example test subset and re-scoring ...")
-    trained_hyps = generate_predictions(
-        model, tokenizer, texts,
-        # Pinned explicitly, not relying on the library default: this smoke
-        # test's whole point is guarding against a still-undertrained model
-        # degenerating into repetition (see the module docstring and the
-        # cer_improved/skeleton_stayed_sane check below), and it ran when
-        # no_repeat_ngram_size=3 was still the library default. Pinning it
-        # keeps that guard even after the library default changes (code
-        # review finding, development..feature/phase1-full-training).
-        no_repeat_ngram_size=3,
-    )
+    # Relies on generate_predictions' default (no_repeat_ngram_size=0, disabled).
+    # An earlier version of this script pinned =3 to guard against an undertrained
+    # model degenerating into repetition -- but that constraint was later found
+    # (see byt5.py's own generate_predictions docstring) to suppress CORRECT output
+    # on real checkpoints by forbidding legitimate repeated byte sequences, which
+    # would give this smoke test false "not yet a clean improvement" failures for
+    # the wrong reason. Per that docstring's own guidance: if a future undertrained
+    # checkpoint reproduces real repetition, fix the training run, don't re-enable
+    # this here (code review finding, staging..development).
+    trained_hyps = generate_predictions(model, tokenizer, texts)
     after_scores = evaluate_all(refs, trained_hyps)
     for metric, value in after_scores.items():
         print(f"  {metric}: {value:.4f}")
@@ -166,7 +165,13 @@ def _is_improvement(metric: str, before: float, after: float) -> bool:
     lower_is_better = {"cer", "wer", "der", "wder"}
     if metric in lower_is_better:
         return after < before
-    if metric in {"bleu", "chrf"}:
+    # diacritic_recall is defined as exactly 1 - der (see metrics.py), so it must
+    # agree with der's verdict above, not fall through to the unconditional True
+    # below -- without this, the same false-negative count could print "WORSE or
+    # unchanged" on der's row and "better" on diacritic_recall's row in the same
+    # table (code review finding, staging..development). precision/f1 don't have
+    # der's exact mirror relationship but share the same higher-is-better polarity.
+    if metric in {"bleu", "chrf", "diacritic_precision", "diacritic_recall", "diacritic_f1"}:
         return after > before
     return True  # skeleton_violation_rate: no strong prior, don't flag either way
 

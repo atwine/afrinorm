@@ -34,6 +34,14 @@ N_SAMPLE_PREDICTIONS = 5
 
 # From PHASE1_TRAINING_RESULTS.md (the original max_length=256, no_repeat_ngram_size=3 run).
 # Printed alongside the new results for a direct before/after comparison.
+# Caveat (code review finding, staging..development): this baseline predates
+# afrinorm.data.afriadr.normalize_unicode, which load_split now applies
+# unconditionally -- so on top of the max_length/no_repeat_ngram_size changes this
+# script already isolates, the delta below is also confounded by NFC normalization.
+# Measured directly elsewhere (bbj, the language most affected by NFD rows: 89.5%
+# of rows) the normalization effect alone is small (DER moved only 0.391 -> 0.386),
+# so this is unlikely to change the conclusion here, but it's an undisclosed
+# second variable worth naming.
 PREVIOUS_RESULTS = {
     "ibo": {"der": 0.74, "cer": 0.439},
     "bbj": {"der": 0.77, "cer": 0.440},

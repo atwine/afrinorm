@@ -195,6 +195,10 @@ def generate_predictions(
     undertrained checkpoint reproduces the original looping failure, prefer
     fixing the training run over re-enabling this at the byte level.
     """
+    # model.generate() doesn't toggle module training mode itself -- explicit here
+    # so dropout stays off regardless of what state the caller's model was left in
+    # (code review finding, staging..development).
+    model.eval()
     device = next(model.parameters()).device
     predictions: list[str] = []
     for i in range(0, len(texts), batch_size):
