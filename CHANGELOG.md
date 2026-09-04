@@ -303,3 +303,8 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   the rerun returned DER 0.1497/0.0960/0.3270, matching the already-reported
   0.150/0.096/0.327 exactly. The final ranking above stands unchanged; the fix only
   guarantees correctness on any future rerun with multiple attached checkpoint sources.
+
+### Added (repo discoverability, ahead of promoting this branch)
+- README badges (Python version, PyTorch, Transformers, ByT5, Apache-2.0 license, ruff) and
+  GitHub repo topics (`python`, `pytorch`, `nlp`, `huggingface`, `byt5`, `machine-learning`,
+  `diacritics`, `low-resource-languages`, `african-languages`, `seq2seq`) for discoverability.

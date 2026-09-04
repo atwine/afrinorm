@@ -1,5 +1,12 @@
 # AfriNorm
 
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](pyproject.toml)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-ee4c2c?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Transformers](https://img.shields.io/badge/%F0%9F%A4%97%20Transformers-4.40%2B-yellow)](https://huggingface.co/docs/transformers)
+[![Model: ByT5](https://img.shields.io/badge/model-ByT5--small-8A2BE2)](https://huggingface.co/google/byt5-small)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-informational)](LICENSE)
+[![Code style: ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+
 An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.
 
 > **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 trained on all
