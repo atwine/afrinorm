@@ -1,0 +1,56 @@
+{
+  "_provenance": "Transcribed from PHASE1_TRAINING_RESULTS.md 'The decisive fix' (ibo/bbj retrain table) and CHANGELOG.md 'ibo/bbj retrained with the corrected default'. Schema matches scripts/kaggle/train_ibo_bbj_fix/train_ibo_bbj_fix.py's output ({summary, errors}). Both languages retrained from scratch with max_length=512 and no_repeat_ngram_size=0 (the corrected defaults), because their original checkpoints no longer existed and couldn't be rescored the way wol/yor/fon were. Split sizes (n_train/n_validation/n_test) are from the first run's committed artifact (results/train_all_first_run_partial.json). Metrics not separately reported in the narrative are omitted rather than estimated.",
+  "summary": {
+    "ibo": {
+      "lang": "ibo",
+      "n_train": 6998,
+      "n_validation": 1500,
+      "n_test": 1500,
+      "epochs": 5,
+      "max_length": 512,
+      "no_repeat_ngram_size": 0,
+      "before_noop": {
+        "cer": 0.098
+      },
+      "after_fix": {
+        "der": 0.060,
+        "cer": 0.015,
+        "bleu": 87.5,
+        "skeleton_violation_rate": 0.0013
+      },
+      "previous_result_original_run": {
+        "der": 0.74,
+        "cer": 0.439
+      },
+      "fraction_truncated_under_60pct": 0.0,
+      "n_truncated_under_60pct": 0,
+      "cer_improved": true
+    },
+    "bbj": {
+      "lang": "bbj",
+      "n_train": 2232,
+      "n_validation": 1133,
+      "n_test": 1430,
+      "epochs": 5,
+      "max_length": 512,
+      "no_repeat_ngram_size": 0,
+      "before_noop": {
+        "cer": 0.182
+      },
+      "after_fix": {
+        "der": 0.391,
+        "cer": 0.117,
+        "bleu": 32.7,
+        "skeleton_violation_rate": 0.034
+      },
+      "previous_result_original_run": {
+        "der": 0.77,
+        "cer": 0.440
+      },
+      "fraction_truncated_under_60pct": 0.0,
+      "n_truncated_under_60pct": 0,
+      "cer_improved": true
+    }
+  },
+  "errors": {}
+}
