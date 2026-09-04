@@ -76,6 +76,14 @@ def main() -> None:
     else:
         raise SystemExit(f"Timed out after {args.timeout_minutes} minutes. Last status: {status}")
 
+    # A status containing "error" breaks the loop above same as "complete" --
+    # without this check the script fell through to pulling output and exited
+    # 0 either way, so a crashed kernel (OOM, disk full) looked identical to a
+    # successful run to anything checking the exit code (code review finding,
+    # staging..development).
+    if "error" in (status or "").lower():
+        raise SystemExit(f"Kernel {kernel_id} ended in error: {status}")
+
     out_dir = args.kernel_dir / "output"
     out_dir.mkdir(exist_ok=True)
     pull_cmd = [sys.executable, "-m", "kaggle", "kernels", "output", kernel_id, "-p", str(out_dir)]
