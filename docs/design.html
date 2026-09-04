@@ -428,9 +428,9 @@ eval_metrics: [cer, wer, der, wder, chrf]
             <p>AfriADR's inputs are synthetic (diacritics mechanically stripped from clean text), not the partially-diacritized, code-switched, typo-laden text a real user types. Náplava et al. hand-checked their model's "errors" on real Czech text and found ~44% weren't errors at all — plausible variants or corrections of a flawed reference. The same could easily be true of a meaningful share of the 53%+ DER reported here.</p>
             <p class="why"><b>Why this belongs in the write-up, not just the risk list:</b> the native-speaker pass added to this phase's action list isn't just due diligence — it may materially change how the headline numbers should be read, and a paper that reports automatic metrics without checking this is exactly what got called out in every comparable published system (Section 8).</p>
           </div>
-          <div class="suggestion">
-            <div class="stag"><span class="sev">minor</span> One relevant paper missing from the complexity-profiling citation</div>
-            <p>Cohen et al. (2026) is the right complexity framework, but Chen et al. (2024) already proposed diacritic-complexity metrics and validated them on 36 African languages while studying diacritization jointly with machine translation — not currently in Section 9's source list.</p>
+          <div class="suggestion added-ok">
+            <div class="stag"><span class="sev">done</span> One relevant paper missing from the complexity-profiling citation — added</div>
+            <p><s>Cohen et al. (2026) is the right complexity framework, but Chen et al. (2024) already proposed diacritic-complexity metrics and validated them on 36 African languages while studying diacritization jointly with machine translation — not currently in Section 9's source list.</s> <b>Done</b>: Chen et al. (2024) added to Section 9's source list, next to the Cohen et al. (2026) citation it complements — <a href="https://aclanthology.org/2024.naacl-long.420/" target="_blank" rel="noopener">Chen et al., 2024 — Interplay of Machine Translation, Diacritics, and Diacritization (NAACL 2024)</a>. Same topic (diacritic-complexity metrics), closest prior work to this exact analysis.</p>
             <p class="why"><b>Why:</b> it's the closest prior work to this exact analysis and needs to be cited and compared against, not discovered by a reviewer.</p>
           </div>
         </div>
@@ -476,6 +476,7 @@ eval_metrics: [cer, wer, der, wder, chrf]
         <a href="https://consensus.app/papers/details/b072f0d3592753658553bc2712f096d1/?utm_source=claude_desktop" target="_blank" rel="noopener">Malik et al., 2026 — Koshur Diacritizer</a> ·
         <a href="https://consensus.app/papers/details/8ac78f257d6a5705a65301699859f1e0/?utm_source=claude_desktop" target="_blank" rel="noopener">Ayoola et al., 2026 — Automatic Diacritization Models for Yorùbá</a> ·
         <a href="https://consensus.app/papers/details/ee93015e43225697a72335ea755c32ca/?utm_source=claude_desktop" target="_blank" rel="noopener">Cohen et al., 2026 — The Degree of Language Diacriticity and Its Effect on Tasks</a> ·
+        <a href="https://aclanthology.org/2024.naacl-long.420/" target="_blank" rel="noopener">Chen et al., 2024 — Interplay of Machine Translation, Diacritics, and Diacritization</a> ·
         <a href="https://consensus.app/papers/details/f66296db2f545da38cbd2e2e6bef14b6/?utm_source=claude_desktop" target="_blank" rel="noopener">K et al., 2024 — Advocating CER for Multilingual ASR Evaluation</a> ·
         <a href="https://consensus.app/papers/details/ef9399ecc14b554eb4b70d5e26af7fca/?utm_source=claude_desktop" target="_blank" rel="noopener">Reasat et al., 2023 — Unicode Normalization and Grapheme Parsing of Indic Languages</a> ·
         <a href="https://consensus.app/papers/details/28797a61751e59b587c5da2758f5f3fd/?utm_source=claude_desktop" target="_blank" rel="noopener">Nekoto et al., 2020 — Participatory Research for Low-resourced MT</a> ·
