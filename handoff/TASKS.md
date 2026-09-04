@@ -34,7 +34,7 @@ Claude's review) · `in review` (Claude is reviewing/fixing) · `merged` (landed
 
 | ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
 |---|---|---|---|---|---|---|---|
-| T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | — | — | unassigned | | not yet written |
+| T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | Devin | `../afrinorm-worktrees/devin-t6-metric-strictness-caveat` on branch `agent/devin/t6-metric-strictness-caveat` | assigned | | [tasks/t6-metric-strictness-caveat.md](tasks/t6-metric-strictness-caveat.md) |
 
 ## Tier 3 — needs Kaggle GPU and/or an LLM API — bottom of the list, deferred until the workflow is proven
 
