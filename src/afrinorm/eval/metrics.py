@@ -152,14 +152,29 @@ def diacritic_marks_in_use(texts: list[str]) -> list[str]:
     return sorted(marks)
 
 
+def _normalize_for_comparison(texts: list[str]) -> list[str]:
+    """NFC-normalize a batch of strings before a plain string/character-diff
+    comparison. `compute_der`/`compute_wder`/the diacritic precision family are
+    self-protecting against mixed Unicode normalization forms (`_to_letter_units`
+    always NFD-decomposes its input internally), but `jiwer`'s CER/WER do plain
+    character/word comparison with no normalization step of its own — confirmed
+    by reading jiwer's source (code review finding, development..feature/phase1-full-training).
+    References are already NFC-normalized at the data-loading layer
+    (`afrinorm.data.afriadr.normalize_unicode`), but a model's byte-level decoder
+    output (`afrinorm.models.byt5.generate_predictions`) has no such guarantee,
+    so normalizing here too keeps CER/WER correct regardless of the caller.
+    """
+    return [unicodedata.normalize("NFC", t) for t in texts]
+
+
 def compute_cer(references: list[str], hypotheses: list[str]) -> float:
     """Character error rate over a corpus (jiwer), as a fraction in [0, 1]."""
-    return jiwer.cer(references, hypotheses)
+    return jiwer.cer(_normalize_for_comparison(references), _normalize_for_comparison(hypotheses))
 
 
 def compute_wer(references: list[str], hypotheses: list[str]) -> float:
     """Word error rate over a corpus (jiwer), as a fraction in [0, 1]."""
-    return jiwer.wer(references, hypotheses)
+    return jiwer.wer(_normalize_for_comparison(references), _normalize_for_comparison(hypotheses))
 
 
 def compute_bleu(references: list[str], hypotheses: list[str]) -> float:
@@ -206,9 +221,12 @@ def _diacritic_stats_for_pair(ref: str, hyp: str) -> _PairStats:
     for word_idx, idxs in enumerate(ref_words):
         for i in idxs:
             ref_word_of_index[i] = word_idx
-    n_bearing_words = sum(
-        1 for idxs in ref_words if any(ref_units[i].has_diacritic for i in idxs)
-    )
+    bearing_word_indices = {
+        word_idx
+        for word_idx, idxs in enumerate(ref_words)
+        if any(ref_units[i].has_diacritic for i in idxs)
+    }
+    n_bearing_words = len(bearing_word_indices)
 
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
@@ -230,6 +248,20 @@ def _diacritic_stats_for_pair(ref: str, hyp: str) -> _PairStats:
                             error_word_indices.add(ref_word_of_index[ri])
                 elif h_unit.has_diacritic:
                     fp += 1  # over-diacritization: reference carries none here
+                    # Code review fix: this word may already be a "bearing word"
+                    # (it has a diacritic elsewhere) that WDER's denominator
+                    # counts -- if so, a spurious diacritic here means it no
+                    # longer "fully matches" and must be counted as a WDER
+                    # error too, not just a corpus-level false positive. Guard
+                    # on bearing_word_indices, not just "in this word", since a
+                    # word with zero reference diacritics isn't in WDER's
+                    # denominator at all -- flagging it here would inflate the
+                    # numerator without a matching denominator entry.
+                    if (
+                        ri in ref_word_of_index
+                        and ref_word_of_index[ri] in bearing_word_indices
+                    ):
+                        error_word_indices.add(ref_word_of_index[ri])
         else:
             # replace / delete / insert — base letters themselves diverged.
             # Every reference position in this span that carries a diacritic
@@ -317,6 +349,12 @@ def compute_wder(references: list[str], hypotheses: list[str]) -> float:
     """Word-level diacritic error rate: fraction of diacritic-bearing words (i.e.
     words containing at least one diacritic in the reference) where the hypothesis
     doesn't fully match the reference's diacritics, across the corpus.
+
+    A word counts as an error both when the hypothesis gets a reference
+    diacritic wrong/missing AND when it adds a spurious diacritic elsewhere in
+    an otherwise-correct bearing word (code review fix: the latter case used to
+    be silently excluded from the word-level count, even though it's counted
+    at the corpus level by `compute_diacritic_precision`).
     """
     return _corpus_diacritic_stats(references, hypotheses)["wder"]
 
@@ -341,6 +379,13 @@ def compute_diacritic_precision(references: list[str], hypotheses: list[str]) ->
     positives is trivially true) — read this only alongside
     `compute_diacritic_recall`, which would be near 0.0 in that same case, or a
     useless "does nothing" hypothesis reads as perfect precision.
+
+    Inherits the same base-letter-alignment limitation DER/WDER have (module
+    docstring KNOWN LIMITATION): a skeleton violation counts every
+    diacritic-bearing hypothesis unit in its unaligned span as a false
+    positive too, so a low score here can reflect base-letter misalignment
+    rather than genuine diacritic mistakes. Read `skeleton_violation_rate`
+    alongside this, the same way you would alongside DER.
     """
     return _corpus_diacritic_stats(references, hypotheses)["diacritic_precision"]
 
@@ -357,8 +402,32 @@ def compute_diacritic_recall(references: list[str], hypotheses: list[str]) -> fl
 def compute_diacritic_f1(references: list[str], hypotheses: list[str]) -> float:
     """Harmonic mean of `compute_diacritic_precision` and `compute_diacritic_recall`.
     0.0 if both are 0.0 (nothing correct, nothing to reconcile).
+
+    Inherits `compute_diacritic_precision`'s skeleton-violation caveat via its
+    precision component — read `skeleton_violation_rate` alongside this too.
     """
     return _corpus_diacritic_stats(references, hypotheses)["diacritic_f1"]
+
+
+def compute_truncation_rate(
+    references: list[str], hypotheses: list[str], threshold: float = 0.6
+) -> float:
+    """Fraction of hypotheses shorter than `threshold` times their reference's
+    character length -- a real diagnostic (not just a defensive metric), first
+    used to catch a `max_length` truncation bug that was reproducing itself
+    across several one-off Kaggle scripts as a hand-copied inline expression
+    (code review finding, development..feature/phase1-full-training) before
+    being centralized here. Returns 0.0 if there are no hypotheses at all,
+    matching every other `compute_*` function's empty-input convention rather
+    than raising `ZeroDivisionError`.
+    """
+    _check_same_length(references, hypotheses)
+    if not hypotheses:
+        return 0.0
+    n_truncated = sum(
+        1 for hyp, ref in zip(hypotheses, references) if len(hyp) < threshold * len(ref)
+    )
+    return n_truncated / len(hypotheses)
 
 
 def evaluate_all(references: list[str], hypotheses: list[str]) -> dict[str, float]:

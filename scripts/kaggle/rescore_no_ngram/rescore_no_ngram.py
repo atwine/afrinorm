@@ -29,24 +29,60 @@ import torch
 
 # Already-documented numbers for each language's current best checkpoint, for a
 # direct before/after comparison in this kernel's own output (no need to cross-
-# reference multiple files afterward).
+# reference multiple files afterward). "source_kernel_slug" names which of this
+# kernel's 3 attached kernel_sources should provide the checkpoint -- see
+# select_checkpoint() below: with 3 sources attached and both the original
+# atwine/afrinorm-train and a language-specific "-fix" source able to mount a
+# same-named `<lang>/final` directory, picking "whichever rglob finds first"
+# is not safe (code review finding, development..feature/phase1-full-training).
 LANGUAGE_CONFIG = {
     "wol": {
         "max_length": 256,
+        "source_kernel_slug": "afrinorm-train",
         "previous": {"der": 0.3359223300970874, "cer": 0.18488138764138182,
                      "fraction_truncated_under_60pct": 0.046},
     },
     "yor": {
         "max_length": 512,
+        "source_kernel_slug": "afrinorm-train-yor-fix",
         "previous": {"der": 0.5264761194261823, "cer": 0.3312006108387073,
                      "fraction_truncated_under_60pct": 0.03273427471116817},
     },
     "fon": {
         "max_length": 512,
+        "source_kernel_slug": "afrinorm-train-fon-fix",
         "previous": {"der": 0.7435215239716916, "cer": 0.5640027720536603,
                      "fraction_truncated_under_60pct": 0.5009499683343889},
     },
 }
+
+
+def select_checkpoint(input_root: Path, lang: str, expected_source_slug: str) -> Path | None:
+    """Pick the `<lang>/final` checkpoint mounted from the kernel source we
+    actually expect for this language, not just whichever `rglob` enumerates
+    first. `Path.rglob` gives no ordering guarantee, and with 3 kernel_sources
+    attached (the original training run plus 2 language-specific "-fix" reruns),
+    more than one of them can mount a same-named `<lang>/final` directory --
+    `[0]` on the unordered result could silently pick the stale checkpoint
+    while still generating with the *new* max_length, a checkpoint/config
+    mismatch that would go completely unnoticed (code review finding,
+    development..feature/phase1-full-training). Sorted for determinism; prefers
+    a path containing the expected source's kernel slug, and falls back to the
+    first sorted candidate with a loud warning rather than guessing silently.
+    """
+    all_candidates = sorted(
+        (p for p in input_root.rglob(f"{lang}/final") if p.is_dir()), key=str
+    )
+    if not all_candidates:
+        return None
+    matching_expected = [p for p in all_candidates if expected_source_slug in p.parts]
+    if matching_expected:
+        return matching_expected[0]
+    print(f"  WARNING: no checkpoint for {lang} matched the expected source "
+          f"'{expected_source_slug}'; found {len(all_candidates)} candidate(s) "
+          f"from other source(s) instead: {all_candidates}. Using the first "
+          f"(sorted deterministically) -- verify this is the intended checkpoint.")
+    return all_candidates[0]
 
 
 def main() -> None:
@@ -65,7 +101,7 @@ def main() -> None:
     print("OK: package installed.")
 
     from afrinorm.data.afriadr import load_split
-    from afrinorm.eval.metrics import evaluate_all
+    from afrinorm.eval.metrics import compute_truncation_rate, evaluate_all
     from afrinorm.models.byt5 import generate_predictions, load_model_and_tokenizer
 
     working_dir = Path("/kaggle/working")
@@ -76,11 +112,10 @@ def main() -> None:
         print(f"Language: {lang}  (max_length={cfg['max_length']})")
         print("=" * 60)
 
-        checkpoint_candidates = [p for p in input_root.rglob(f"{lang}/final") if p.is_dir()]
-        if not checkpoint_candidates:
+        checkpoint_dir = select_checkpoint(input_root, lang, cfg["source_kernel_slug"])
+        if checkpoint_dir is None:
             print(f"  SKIP: no saved checkpoint found for {lang} under /kaggle/input")
             continue
-        checkpoint_dir = checkpoint_candidates[0]
         print(f"  Loading checkpoint from {checkpoint_dir}")
         model, tokenizer = load_model_and_tokenizer(str(checkpoint_dir))
         if torch.cuda.is_available():
@@ -97,8 +132,8 @@ def main() -> None:
         )
 
         scores = evaluate_all(refs, hyps)
-        n_truncated = sum(1 for h, r in zip(hyps, refs) if len(h) < 0.6 * len(r))
-        fraction_truncated = n_truncated / len(hyps)
+        fraction_truncated = compute_truncation_rate(refs, hyps)
+        n_truncated = round(fraction_truncated * len(hyps))
 
         prev = cfg["previous"]
         result = {

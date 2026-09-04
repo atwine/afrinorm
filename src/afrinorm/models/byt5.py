@@ -13,6 +13,8 @@ ablation via `model_name` for languages with more data.
 
 from __future__ import annotations
 
+import shutil
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -146,6 +148,27 @@ def train_byt5(
     return trainer.model, tokenizer, final_dir
 
 
+def cleanup_intermediate_checkpoints(final_dir: Path) -> list[Path]:
+    """Remove Trainer's intermediate `checkpoint-N` saves next to `final_dir`,
+    keeping only the final export. `Seq2SeqTrainer`'s own intermediate
+    checkpoints (needed during training for `load_best_model_at_end`) are
+    redundant with `final_dir` once training finishes and roughly double the
+    on-disk footprint per language -- this caused a real Kaggle disk-quota
+    exhaustion mid-run once (see CHANGELOG.md): one language's checkpoint
+    write got corrupted, another failed outright with "No space left on
+    device". Centralized here (code review finding, development..
+    feature/phase1-full-training) after this exact cleanup was found
+    copy-pasted across 5 separate Kaggle training scripts. Returns the list
+    of directories removed, for callers that want to log/print them.
+    """
+    removed = []
+    for sibling in final_dir.parent.glob("checkpoint-*"):
+        if sibling.is_dir():
+            shutil.rmtree(sibling)
+            removed.append(sibling)
+    return removed
+
+
 def generate_predictions(
     model: PreTrainedModel,
     tokenizer: PreTrainedTokenizerBase,
@@ -182,5 +205,12 @@ def generate_predictions(
         output_ids = model.generate(
             **inputs, max_length=max_length, no_repeat_ngram_size=no_repeat_ngram_size
         )
-        predictions.extend(tokenizer.batch_decode(output_ids, skip_special_tokens=True))
+        decoded = tokenizer.batch_decode(output_ids, skip_special_tokens=True)
+        # NFC-normalize: the decoder's byte-level output has no normalization
+        # guarantee, but references are always NFC (afrinorm.data.afriadr.
+        # normalize_unicode) -- without this, jiwer's CER/WER (plain string
+        # comparison, no normalization of its own) can score a spurious
+        # character-level diff between visually-identical text (code review
+        # finding, development..feature/phase1-full-training).
+        predictions.extend(unicodedata.normalize("NFC", text) for text in decoded)
     return predictions

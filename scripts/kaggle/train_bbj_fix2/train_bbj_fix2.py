@@ -19,7 +19,6 @@ for clarity) so the two runs isolate the normalization fix's effect alone.
 
 import inspect
 import json
-import shutil
 import subprocess
 import sys
 import time
@@ -63,8 +62,13 @@ def main() -> None:
 
     from afrinorm.data import afriadr as afriadr_module
     from afrinorm.data.afriadr import load_split
-    from afrinorm.eval.metrics import evaluate_all
-    from afrinorm.models.byt5 import TrainConfig, generate_predictions, train_byt5
+    from afrinorm.eval.metrics import compute_truncation_rate, evaluate_all
+    from afrinorm.models.byt5 import (
+        TrainConfig,
+        cleanup_intermediate_checkpoints,
+        generate_predictions,
+        train_byt5,
+    )
 
     # Sanity check: confirm the installed package actually normalizes, so a
     # stale code-dataset push doesn't silently waste this entire run.
@@ -105,11 +109,8 @@ def main() -> None:
     model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
     print(f"Trained. Checkpoint at {checkpoint_dir} (stays on Kaggle).")
 
-    lang_output_dir = checkpoint_dir.parent
-    for sibling in lang_output_dir.glob("checkpoint-*"):
-        if sibling.is_dir():
-            shutil.rmtree(sibling)
-            print(f"Removed intermediate checkpoint {sibling} (redundant with final/).")
+    for removed in cleanup_intermediate_checkpoints(checkpoint_dir):
+        print(f"Removed intermediate checkpoint {removed} (redundant with final/).")
 
     print(f"\nGenerating predictions on {len(test_examples)} test examples "
           f"(max_length={MAX_LENGTH}, no_repeat_ngram_size=0) ...")
@@ -121,8 +122,8 @@ def main() -> None:
     for metric, value in after_scores.items():
         print(f"  {metric}: {value:.4f}")
 
-    n_truncated = sum(1 for h, r in zip(hyps, refs) if len(h) < 0.6 * len(r))
-    fraction_truncated = n_truncated / len(hyps)
+    fraction_truncated = compute_truncation_rate(refs, hyps)
+    n_truncated = round(fraction_truncated * len(hyps))
     cer_improved = after_scores["cer"] < before_scores["cer"]
     elapsed_minutes = (time.time() - lang_start) / 60
 

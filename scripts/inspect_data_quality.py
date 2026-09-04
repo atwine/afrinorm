@@ -80,8 +80,10 @@ def main() -> None:
         # 1. Token length distribution + outliers, on targets (what generation
         # must produce -- the same quantity that drove the max_length fixes).
         all_examples = [(split, ex) for split, exs in splits.items() for ex in exs]
+        batch_input_ids = tokenizer([ex.target for _, ex in all_examples])["input_ids"]
         token_lengths = [
-            (split, ex, len(tokenizer(ex.target)["input_ids"])) for split, ex in all_examples
+            (split, ex, len(ids))
+            for (split, ex), ids in zip(all_examples, batch_input_ids)
         ]
         lengths = sorted(tok_len for _, _, tok_len in token_lengths)
         p50, p95, p99 = percentile(lengths, 0.50), percentile(lengths, 0.95), percentile(lengths, 0.99)

@@ -26,7 +26,6 @@ Design decisions, and why:
 """
 
 import json
-import shutil
 import subprocess
 import sys
 import time
@@ -62,7 +61,12 @@ def main() -> None:
 
     from afrinorm.data.afriadr import LANGUAGES, load_split
     from afrinorm.eval.metrics import evaluate_all
-    from afrinorm.models.byt5 import TrainConfig, generate_predictions, train_byt5
+    from afrinorm.models.byt5 import (
+        TrainConfig,
+        cleanup_intermediate_checkpoints,
+        generate_predictions,
+        train_byt5,
+    )
 
     # Recovery run: bbj/fon/ibo already completed successfully in the first attempt
     # (real results, unaffected by the disk-space bug -- that only hit wol/yor, which
@@ -116,11 +120,8 @@ def main() -> None:
             # "No space left on device"). Removing them keeps only the one checkpoint per
             # language worth keeping, without abandoning "checkpoints stay on Kaggle for
             # later retrieval" -- that still applies to each language's final/ directory.
-            lang_output_dir = checkpoint_dir.parent
-            for sibling in lang_output_dir.glob("checkpoint-*"):
-                if sibling.is_dir():
-                    shutil.rmtree(sibling)
-                    print(f"  Removed intermediate checkpoint {sibling} (redundant with final/).")
+            for removed in cleanup_intermediate_checkpoints(checkpoint_dir):
+                print(f"  Removed intermediate checkpoint {removed} (redundant with final/).")
 
             print(f"  Generating predictions on {len(test_examples)} test examples ...")
             hyps = generate_predictions(model, tokenizer, texts)

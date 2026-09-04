@@ -17,7 +17,6 @@ see CHANGELOG.md). Being conservative here costs a bit of speed, not correctness
 """
 
 import json
-import shutil
 import subprocess
 import sys
 import time
@@ -55,8 +54,13 @@ def main() -> None:
     print("OK: package installed.")
 
     from afrinorm.data.afriadr import load_split
-    from afrinorm.eval.metrics import evaluate_all
-    from afrinorm.models.byt5 import TrainConfig, generate_predictions, train_byt5
+    from afrinorm.eval.metrics import compute_truncation_rate, evaluate_all
+    from afrinorm.models.byt5 import (
+        TrainConfig,
+        cleanup_intermediate_checkpoints,
+        generate_predictions,
+        train_byt5,
+    )
 
     lang = "yor"
     working_dir = Path("/kaggle/working")
@@ -88,25 +92,29 @@ def main() -> None:
     model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
     print(f"Trained. Checkpoint at {checkpoint_dir} (stays on Kaggle).")
 
-    # Same reasoning as scripts/kaggle/train/train_all.py: Trainer's intermediate
-    # checkpoint-N saves are redundant with final/ once training finishes.
-    lang_output_dir = checkpoint_dir.parent
-    for sibling in lang_output_dir.glob("checkpoint-*"):
-        if sibling.is_dir():
-            shutil.rmtree(sibling)
-            print(f"Removed intermediate checkpoint {sibling} (redundant with final/).")
+    for removed in cleanup_intermediate_checkpoints(checkpoint_dir):
+        print(f"Removed intermediate checkpoint {removed} (redundant with final/).")
 
     print(f"\nGenerating predictions on {len(test_examples)} test examples "
           f"(max_length={MAX_LENGTH}) ...")
     hyps = generate_predictions(
-        model, tokenizer, texts, max_length=MAX_LENGTH, batch_size=GENERATE_BATCH_SIZE
+        model, tokenizer, texts,
+        max_length=MAX_LENGTH, batch_size=GENERATE_BATCH_SIZE,
+        # Pinned explicitly, not relying on the library default: this script
+        # ran when the default was still 3, and its PREVIOUS_RESULT baseline
+        # above was measured under that value. Pinning it means this script
+        # stays correct (keeps isolating only max_length) even after the
+        # library default changes -- the exact fragility a code review found
+        # here (development..feature/phase1-full-training): a future default
+        # change would otherwise silently confound this before/after comparison.
+        no_repeat_ngram_size=3,
     )
     after_scores = evaluate_all(refs, hyps)
     for metric, value in after_scores.items():
         print(f"  {metric}: {value:.4f}")
 
-    n_truncated = sum(1 for h, r in zip(hyps, refs) if len(h) < 0.6 * len(r))
-    fraction_truncated = n_truncated / len(hyps)
+    fraction_truncated = compute_truncation_rate(refs, hyps)
+    n_truncated = round(fraction_truncated * len(hyps))
 
     elapsed_minutes = (time.time() - lang_start) / 60
     cer_improved = after_scores["cer"] < before_scores["cer"]

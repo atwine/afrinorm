@@ -80,7 +80,17 @@ def main() -> None:
           "script's docstring on why it isn't auto-pulled locally).")
 
     print(f"\n[5/5] Generating predictions on the {N_TEST}-example test subset and re-scoring ...")
-    trained_hyps = generate_predictions(model, tokenizer, texts)
+    trained_hyps = generate_predictions(
+        model, tokenizer, texts,
+        # Pinned explicitly, not relying on the library default: this smoke
+        # test's whole point is guarding against a still-undertrained model
+        # degenerating into repetition (see the module docstring and the
+        # cer_improved/skeleton_stayed_sane check below), and it ran when
+        # no_repeat_ngram_size=3 was still the library default. Pinning it
+        # keeps that guard even after the library default changes (code
+        # review finding, development..feature/phase1-full-training).
+        no_repeat_ngram_size=3,
+    )
     after_scores = evaluate_all(refs, trained_hyps)
     for metric, value in after_scores.items():
         print(f"  {metric}: {value:.4f}")

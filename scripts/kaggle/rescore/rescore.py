@@ -38,7 +38,12 @@ def main() -> None:
     print("OK: package installed.")
 
     from afrinorm.data.afriadr import load_split
-    from afrinorm.eval.metrics import _to_letter_units, compute_der, evaluate_all
+    from afrinorm.eval.metrics import (
+        _to_letter_units,
+        compute_der,
+        compute_truncation_rate,
+        evaluate_all,
+    )
     from afrinorm.models.byt5 import generate_predictions, load_model_and_tokenizer
 
     def casefold_der(refs: list[str], hyps: list[str]) -> float:
@@ -97,7 +102,8 @@ def main() -> None:
         ci_der = casefold_der(refs, hyps)
         relative_drop = (1 - ci_der / scores["der"]) if scores["der"] else 0.0
 
-        n_truncated = sum(1 for h, r in zip(hyps, refs) if len(h) < 0.6 * len(r))
+        fraction_truncated_60 = compute_truncation_rate(refs, hyps)
+        n_truncated = round(fraction_truncated_60 * len(hyps))
 
         total_case_only = 0
         total_real = 0
@@ -119,7 +125,7 @@ def main() -> None:
             "diacritic_error_positions_real_divergence": total_real,
             "case_only_fraction_of_error_positions": case_only_fraction,
             "n_hypotheses_under_60pct_of_reference_length": n_truncated,
-            "fraction_hypotheses_under_60pct_of_reference_length": n_truncated / len(hyps),
+            "fraction_hypotheses_under_60pct_of_reference_length": fraction_truncated_60,
             "full_scores": scores,
         }
         results[lang] = result
@@ -131,7 +137,7 @@ def main() -> None:
               f"{total_case_only} case-only ({100 * case_only_fraction:.1f}%), "
               f"{total_real} real divergence")
         print(f"  Hypotheses under 60% of reference length (likely truncated): "
-              f"{n_truncated}/{len(hyps)} ({100 * n_truncated / len(hyps):.1f}%)")
+              f"{n_truncated}/{len(hyps)} ({100 * fraction_truncated_60:.1f}%)")
 
         out_path = working_dir / "rescore_results.json"
         out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
