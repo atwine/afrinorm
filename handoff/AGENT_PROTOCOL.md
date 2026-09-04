@@ -31,13 +31,22 @@ this machine, but does NOT assume it has GitHub access — nothing here requires
   ```
   **Your worktree does NOT have its own `.venv`** — worktrees share the main repo's git
   history but not its virtual environment. Run these checks using the *main* repo's `.venv`
-  directly, from inside your worktree, e.g. on this machine:
+  directly, from inside your worktree. Don't mark a task `blocked` over a missing `.venv` —
+  this is expected, not a real blocker.
+
+  **If your task touches anything under `src/` (not just docs/tests): plain `ruff check .`
+  is fine, but `pytest` needs one more thing.** The main repo's `.venv` has `afrinorm`
+  installed in *editable* mode, which resolves `import afrinorm` to the **main repo's**
+  `src/`, not your worktree's copy — so running `pytest` naively from your worktree silently
+  tests the wrong code (it won't even see your own changes). Set `PYTHONPATH` to your
+  worktree's own `src/` first so your copy takes priority:
   ```
-  ../../AfriNorm/.venv/Scripts/python -m ruff check .
-  ../../AfriNorm/.venv/Scripts/python -m pytest
+  PYTHONPATH=src ../../AfriNorm/.venv/Scripts/python -m ruff check .
+  PYTHONPATH=src ../../AfriNorm/.venv/Scripts/python -m pytest
   ```
-  (adjust the relative path if your worktree folder is nested differently). Don't mark a task
-  `blocked` over a missing `.venv` — this is expected, not a real blocker.
+  (adjust the relative path if your worktree folder is nested differently). If you don't do
+  this for a `src/`-touching task, your test run doesn't mean what it looks like it means —
+  confirmed the hard way (code review finding, first real multi-agent run).
 - **Do not push to GitHub, and do not touch `development`, `staging`, or `main`.** Those are
   reviewed and merged by Claude after your work is checked, not by you directly.
 - **Do not edit `handoff/HANDOFF.md`** — that's the narrative session log Claude maintains.
@@ -51,7 +60,9 @@ this machine, but does NOT assume it has GitHub access — nothing here requires
    sentence in a new `Report` column if the table doesn't already have one, describing what
    you did or what's blocking you.
 3. Commit that single-row change from the **main repo directory**, not your worktree, with a
-   message like `TASKS: mark T4 done (devin)`.
+   message like `TASKS: mark T4 done (devin)`. Keep this commit small and fast (just your row)
+   — the main repo directory is shared with Claude, who may be mid-review/mid-merge there at
+   the same moment; a slow or broad commit risks tangling with that.
 4. Stop there. Don't merge your own branch into anything — that's the review step, and it
    happens next, done by Claude.
 
