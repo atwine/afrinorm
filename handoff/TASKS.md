@@ -47,7 +47,7 @@ finite GPU quota, and this project has already made (and documented) real mistak
 
 | ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Notes |
 |---|---|---|---|---|---|---|---|
-| T7 | Redo `max_length`/truncation/case-artifact diagnostics on the **validation** split, not test | hard (Kaggle) | — | — | unassigned | | Needs an inference-only Kaggle kernel against saved checkpoints. |
+| T7 | Redo `max_length`/truncation/case-artifact diagnostics on the **validation** split, not test | hard (Kaggle) | Devin (script only — see `TIER3_PROTOCOL.md`) | `../afrinorm-worktrees/devin-t7-validation-split-diagnostics` on branch `agent/devin/t7-validation-split-diagnostics` | assigned | | [tasks/t7-validation-split-diagnostics.md](tasks/t7-validation-split-diagnostics.md) |
 | T8 | Train BiLSTM-CRF baseline; run one zero-shot LLM baseline; reproduce Ayoola et al.'s published number | hard (Kaggle + LLM API) | — | — | unassigned | | Already tracked as [GitHub issue #5](https://github.com/atwine/afrinorm/issues/5). |
 | T9 | Re-run all 5 languages with 3 seeds each, report mean ± std; switch `metric_for_best_model` to DER/CER | hard (Kaggle, heavy) | — | — | unassigned | | 15 training runs total. |
 | T10 | Phase 2: extend to 4-6 more languages (data prep + training) | hard (Kaggle) | — | — | unassigned | | Design doc flags per-language data prep as cleanly parallelizable across agents once this workflow is trusted. |
