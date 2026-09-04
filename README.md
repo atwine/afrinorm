@@ -172,6 +172,12 @@ Training runs on Kaggle rather than requiring the team's A100s to be reconfigure
 5. On Windows, run with `PYTHONUTF8=1` set — the `kaggle` CLI's own file-writing hits the
    same cp1252 console-encoding issue as `scripts/inspect_afriadr.py` otherwise.
 
+To reproduce a past run against a known environment instead of whatever PyPI
+serves on the day, [`requirements-kaggle.txt`](requirements-kaggle.txt) pins the
+same dependency set as `pyproject.toml`'s `dependencies` + `kaggle` extra to
+exact versions. (Caveat: those pins are the declared minimums, not versions
+captured from a real Kaggle `pip freeze` — see the file's header comment.)
+
 **Kernels default to whatever GPU Kaggle assigns**, which can be a Tesla P100 —
 found the hard way that Kaggle's current default image ships a PyTorch build that no
 longer supports the P100's compute capability (sm_60), so `torch.cuda.is_available()`
@@ -213,6 +219,9 @@ and any future fix to this block needs to be hand-applied to all of them.
 - [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) — the real full-dataset results,
   all 5 languages, including a corrected hypothesis and a finding that connects a recurring
   artifact to the metric numbers themselves.
+- [`results/`](results/) — the same per-run numbers as machine-readable JSON (one file per
+  training/rescoring run), so the headline results are reproducible from the repo rather than
+  only from Kaggle kernel pages. See [`results/README.md`](results/README.md).
 - [COMPLEXITY_PROFILE.md](COMPLEXITY_PROFILE.md) — why Igbo is the strongest language and
   Ghomálá' the weakest, using a published diacritic-complexity framework rather than guessing.
 - [CHANGELOG.md](CHANGELOG.md) — what's shipped, in order.
