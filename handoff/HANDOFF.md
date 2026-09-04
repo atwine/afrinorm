@@ -9,6 +9,70 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (19) — Claude (Claude Code) — merged to development, second review, promoting to staging
+
+**Branch:** `development` (this entry documents the promotion itself, not a feature branch).
+
+**What changed:**
+- PR #2 (`feature/phase1-full-training` → `development`) merged with the user's explicit
+  go-ahead — everything from entry (18) landed on `development`.
+- Per the user's ask for "a code review" before `development` → `staging`, ran a second,
+  independent review pass — this time scoped to the full `staging..development` diff (42
+  commits), not just the feature branch's own diff, since `development` was already ahead of
+  `staging` by ~11 older commits (Kaggle GPU infra, presentation deck, README plug-in guide)
+  that predated the feature branch and had never been reviewed. 8 finder angles at medium
+  effort, 8 findings survived verification, 1 candidate (a suspected checkpoint-selection bug
+  in `scripts/kaggle/rescore/rescore.py`) was REFUTED by checking its `kernel-metadata.json`
+  directly — confirmed only one `kernel_source` is attached there, so no ambiguity exists
+  (unlike `rescore_no_ngram.py`, which genuinely had 3 sources and needed the entry-(18) fix).
+- All 8 findings fixed in PR #3 (`fix/pre-staging-review-findings` → `development`), merged
+  with the user's go-ahead. Most severe: `scripts/kaggle/train/train_all.py` was hardcoded to
+  only train `wol`/`yor` despite its own banner claiming "all 5 AfriADR languages" — a
+  leftover from a disk-space recovery run, restored to all 5 as the default (nothing already
+  reported was affected — those numbers came from the dedicated `*_fix` scripts, not this
+  one). Also fixed: `run_kernel.py` exiting 0 on a genuine kernel error, a self-contradicting
+  improvement table in `train_smoke.py` (`der` says worse, `diacritic_recall` — its exact
+  mirror — said better for the same run), `train_smoke.py`'s `no_repeat_ngram_size=3` pin
+  directly contradicting the guidance later written into `generate_predictions`' own
+  docstring (removed), an undisclosed Unicode-normalization confound in the `yor`/`fon`/`ibo`
+  fix scripts' hardcoded baselines (documented, not retrained — bbj's measured effect size
+  suggests real impact is small), a missing explicit `model.eval()` in `generate_predictions`,
+  a redundant double-normalization pass in `evaluate_all`'s CER/WER path, and documented (not
+  centralized) why the Kaggle dataset-bootstrap boilerplate is duplicated across 9 scripts —
+  confirmed via a web search that Kaggle `script`-type kernels can't import sibling files, so
+  real centralization needs a separate utility-script kernel, which wasn't attempted given the
+  risk of breaking production kernels without being able to test it live cheaply.
+- 54 tests pass, `ruff` clean at every step.
+- **Mistake made and owned this session**: while checking on the `rescore_no_ngram` kernel's
+  status (entry (18)'s rescore confirmation work), accidentally re-invoked the push-and-poll
+  wrapper (`run_kernel.py`) instead of polling status directly, which restarted an
+  already-~2-hour-in-progress kernel run from scratch. It re-ran cleanly with identical
+  results, so nothing is factually wrong, but it cost real GPU quota. Flagged directly to the
+  user at the time.
+
+**What's next:**
+1. Promote `development` → `staging` directly (per `CONTRIBUTING.md`, `staging` isn't a PR
+   target) with the user's explicit go-ahead — this is the very next action, already confirmed
+   `main == staging` beforehand so this closes the entire gap in one step.
+2. The user floated possibly going straight to `main` too but settled on stopping at
+   `staging` for now ("we shall keep everything at the staging branch... until we have done a
+   couple more things") — treat `main` as a separate future decision requiring its own PR,
+   explicit merge approval, and a second independent review via `open-code-review-delegate`
+   per the user's standing global rules. Don't assume it without asking again.
+3. Everything from entry (17)'s items 2-4 (presentation deck rewrite, `bbj`/`ibo` analysis,
+   baselines, complexity profiling, `wol` at `max_length=512`) is still pending and unrelated
+   to the promotion work.
+4. At the user's request, README badges (Python/PyTorch/Transformers/ByT5/license/ruff) and
+   10 GitHub repo topics were added in entry (18) for discoverability — already done, no
+   further action needed there.
+
+**Open decisions / things to know:**
+- Two local git branches from this session (`feature/phase1-full-training`,
+  `fix/pre-staging-review-findings`) are merged and pushed to `origin` but not deleted —
+  routine cleanup, not urgent.
+
+---
+
 ## 2026-09-04 (18) — Claude (Claude Code) — code review fixed, rescore confirmed, branch ready to promote
 
 **Branch:** `feature/phase1-full-training` (off `development`, still not yet pushed to origin
