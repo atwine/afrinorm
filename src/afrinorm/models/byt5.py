@@ -16,6 +16,7 @@ from __future__ import annotations
 import shutil
 import unicodedata
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import torch
@@ -169,6 +170,63 @@ def cleanup_intermediate_checkpoints(final_dir: Path) -> list[Path]:
     return removed
 
 
+def _letter_units(text: str) -> list[tuple[str, str]]:
+    """Split text into NFD base characters and their following marks.
+
+    Whitespace is normalized to a plain space, matching the eval harness's
+    alignment treatment. Leading combining marks have no base character to
+    restore and are therefore omitted from a projected result.
+    """
+    units: list[tuple[str, str]] = []
+    base: str | None = None
+    marks: list[str] = []
+    for char in unicodedata.normalize("NFD", text):
+        if unicodedata.combining(char):
+            if base is not None:
+                marks.append(char)
+        else:
+            if base is not None:
+                units.append((base, "".join(marks)))
+            base = " " if char.isspace() else char
+            marks = []
+    if base is not None:
+        units.append((base, "".join(marks)))
+    return units
+
+
+def project_to_skeleton(input_text: str, model_output: str) -> str:
+    """Keep predicted diacritics only where their base letters align to input.
+
+    The result is guaranteed to have the input's base-character skeleton: any
+    inserted, deleted, or substituted model base character falls back to the
+    corresponding undiacritized input character. This implements the audit's
+    skeleton-preservation finding in ``docs/design.html`` Section 9: AfriNorm
+    restores diacritics, so inference must not silently rewrite base letters.
+    It uses the same base-letter ``SequenceMatcher`` alignment as the eval
+    harness, but aligns input to prediction because a reference is unavailable
+    during real inference.
+    """
+    input_units = _letter_units(input_text)
+    output_units = _letter_units(model_output)
+    input_bases = [base for base, _ in input_units]
+    output_bases = [base for base, _ in output_units]
+    matched_output_indices: dict[int, int] = {}
+
+    for tag, input_start, input_end, output_start, output_end in SequenceMatcher(
+        a=input_bases, b=output_bases, autojunk=False
+    ).get_opcodes():
+        if tag == "equal":
+            matched_output_indices.update(
+                zip(range(input_start, input_end), range(output_start, output_end), strict=True)
+            )
+
+    projected = "".join(
+        base + (output_units[matched_output_indices[index]][1] if index in matched_output_indices else "")
+        for index, (base, _) in enumerate(input_units)
+    )
+    return unicodedata.normalize("NFC", projected)
+
+
 def generate_predictions(
     model: PreTrainedModel,
     tokenizer: PreTrainedTokenizerBase,
@@ -176,6 +234,7 @@ def generate_predictions(
     max_length: int = DEFAULT_MAX_LENGTH,
     batch_size: int = 16,
     no_repeat_ngram_size: int = 0,
+    enforce_skeleton: bool = True,
 ) -> list[str]:
     """Run inference: undiacritized text in, restored text out. Used to build
     the (reference, hypothesis) pairs afrinorm.eval.metrics scores.
@@ -194,6 +253,15 @@ def generate_predictions(
     `PHASE1_TRAINING_RESULTS.md` for the full measurement. If a future
     undertrained checkpoint reproduces the original looping failure, prefer
     fixing the training run over re-enabling this at the byte level.
+
+    `enforce_skeleton` defaults to True. Phase 1's decoding audit found that
+    model output could change, add, or drop base characters even though every
+    language configuration promises skeleton preservation. The n-gram fix
+    reduced this failure mode substantially, but did not make it impossible;
+    projection is therefore the corrected library default. It may change
+    historical predictions with residual skeleton violations. Callers that
+    must reproduce a previously published output can explicitly pass False,
+    as they do for other historically pinned decoding settings.
     """
     # model.generate() doesn't toggle module training mode itself -- explicit here
     # so dropout stays off regardless of what state the caller's model was left in
@@ -216,5 +284,11 @@ def generate_predictions(
         # comparison, no normalization of its own) can score a spurious
         # character-level diff between visually-identical text (code review
         # finding, development..feature/phase1-full-training).
-        predictions.extend(unicodedata.normalize("NFC", text) for text in decoded)
+        normalized = [unicodedata.normalize("NFC", text) for text in decoded]
+        if enforce_skeleton:
+            normalized = [
+                project_to_skeleton(input_text, model_output)
+                for input_text, model_output in zip(batch, normalized, strict=True)
+            ]
+        predictions.extend(normalized)
     return predictions

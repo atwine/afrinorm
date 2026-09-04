@@ -27,6 +27,7 @@ from afrinorm.models.byt5 import (
     build_dataset,
     cleanup_intermediate_checkpoints,
     generate_predictions,
+    project_to_skeleton,
 )
 
 TOKENIZER_NAME = DEFAULT_MODEL_NAME  # tokenizer download is small; no model weights
@@ -117,9 +118,43 @@ def test_generate_predictions_normalizes_output_to_nfc(tiny_model, tokenizer, mo
     assert nfd_text != nfc_text, "the two forms must actually differ for this test to mean anything"
     monkeypatch.setattr(tokenizer, "batch_decode", lambda *args, **kwargs: [nfd_text])
 
-    predictions = generate_predictions(tiny_model, tokenizer, ["irrelevant input"], max_length=16)
+    predictions = generate_predictions(tiny_model, tokenizer, ["Sugbon"], max_length=16)
 
     assert predictions == [nfc_text]
+
+
+def _skeleton(text: str) -> str:
+    return "".join(char for char in unicodedata.normalize("NFD", text) if not unicodedata.combining(char))
+
+
+def test_project_to_skeleton_keeps_matching_model_diacritics():
+    input_text = "Sugbon"
+    model_output = "Ṣùgbọ́n"
+
+    assert project_to_skeleton(input_text, model_output) == model_output
+
+
+def test_project_to_skeleton_falls_back_for_a_changed_base_letter():
+    input_text = "Sugbon"
+    model_output = "Súkbón"
+
+    assert project_to_skeleton(input_text, model_output) == "Súgbón"
+
+
+@pytest.mark.parametrize(
+    ("input_text", "model_output", "expected"),
+    [("", "Ṣùgbọ́n", ""), ("Sugbon", "", "Sugbon")],
+)
+def test_project_to_skeleton_handles_empty_text(input_text, model_output, expected):
+    assert project_to_skeleton(input_text, model_output) == expected
+
+
+def test_project_to_skeleton_restores_the_full_input_after_truncated_output():
+    input_text = "Sugbon ni"
+    projected = project_to_skeleton(input_text, "Ṣùgbọ́n")
+
+    assert projected == "Ṣùgbọ́n ni"
+    assert _skeleton(projected) == _skeleton(input_text)
 
 
 def test_cleanup_intermediate_checkpoints_removes_only_checkpoint_dirs(tmp_path):
