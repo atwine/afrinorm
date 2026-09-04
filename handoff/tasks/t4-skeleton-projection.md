@@ -45,10 +45,19 @@ output, and **before** that output is returned to the caller:
    never just "usually."
 4. Add this as a new function (e.g. `project_to_skeleton(input_text: str, model_output: str) ->
    str`) in `src/afrinorm/models/byt5.py`, and wire it into `generate_predictions` behind a
-   parameter (e.g. `enforce_skeleton: bool = True` — check with Claude/the user before picking
-   a default that changes existing behavior silently for every caller; document the choice
-   either way in the function's docstring, matching this project's existing habit of
-   explaining *why* a default was chosen, not just what it is).
+   new parameter `enforce_skeleton: bool = True`.
+
+   **Decision (resolved 2026-09-04, no longer blocking):** default `True`. This project
+   already has a precedent for exactly this situation — when `no_repeat_ngram_size`'s default
+   was changed from 3 to 0 after it was found to be actively harmful, the *library* default
+   became the corrected behavior, and any Kaggle script that needs to exactly reproduce an
+   already-published number (in `PHASE1_TRAINING_RESULTS.md`) pins the old value explicitly
+   with a comment explaining why — see `train_yor_fix.py`, `train_fon_fix.py`,
+   `train_smoke.py` for the exact pattern to follow if you also want to retrofit any existing
+   `scripts/kaggle/*.py` callers, but retrofitting those callers is NOT part of this task's
+   scope — just implement the function and the parameter correctly, defaulting to `True`, and
+   document this same reasoning in `generate_predictions`' docstring (matching how the
+   `no_repeat_ngram_size` docstring in that same file explains its own default's history).
 
 ## Tests
 
