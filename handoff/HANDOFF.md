@@ -9,6 +9,74 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (18) — Claude (Claude Code) — code review fixed, rescore confirmed, branch ready to promote
+
+**Branch:** `feature/phase1-full-training` (off `development`, still not yet pushed to origin
+or opened as a PR as of this entry).
+
+**What changed:**
+- Ran the code-review skill against the full `development..feature/phase1-full-training`
+  diff (entry (17)'s item 1) — 10 findings, all fixed in one commit. Most severe:
+  `scripts/kaggle/rescore_no_ngram/`'s checkpoint selection picked whichever attached kernel
+  source mounted `<lang>/final` first, with no ordering guarantee — could have silently
+  scored a stale checkpoint under the wrong `max_length`. Also fixed: CER/WER not
+  NFC-normalizing before scoring (unlike DER/WDER's internal NFD handling), WDER
+  undercounting a spurious diacritic in an already-bearing word, 5-6x duplicated
+  checkpoint-cleanup/truncation-rate logic (now centralized in
+  `afrinorm.models.byt5.cleanup_intermediate_checkpoints` and
+  `afrinorm.eval.metrics.compute_truncation_rate`), `no_repeat_ngram_size` not pinned in
+  scripts whose before/after comparisons depended on the library default, unbatched
+  tokenization in `scripts/inspect_data_quality.py`. 54 tests pass (8 new), `ruff` clean.
+- **Re-ran `rescore_no_ngram` after the checkpoint-selection fix**, to check whether the bug
+  had actually mattered for the `wol`/`yor`/`fon` numbers already reported in entry (17). It
+  hadn't — the rerun returned DER 0.1497/0.0960/0.3270, matching the already-reported
+  0.150/0.096/0.327 exactly. **The final ranking in `PHASE1_TRAINING_RESULTS.md` stands
+  unchanged**; the fix only guarantees correctness on any future rerun with multiple
+  checkpoint sources attached. Noted directly in `PHASE1_TRAINING_RESULTS.md` and
+  `CHANGELOG.md`.
+- **Mistake worth flagging**: while checking on the above kernel's status, accidentally
+  re-invoked `run_kernel.py` (which unconditionally re-pushes before polling) instead of
+  polling status directly — this killed and restarted an already ~2-hour-in-progress run
+  from scratch. It re-ran cleanly and gave the same numbers, so nothing is factually wrong,
+  but it cost real GPU quota. Lesson: once a kernel is confirmed pushed and running, poll
+  `kaggle kernels status` directly — never re-invoke the push-and-poll wrapper mid-run.
+- Added README badges (Python, PyTorch, Transformers, ByT5, Apache-2.0, ruff) and 10 GitHub
+  repo topics (`python`, `pytorch`, `nlp`, `huggingface`, `byt5`, `machine-learning`,
+  `diacritics`, `low-resource-languages`, `african-languages`, `seq2seq`) at the user's
+  request, ahead of promoting this branch.
+
+**What's next — per the user's explicit direction this session:**
+1. Push `feature/phase1-full-training` to `origin`, open a PR against `development` (this
+   repo's `CONTRIBUTING.md`: PRs target `development`; `staging`/`main` are promotion
+   targets, not direct PR targets). Merge only after the user's explicit go-ahead — an open
+   PR is not itself permission to merge.
+2. After merge: `development` will be ahead of `staging` by both this branch's ~29 commits
+   *and* a handful of older commits already in `development` but never promoted (README
+   plug-in guide/CONTRIBUTING.md/GitHub templates, the presentation deck, the Phase 1 ByT5
+   pipeline groundwork) — confirmed via `git log staging..development`. Those older commits
+   have NOT been through this session's code-review pass and should get one before the
+   `development` → `staging` promotion, per the user's explicit ask for "a code review" at
+   that step.
+3. Promote `development` → `staging` directly (no PR; `staging` isn't a PR target per
+   `CONTRIBUTING.md`) only after that review and with the user's explicit go-ahead — confirmed
+   `main == staging` currently (`git log main..staging` is empty), so this step is the whole
+   gap.
+4. The user floated possibly going all the way to `main` too ("because it has been a lot of
+   work") but then settled on "we shall keep everything at the staging branch" for now — read
+   as: stop at `staging`, `main` is a separate future decision requiring its own PR, explicit
+   merge approval, and (per the user's standing global rules) a second independent review via
+   the `open-code-review-delegate` skill right before that PR goes up. Don't assume it without
+   asking again.
+5. Everything from entry (17)'s items 2-4 (presentation deck rewrite, `bbj`/`ibo` analysis,
+   baselines, complexity profiling, `wol` at `max_length=512`) is still pending and unrelated
+   to the promotion work above.
+
+**Open decisions / things to know:**
+- `scripts/kaggle/rescore_no_ngram/output/` (small JSON/log) was pulled and read, then left
+  in place — it's gitignored (`scripts/kaggle/*/output/`), no cleanup needed.
+
+---
+
 ## 2026-09-04 (17) — Claude (Claude Code) — bbj settled: all 5 languages on final numbers
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
