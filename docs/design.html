@@ -419,9 +419,9 @@ eval_metrics: [cer, wer, der, wder, chrf]
         <div class="deliverable"><b>Deliverable:</b> submitted paper + public preprint, citable in the next grant application.</div>
         <div class="suggestions">
           <div class="suggestion">
-            <div class="stag"><span class="sev">major</span> "Beats GPT-5.2/Gemini" claim is one paper's finding, not a consensus</div>
-            <p>The slide deck's answer to "why not just use an LLM" rests on one paper (Ayoola et al., 2026) where the specialized model won "slightly." An independent Yorùbá study (Toyin et al., 2025) found many off-the-shelf LLMs <i>outperform</i> specialized diacritization models.</p>
-            <p class="why"><b>Why:</b> a reviewer who knows this literature will find the second paper if the write-up doesn't cite it first — present both and let AfriNorm's own zero-shot-LLM baseline (Phase 1.5) settle it for this specific benchmark.</p>
+            <div class="stag"><span class="sev">major</span> <s>"Beats GPT-5.2/Gemini" claim is one paper's finding, not a consensus</s> <b>Resolved</b></div>
+            <p>The slide deck now presents both results: <a href="https://www.mdpi.com/2076-3417/16/12/6195" target="_blank" rel="noopener">Ayoola et al. (2026)</a> found its specialized model narrowly ahead of GPT-5.2 and Gemini 3.1 Pro on YAD, while <a href="https://aclanthology.org/2026.lrec-1.40/" target="_blank" rel="noopener">Toyin, Magdy, and Aldarmaki (2026; LREC; preprint 2025)</a> found many off-the-shelf LLMs outperform specialized models on its Yorùbá MultiDiac evaluation.</p>
+            <p class="why"><b>Why:</b> the literature is genuinely unsettled across these different evaluations. AfriNorm's planned zero-shot-LLM baseline (<a href="https://github.com/atwine/afrinorm/issues/5" target="_blank" rel="noopener">GitHub issue #5</a>, not yet run) is the evidence that can answer the question for this benchmark.</p>
           </div>
           <div class="suggestion">
             <div class="stag"><span class="sev">major</span> The automatic-metric numbers may be stricter than reality — nobody's checked</div>
