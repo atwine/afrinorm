@@ -230,3 +230,19 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   `diacritic_precision=1.0` / `diacritic_recall=0.0` for every language — a live
   demonstration of the documented caveat that precision alone can be trivially perfect for a
   hypothesis that predicts nothing, and must be read alongside recall.
+
+### Added (Unicode normalization at the data layer — a real, large finding)
+- `afrinorm.data.afriadr.normalize_unicode` (NFC) added and applied to both `text` and
+  `target` in `load_split` (audit finding M4: normalization was a stated hard constraint in
+  the design doc, Section 4.2, but was never implemented in the data-loading path — only the
+  metrics module normalized, internally, for scoring). Measured against real AfriADR data
+  before assuming impact, not guessed: **`bbj` had 89.5% of rows (4,294/4,795) stored in
+  decomposed (NFD) Unicode form**, all changed by this fix; `fon` 6.9% (376/5,443);
+  `ibo`/`wol`/`yor` 0% (already fully NFC). `bbj` has been the weakest or joint-weakest
+  language in every Phase 1 result so far — a byte-level model training on inconsistent byte
+  sequences for 90% of one language's training data is a real, plausible contributor.
+  3 new tests in `tests/test_afriadr.py` (43 total, all passing).
+- **Timing gap, flagged explicitly**: this fix was pushed to the Kaggle code dataset *after*
+  the `ibo`/`bbj` retrain (the C1 fix, launched earlier the same session) was already running
+  — that in-flight run does not include this normalization. Its `bbj` numbers should not be
+  read as final; a follow-up `bbj`-only retrain with normalization included is now warranted.

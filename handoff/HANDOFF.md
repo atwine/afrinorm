@@ -9,6 +9,59 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-04 (15) — Claude (Claude Code) — Phase 0 no-GPU work while ibo/bbj trains
+
+**Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
+
+**What changed:** three no-GPU Phase 0 items from the audit, done while entry (14)'s
+`ibo`/`bbj` retrain ran on Kaggle (user explicitly asked what could be done in the meantime):
+
+1. **Data QA pass** (`scripts/inspect_data_quality.py` / `DATA_QA.md`, finding m3): `wol` has
+   a *second* outlier beyond the one the audit found, this one in the **test** split (1,310
+   tokens); `ibo` has **163 cross-split duplicate pairs** (same sentence in train AND
+   test/validation) — a real leakage risk in AfriADR's own published splits. `yor` has 1;
+   `bbj`/`fon` clean. Reports only, nothing excluded automatically.
+2. **Diacritic precision/recall/F1** (`src/afrinorm/eval/metrics.py`, finding C3): closes the
+   DER false-positive blind spot. Recall defined as exactly `1 - DER` by construction (can't
+   drift apart). `evaluate_all` now returns 10 metrics. `VALIDATION.md` regenerated — the
+   no-op baseline visibly shows precision=1.0/recall=0.0 for every language, a live
+   demonstration of "read them together." 5 new tests.
+3. **Unicode normalization** (`src/afrinorm/data/afriadr.py`, finding M4) — **the big one**.
+   Added `normalize_unicode` (NFC), applied to both columns in `load_split`. Measured against
+   real data before assuming impact: **`bbj` had 89.5% of rows (4,294/4,795) stored in
+   decomposed NFD form**, all changed by this fix; `fon` 6.9%; `ibo`/`wol`/`yor` already fully
+   NFC. `bbj` has been the weakest language in every Phase 1 result so far — this is a
+   plausible real contributor, not cleanup. 3 new tests, 43 total passing.
+
+**Critical timing gap — read this before trusting `bbj`'s numbers from entry (14)'s run:**
+the Unicode normalization fix (item 3) was pushed to the Kaggle code dataset *after*
+`atwine/afrinorm-train-ibo-bbj-fix` was already launched and running. That in-flight run does
+**not** include NFC normalization. Its `bbj` results, whatever they turn out to be, are not
+the final word on `bbj` — a follow-up `bbj`-only retrain with normalization included is
+needed regardless of how the current run's `bbj` numbers look.
+
+**What's next:**
+1. Wait for `atwine/afrinorm-train-ibo-bbj-fix` to complete (entry (14)'s run); pull results.
+2. **Retrain `bbj` again**, this time with Unicode normalization included — do not treat the
+   current run's `bbj` numbers as final. `ibo`'s numbers from the current run ARE final
+   (unaffected by the normalization fix — 0% of its rows changed).
+3. Consider whether `fon` also needs a normalization-only re-check (6.9% of rows affected —
+   probably not worth a full retrain on its own, but worth noting if `fon`'s numbers still
+   look off after the C1 fix already applied).
+4. Everything else in Phase 1.5 (skeleton-preserving projection, baselines, multi-seed
+   reporting) still stands.
+
+**Open decisions / things to know:**
+- `ibo`'s cross-split leakage (163 pairs, finding above) means some of its test performance
+  may reflect memorization rather than generalization — worth caveating whenever `ibo`'s
+  numbers are reported, independent of the C1/normalization fixes.
+- The code dataset (`atwine/afrinorm-code`) has been re-pushed multiple times this session
+  (after the `no_repeat_ngram_size` default change, and implicitly needs another push before
+  any new kernel picks up the Unicode normalization fix — check `push_code_dataset.py` was
+  run before launching the next training kernel).
+
+---
+
 ## 2026-09-04 (14) — Claude (Claude Code) — C1 confirmed: the decoding constraint was suppressing everything
 
 **Branch:** `feature/phase1-full-training` (off `development`, not yet merged)
