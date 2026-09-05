@@ -1,0 +1,69 @@
+{
+  "_provenance": "Transcribed from PHASE1_TRAINING_RESULTS.md 'The decisive fix' section (the with-guard -> without-guard table) and the LANGUAGE_CONFIG 'previous' constants embedded in scripts/kaggle/rescore_no_ngram/rescore_no_ngram.py. Schema matches that script's output (per-language result objects keyed by lang). This was the decisive fix: wol/yor/fon checkpoints reloaded and regenerated with no_repeat_ngram_size=0 (disabled), inference only, no retraining. ibo/bbj are absent because their original checkpoints no longer existed (overwritten by the wol/yor recovery run) -- they were retrained instead, see results/train_ibo_bbj_fix.json. A later code-review rerun (after a checkpoint-selection fix) confirmed these numbers exactly: DER 0.1497/0.0960/0.3270 (PHASE1_TRAINING_RESULTS.md final paragraph). Metrics not separately reported in the narrative are omitted rather than estimated.",
+  "wol": {
+    "lang": "wol",
+    "max_length": 256,
+    "n_test": 1500,
+    "previous_with_ngram_constraint": {
+      "der": 0.3359223300970874,
+      "cer": 0.18488138764138182,
+      "fraction_truncated_under_60pct": 0.046
+    },
+    "new_without_ngram_constraint": {
+      "der": 0.150,
+      "cer": 0.077,
+      "bleu": 86.5,
+      "chrf": 91.6,
+      "skeleton_violation_rate": 0.096
+    },
+    "fraction_truncated_under_60pct": 0.018,
+    "n_truncated_under_60pct": 27,
+    "der_delta": -0.1859223300970874,
+    "cer_delta": -0.10788138764138182,
+    "truncation_delta": -0.028
+  },
+  "yor": {
+    "lang": "yor",
+    "max_length": 512,
+    "n_test": 1558,
+    "previous_with_ngram_constraint": {
+      "der": 0.5264761194261823,
+      "cer": 0.3312006108387073,
+      "fraction_truncated_under_60pct": 0.03273427471116817
+    },
+    "new_without_ngram_constraint": {
+      "der": 0.096,
+      "cer": 0.054,
+      "bleu": 71.7,
+      "chrf": 85.9,
+      "skeleton_violation_rate": 0.038
+    },
+    "fraction_truncated_under_60pct": 0.0,
+    "n_truncated_under_60pct": 0,
+    "der_delta": -0.4304761194261823,
+    "cer_delta": -0.2772006108387073,
+    "truncation_delta": -0.03273427471116817
+  },
+  "fon": {
+    "lang": "fon",
+    "max_length": 512,
+    "n_test": 1579,
+    "previous_with_ngram_constraint": {
+      "der": 0.7435215239716916,
+      "cer": 0.5640027720536603,
+      "fraction_truncated_under_60pct": 0.5009499683343889
+    },
+    "new_without_ngram_constraint": {
+      "der": 0.327,
+      "cer": 0.115,
+      "bleu": 42.3,
+      "chrf": 68.2,
+      "skeleton_violation_rate": 0.094
+    },
+    "fraction_truncated_under_60pct": 0.004,
+    "n_truncated_under_60pct": 6,
+    "der_delta": -0.4165215239716916,
+    "cer_delta": -0.4490027720536603,
+    "truncation_delta": -0.4969499683343889
+  }
+}

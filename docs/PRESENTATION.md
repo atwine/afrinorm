@@ -114,9 +114,11 @@ from less data" is a real, evidence-backed explanation, not a guess. Full breakd
 Yes, and we can say exactly how well, per language, right now — not a vague "mostly."
 
 **"Why not just use an LLM for this?"**
-Tested against the literature: a smaller, purpose-built model beat general-purpose LLMs
-(GPT-5.2, Gemini 3.1 Pro) on this exact task in a recent published head-to-head. Bigger isn't
-automatically better for a narrow, well-defined task.
+Published evidence is mixed: [Ayoola et al. (2026)](https://www.mdpi.com/2076-3417/16/12/6195)
+found a specialized model narrowly ahead of GPT-5.2 and Gemini 3.1 Pro on YAD, while
+[Toyin, Magdy, and Aldarmaki (2026; LREC; preprint 2025)](https://aclanthology.org/2026.lrec-1.40/)
+found many off-the-shelf LLMs outperform specialized models on its Yorùbá MultiDiac evaluation.
+So it is genuinely unsettled; AfriNorm's planned zero-shot-LLM baseline ([GitHub issue #5](https://github.com/atwine/afrinorm/issues/5), not yet run) will test it on this benchmark.
 
 **"Isn't this already solved somewhere?"**
 The core technique is published and known. What's missing — and what we built — is the

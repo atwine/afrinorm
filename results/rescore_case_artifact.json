@@ -1,0 +1,43 @@
+{
+  "_provenance": "Transcribed from PHASE1_TRAINING_RESULTS.md 'The case-inconsistency artifact' section (wol/yor full-test-set case classification). Schema matches scripts/kaggle/rescore/rescore.py's output. This was a training-free rerun of the two saved checkpoints (atwine/afrinorm-train) scored with case-aware vs case-folded DER. Metrics not separately reported in the narrative are omitted rather than estimated; the broader per-checkpoint metric breakdown for these same checkpoints is in PHASE1_TRAINING_RESULTS.md's historical results table.",
+  "wol": {
+    "lang": "wol",
+    "n_test": 1500,
+    "der": 0.336,
+    "der_case_insensitive": 0.308,
+    "relative_der_drop_from_case_insensitivity": 0.084,
+    "diacritic_error_positions_total": 1822,
+    "diacritic_error_positions_case_only": 248,
+    "diacritic_error_positions_real_divergence": 1574,
+    "case_only_fraction_of_error_positions": 0.136,
+    "n_hypotheses_under_60pct_of_reference_length": 69,
+    "fraction_hypotheses_under_60pct_of_reference_length": 0.046,
+    "full_scores": {
+      "der": 0.336,
+      "cer": 0.185,
+      "wder": 0.34,
+      "bleu": 43.6,
+      "chrf": 67.4
+    }
+  },
+  "yor": {
+    "lang": "yor",
+    "n_test": 1558,
+    "der": 0.684,
+    "der_case_insensitive": 0.661,
+    "relative_der_drop_from_case_insensitivity": 0.034,
+    "diacritic_error_positions_total": 38442,
+    "diacritic_error_positions_case_only": 1598,
+    "diacritic_error_positions_real_divergence": 36844,
+    "case_only_fraction_of_error_positions": 0.042,
+    "n_hypotheses_under_60pct_of_reference_length": 816,
+    "fraction_hypotheses_under_60pct_of_reference_length": 0.524,
+    "full_scores": {
+      "der": 0.684,
+      "cer": 0.592,
+      "wder": 0.74,
+      "bleu": 10.6,
+      "chrf": 30.9
+    }
+  }
+}

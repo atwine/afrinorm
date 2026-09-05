@@ -1,0 +1,34 @@
+# requirements-kaggle.txt
+#
+# Pinned dependency set for reproducing AfriNorm's Kaggle training/rescoring
+# kernels (scripts/kaggle/*/*.py). Kaggle kernels install the project from the
+# attached afrinorm-code dataset (`pip install <dataset-dir>`), which pulls in
+# pyproject.toml's `dependencies` plus the `kaggle` extra -- this file mirrors
+# that same set as exact pins so a future rerun resolves to a known environment
+# instead of whatever PyPI happens to serve on the day.
+#
+# IMPORTANT -- provenance of these pins:
+# These are the >= MINIMUMS declared in pyproject.toml's [project.dependencies]
+# and [project.optional-dependencies.kaggle], pinned to their lower bound. They
+# are NOT independently re-verified exact versions captured from a real Kaggle
+# run's `pip freeze`: no kernel pip-install log was available on this machine to
+# confirm which exact versions the successful runs actually used. The training
+# kernels ran on Kaggle's own (rotating) image, so the true versions are
+# whatever that image plus these minimums resolved to at run time. Treat these
+# pins as a reproducible floor, not a verified lockfile -- if a rerun diverges,
+# capture the actual `pip freeze` from that run and replace these.
+#
+# Generated as part of T3 (reproducibility artifacts). See README.md's
+# "GPU (Kaggle)" section.
+
+torch==2.2.0
+transformers==4.40.0
+accelerate==0.26.0
+datasets==2.19.0
+evaluate==0.4.0
+sacrebleu==2.4.0
+jiwer==3.0.0
+huggingface_hub==0.23.0
+pyyaml==6.0.0
+typer==0.12.0
+kaggle==1.6.0

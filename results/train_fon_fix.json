@@ -1,0 +1,22 @@
+{
+  "_provenance": "Transcribed from PHASE1_TRAINING_RESULTS.md 'The fon fix -- and why, unlike yor, it didn't work' section and the PREVIOUS_RESULT constant embedded in scripts/kaggle/train_fon_fix/train_fon_fix.py. Schema matches that script's output (single-language result object). fon retrained from scratch at max_length=512 (up from 256), 5 epochs. The original checkpoint no longer existed (overwritten by the wol/yor recovery run), so previous_result_max_length_256 compares against the already-documented original numbers rather than a fresh no-op pair from the same checkpoint. This run predates the decisive no_repeat_ngram_size fix; its 'after_fix' numbers are still suppressed by the byte-level ngram=3 constraint (see results/rescore_no_ngram.json for the corrected fon numbers). Metrics not separately reported in the narrative are omitted rather than estimated.",
+  "lang": "fon",
+  "n_train": 2637,
+  "epochs": 5,
+  "max_length": 512,
+  "after_fix": {
+    "der": 0.744,
+    "cer": 0.564,
+    "bleu": 9.9,
+    "chrf": 30.6
+  },
+  "previous_result_max_length_256": {
+    "der": 0.77,
+    "cer": 0.606,
+    "fraction_truncated_under_60pct": null
+  },
+  "fraction_truncated_under_60pct": 0.501,
+  "n_truncated_under_60pct": 791,
+  "n_test": 1579,
+  "cer_improved": false
+}

@@ -1,0 +1,40 @@
+# `results/` — committed per-run training & rescoring artifacts
+
+One JSON file per completed Kaggle training or rescoring run, so the project's
+headline numbers are reproducible from the repo rather than only recoverable
+from Kaggle kernel pages (which rotate and aren't guaranteed to persist).
+
+Each file's schema matches the script that produced the run — see the
+`scripts/kaggle/<run-name>/<...>.py` `results_path.write_text(json.dumps(...))`
+call for the exact shape. Files transcribed from the narrative docs carry a
+`_provenance` field naming the source section; the one file that is a real
+kernel output artifact (`train_all_first_run_partial.json`) has no such field
+because it is the ground truth, not a transcription.
+
+## Files (chronological — read alongside PHASE1_TRAINING_RESULTS.md)
+
+| File | Run | What it established |
+|---|---|---|
+| `train_all_first_run_partial.json` | `scripts/kaggle/train/` (first attempt) | bbj/fon/ibo completed; wol/yor failed with a disk-space bug. Real kernel output artifact (not transcribed). Numbers here are **historical** — suppressed by the byte-level `no_repeat_ngram_size=3` constraint (see below). |
+| `rescore_case_artifact.json` | `scripts/kaggle/rescore/` | Case-inconsistency investigation on wol/yor: case-only differences are a minor factor (8.4% / 3.4% DER drop if case-folded), not the top driver. Historical (ngram=3) numbers. |
+| `train_yor_fix.json` | `scripts/kaggle/train_yor_fix/` | yor retrained at `max_length=512` (up from 256): truncation 52.4% → 3.3%, DER 0.684 → 0.526. Historical — still ngram-suppressed. |
+| `train_fon_fix.json` | `scripts/kaggle/train_fon_fix/` | fon retrained at `max_length=512`: barely moved (DER 0.77 → 0.744, still 50.1% truncated) — pointed away from length and toward the decoding constraint. Historical — still ngram-suppressed. |
+| `rescore_no_ngram.json` | `scripts/kaggle/rescore_no_ngram/` | **The decisive fix.** wol/yor/fon rescored with `no_repeat_ngram_size=0` (inference only): DER 0.336/0.526/0.744 → **0.150/0.096/0.327**, truncation essentially eliminated, `skeleton_violation_rate` collapsed from ~90-97% to under 10%. |
+| `train_ibo_bbj_fix.json` | `scripts/kaggle/train_ibo_bbj_fix/` | ibo/bbj retrained from scratch with corrected defaults (checkpoints were gone): ibo DER 0.74 → **0.060** (now the best language), bbj DER 0.77 → **0.391**. |
+| `train_bbj_fix2.json` | `scripts/kaggle/train_bbj_fix2/` | bbj retrained again with NFC normalization: DER 0.391 → 0.386 — the normalization hypothesis did **not** hold up. First real use of diacritic precision/recall/F1. |
+| `validation_diagnostics.json` | `scripts/kaggle/validation_diagnostics/` | Every diagnostic above was scored on test — this re-runs them on **validation** instead, confirming the final ranking holds exactly (with real per-language movement) and that the case-artifact check now reports zero classifiable positions on all 5 languages, superseded by skeleton-preserving projection making base-letter mismatches nearly nonexistent. Current-defaults numbers, not historical. |
+
+## Final corrected ranking (best to worst DER)
+
+| Language | Train | DER (corrected, final) |
+|---|---|---|
+| `ibo` | 6,998 | **0.060** |
+| `yor` | 6,644 | **0.096** |
+| `wol` | 3,360 | **0.150** |
+| `fon` | 2,637 | **0.327** |
+| `bbj` | 2,232 | **0.386** |
+
+For the narrative version — the investigation trail, the corrected hypotheses,
+and the caveats — see [`../PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md).
+The runs above are also described in [`../CHANGELOG.md`](../CHANGELOG.md) in
+shipment order.

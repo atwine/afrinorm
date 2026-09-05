@@ -1,0 +1,25 @@
+{
+  "_provenance": "Transcribed from PHASE1_TRAINING_RESULTS.md 'The yor fix, verified' section and the PREVIOUS_RESULT constant embedded in scripts/kaggle/train_yor_fix/train_yor_fix.py. Schema matches that script's output (single-language result object). yor retrained from scratch at max_length=512 (up from 256), 5 epochs, batch size 4. This run predates the decisive no_repeat_ngram_size fix; its 'after_fix' numbers are still suppressed by the byte-level ngram=3 constraint (see results/rescore_no_ngram.json for the corrected yor numbers). Metrics not separately reported in the narrative are omitted rather than estimated.",
+  "lang": "yor",
+  "n_train": 6644,
+  "epochs": 5,
+  "max_length": 512,
+  "before_noop": {
+    "cer": 0.342
+  },
+  "after_fix": {
+    "der": 0.526,
+    "cer": 0.331,
+    "bleu": 16.0,
+    "chrf": 42.9
+  },
+  "previous_result_max_length_256": {
+    "der": 0.6842604249234547,
+    "cer": 0.5919615833969624,
+    "fraction_truncated_under_60pct": 0.5237483953786907
+  },
+  "fraction_truncated_under_60pct": 0.033,
+  "n_truncated_under_60pct": 51,
+  "n_test": 1558,
+  "cer_improved": true
+}

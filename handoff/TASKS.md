@@ -1,0 +1,63 @@
+# Task board
+
+Local, offline coordination between multiple agents (Claude, Devin, Codex) working on this
+repo without all of them needing GitHub access. See `AGENT_PROTOCOL.md` in this same folder
+for exactly what an assigned agent should do. See `../HANDOFF.md` for the narrative session
+log — this file is the structured status board, that one is the story.
+
+**How this works:** tasks are pre-assigned by the user, not self-claimed — no race condition
+to worry about. Each assigned task gets its own git worktree (a real local checkout on its own
+branch, sibling folder `../afrinorm-worktrees/<worktree-name>/`, not inside this repo). The
+assigned agent works there, commits there, and marks itself `done` in the table below when
+finished. Claude periodically checks this table and the branches for `done` rows, reviews the
+work in place, fixes what it can, and merges into `development` locally — no GitHub push
+required for any of this. GitHub only re-enters the picture when the user wants a checkpoint
+published (`git push origin development`) or when work is ready to move toward `staging`/`main`.
+
+Status values: `unassigned` · `assigned` · `in progress` · `done` (agent finished, awaiting
+Claude's review) · `in review` (Claude is reviewing/fixing) · `merged` (landed on local
+`development`) · `blocked` (needs the user's input).
+
+---
+
+## Tier 1 — simple, no GPU/Kaggle/API needed, good first tasks
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
+|---|---|---|---|---|---|---|---|
+| T1 | Add missing citation (Chen et al. 2024) to the complexity-profiling section | trivial | Devin | `../afrinorm-worktrees/devin-t1-missing-citation` on branch `agent/devin/t1-missing-citation` | merged | Chen et al. (2024) added to Section 9 next to Cohen et al. (2026) via its canonical ACL Anthology link. Claude verified the citation is real and accurate (fetched the paper directly), ruff/HTML-balance clean, merged into local `development`. | [tasks/t1-missing-citation.md](tasks/t1-missing-citation.md) |
+| T2 | Soften the "beats GPT-5.2/Gemini" claim; cite the counter-finding (Toyin et al. 2025) | trivial | Codex | `../afrinorm-worktrees/codex-t2-llm-claim-nuance` on branch `agent/codex/t2-llm-claim-nuance` | merged | Both citations (Ayoola & Olukanmi 2026, Toyin/Magdy/Aldarmaki 2026) verified real and accurate by Claude. The work itself was complete; only the env-check step was genuinely blocked (no `.venv` in the worktree) — see `AGENT_PROTOCOL.md`, now fixed. Auto-merged cleanly alongside T1. | [tasks/t2-llm-claim-nuance.md](tasks/t2-llm-claim-nuance.md) |
+| T3 | Reproducibility artifacts: committed `results/` directory + pinned `requirements-kaggle.txt` | simple | Devin | `../afrinorm-worktrees/devin-t3-reproducibility-artifacts` on branch `agent/devin/t3-reproducibility-artifacts` | merged | Claude verified `train_all_first_run_partial.json` is byte-identical to the real kernel artifact (not a transcription, as claimed), spot-checked transcribed numbers against `PHASE1_TRAINING_RESULTS.md`/`CHANGELOG.md` (match), confirmed the `requirements-kaggle.txt` caveat is honest, not overclaimed. Auto-merged cleanly, ruff clean. | [tasks/t3-reproducibility-artifacts.md](tasks/t3-reproducibility-artifacts.md) |
+| T4 | Implement skeleton-preserving projection at inference (reuse existing alignment code) | medium | Codex | (merged, worktree removed) | merged | Claude hand-verified the alignment logic against all 4 test scenarios, confirmed 69/69 tests pass and ruff clean post-merge. Minor unfixed note: `_letter_units()` duplicates `_to_letter_units()` from `afrinorm.eval.metrics` rather than reusing it as suggested — working, not blocking. | [tasks/t4-skeleton-projection.md](tasks/t4-skeleton-projection.md) |
+| T5 | Implement the `afrinorm restore` CLI command (currently a stub) | medium | Codex | (merged, worktree removed) | merged | Claude verified: clear `--lang` validation, explicit stderr warning when no `--checkpoint` given, 3/3 tests pass with a sensible mocking approach, ruff clean. Auto-merged cleanly alongside T4. Known real gap (not fixable here): no locally trained checkpoint exists to manually verify real output quality. | [tasks/t5-cli-restore.md](tasks/t5-cli-restore.md) |
+
+## Tier 2 — needs judgment calls or touches shared analysis code, still no GPU
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Task brief |
+|---|---|---|---|---|---|---|---|
+| T6 | Add the automatic-metric-strictness caveat prominently to the write-up (AfriADR inputs are synthetic; a real user's text differs) | simple-medium | Devin | (merged, worktree removed) | merged | Claude independently fetched the real Náplava et al. (2021) PDF and confirmed Devin's specific 19%/25% error breakdown is exact, sourced directly from the paper's own table — not a plausible-sounding fabrication. Clean, honest caveat; 72/72 tests pass, ruff clean. | [tasks/t6-metric-strictness-caveat.md](tasks/t6-metric-strictness-caveat.md) |
+
+## Tier 3 — needs Kaggle GPU and/or an LLM API
+
+The local workflow proved itself across T1-T6 (all merged, real issues caught and fixed each
+round). Tier 3 tasks now follow a different split — **see [`TIER3_PROTOCOL.md`](TIER3_PROTOCOL.md)
+before assigning or working any of these**: the assigned agent writes/updates the Kaggle
+script inside its own worktree but never runs it; Claude reviews it, then handles the actual
+`kaggle kernels push`/monitoring/pull, since that's a real external action spending shared,
+finite GPU quota, and this project has already made (and documented) real mistakes there.
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Notes |
+|---|---|---|---|---|---|---|---|
+| T7 | Redo `max_length`/truncation/case-artifact diagnostics on the **validation** split, not test | hard (Kaggle) | Devin (script) + Claude (Kaggle run) | (done, see `results/validation_diagnostics.json`) | merged | Ran on Kaggle: final ranking confirmed exactly on validation (`ibo`<`yor`<`wol`<`fon`<`bbj`), real per-language split variance (`wol` better, `fon`/`bbj` worse than test). Genuine finding: case-artifact check now reports zero classifiable positions on all 5 languages -- superseded by `enforce_skeleton` (T4), not a bug. Written up in `PHASE1_TRAINING_RESULTS.md` and `docs/design.html`. First successful Tier 3 task end-to-end. | [tasks/t7-validation-split-diagnostics.md](tasks/t7-validation-split-diagnostics.md) |
+| T8 | Train BiLSTM-CRF baseline; run one zero-shot LLM baseline; reproduce Ayoola et al.'s published number | hard (Kaggle + LLM API) | — | — | unassigned | | Already tracked as [GitHub issue #5](https://github.com/atwine/afrinorm/issues/5). |
+| T9 | Re-run all 5 languages with 3 seeds each, report mean ± std; switch `metric_for_best_model` to DER/CER | hard (Kaggle, heavy) | — | — | unassigned | | 15 training runs total. |
+| T10 | Phase 2: extend to 4-6 more languages (data prep + training) | hard (Kaggle) | — | — | unassigned | | Design doc flags per-language data prep as cleanly parallelizable across agents once this workflow is trusted. |
+| T11 | Phase 3: HuggingFace model/dataset cards, FastAPI demo endpoint | medium-hard | — | — | unassigned | | Partly code-only, but needs trained checkpoints to attach real numbers. |
+
+---
+
+## How to update this table
+
+Whoever is working a task edits only their own row — change `Status`, `Assigned to`, and
+`Worktree / branch` as it changes. Commit that single change to the row with a short message
+like `TASKS: mark T4 in progress (devin)`. This file lives in the main repo (not in any
+worktree), so every agent sees the same table by just reading this path.
