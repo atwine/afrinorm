@@ -22,6 +22,7 @@ because it is the ground truth, not a transcription.
 | `rescore_no_ngram.json` | `scripts/kaggle/rescore_no_ngram/` | **The decisive fix.** wol/yor/fon rescored with `no_repeat_ngram_size=0` (inference only): DER 0.336/0.526/0.744 → **0.150/0.096/0.327**, truncation essentially eliminated, `skeleton_violation_rate` collapsed from ~90-97% to under 10%. |
 | `train_ibo_bbj_fix.json` | `scripts/kaggle/train_ibo_bbj_fix/` | ibo/bbj retrained from scratch with corrected defaults (checkpoints were gone): ibo DER 0.74 → **0.060** (now the best language), bbj DER 0.77 → **0.391**. |
 | `train_bbj_fix2.json` | `scripts/kaggle/train_bbj_fix2/` | bbj retrained again with NFC normalization: DER 0.391 → 0.386 — the normalization hypothesis did **not** hold up. First real use of diacritic precision/recall/F1. |
+| `validation_diagnostics.json` | `scripts/kaggle/validation_diagnostics/` | Every diagnostic above was scored on test — this re-runs them on **validation** instead, confirming the final ranking holds exactly (with real per-language movement) and that the case-artifact check now reports zero classifiable positions on all 5 languages, superseded by skeleton-preserving projection making base-letter mismatches nearly nonexistent. Current-defaults numbers, not historical. |
 
 ## Final corrected ranking (best to worst DER)
 

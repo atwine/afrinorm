@@ -289,11 +289,12 @@ has deferred until the numbers stopped moving:
    second-largest) and no confirmed data-quality issue in `DATA_QA.md`, low structural
    ambiguity plus ample data is a plausible, evidence-backed explanation — not just "more data
    helped," but "more data helped an already low-ambiguity system."
-3. **The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
-   hypothesis all need revisiting** against the final numbers — several conclusions in this
-   document (e.g. "the case artifact is a minor factor") were measured against results now
-   known to have been suppressed by the decoding bug, and may not hold at the new, much lower
-   error rates.
+3. ~~The case-artifact investigation, both `max_length` fixes, and the data-volume/complexity
+   hypothesis all need revisiting against the final numbers~~ — done for the methodology
+   concern specifically (re-scoring on **validation** instead of test, so the check isn't run
+   against the same data used to report final numbers). See the new section below,
+   "Validation-split confirmation," for the real result: the ranking holds, but there's a
+   genuine finding about why the case-artifact check itself no longer has anything to measure.
 4. **Re-run `wol` at `max_length=512`** for consistency with the other four, and to check
    whether its own small residual truncation (1.8%) closes further — it's the one language
    still at the original 256 cap. Low urgency; `wol`'s truncation was already small.
@@ -346,3 +347,46 @@ exactly what got called out in every comparable published system. Until that
 pass happens, the numbers here should be read as **automatic-metric results
 against a synthetic benchmark**, not as settled ground truth about how well the
 model restores diacritics on real user text.
+
+### Validation-split confirmation
+
+Every diagnostic in this document, including the case-artifact investigation and both
+`max_length` fixes, was scored against each language's **test** split — the same data used to
+report final numbers. That's a real methodology risk: conclusions drawn by looking at test-set
+results can end up unconsciously tuned to the exact data being used to report those results.
+`scripts/kaggle/validation_diagnostics/` re-runs the same diagnostics against **validation**
+instead — data that never informed any of those earlier decisions — using each language's
+current best checkpoint and current library defaults (`no_repeat_ngram_size=0`,
+`enforce_skeleton=True`).
+
+| Language | Test DER (final) | Validation DER | Difference |
+|---|---|---|---|
+| `ibo` | 0.060 | 0.064 | +0.004 |
+| `yor` | 0.096 | 0.094 | −0.002 |
+| `wol` | 0.150 | 0.116 | **−0.034** |
+| `fon` | 0.327 | 0.364 | **+0.037** |
+| `bbj` | 0.386 | 0.423 | **+0.037** |
+
+**The final ranking holds exactly**: `ibo` < `yor` < `wol` < `fon` < `bbj`, best to worst, on
+both splits. `ibo` and `yor` are nearly identical between test and validation (±0.004) — a
+good sign their numbers aren't split-specific. `wol` scores meaningfully *better* on
+validation, while `fon` and `bbj` score meaningfully *worse* — real, non-trivial per-language
+variance between splits, not something to read as a ranking concern, but worth knowing this
+project's numbers do move by a few points depending on exactly which held-out sentences are
+scored. Truncation is now 0.0% for all 5 languages on validation, confirming that fix holds too.
+
+**A genuine, non-obvious finding: the case-artifact check no longer has anything to measure.**
+`diacritic_error_positions_total` came back exactly `0` for all 5 languages — not "small," zero.
+This isn't a bug in the diagnostic; it's a real consequence of `enforce_skeleton` (the
+skeleton-preserving projection added earlier in Phase 1.5): that projection guarantees the
+model's output has the *same base-letter sequence* as the input, by construction. The
+case-artifact classification only ever looks at positions where the reference and hypothesis
+*disagree on their base letters* — and with skeleton preservation active, that almost never
+happens anymore (`skeleton_violation_rate` is 0.06-1.7% across all 5 languages here). What's
+left in `wder`/`der` now is essentially all genuine diacritic-choice error on letters the model
+got right, not base-letter substitutions that happen to also look like a case difference. The
+case-artifact investigation isn't wrong, historically — it's been superseded by a later fix
+that changed what error the metric is actually seeing.
+
+Full per-language results: `scripts/kaggle/validation_diagnostics/` (script) and
+`results/validation_diagnostics.json` (numbers).
