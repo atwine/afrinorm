@@ -249,8 +249,14 @@ def restore_diacritics_zeroshot(
     already_completed = load_checkpoint(checkpoint_path) if checkpoint_path else {}
     if already_completed:
         print(f"  Resuming from checkpoint: {len(already_completed)} example(s) already done.")
-        if checkpoint_path is not None:
-            checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    if checkpoint_path is not None:
+        # Unconditional: a fresh run (no prior checkpoint) still needs this directory
+        # to exist before opening checkpoint_path for append below -- code review
+        # finding, this was previously gated behind `if already_completed`, so a
+        # genuinely fresh run into a not-yet-created directory raised
+        # FileNotFoundError (masked in practice by main()'s own output_dir.mkdir()
+        # call, but a real bug in this function called directly).
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
     hypotheses: list[str] = []
     n = len(examples)

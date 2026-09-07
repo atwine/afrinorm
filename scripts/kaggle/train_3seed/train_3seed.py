@@ -168,6 +168,12 @@ def main() -> None:
             seed_start = time.time()
             error_key = f"{lang}_seed{seed}"
             print(f"\n  --- {lang}, seed={seed} ---")
+            checkpoint_dir = None  # set inside try; deleted only after results are
+            # safely written to disk below (code review finding: deleting it inside
+            # the try block, before the write, left a window where a disk-full write
+            # failure -- a real, documented risk on this project -- would lose a
+            # seed's already-computed, already-scored results with no way to recover
+            # them, since the checkpoint that could have been rescored was already gone).
             try:
                 config = TrainConfig(
                     # A distinct "lang" per seed keeps each seed's checkpoint
@@ -203,12 +209,6 @@ def main() -> None:
                 }
                 per_seed_scores.append(scores)
 
-                # This seed's own "final" checkpoint is deleted here too, not
-                # just Trainer's intermediate saves -- see module docstring's
-                # "new disk-usage decision" section for why.
-                shutil.rmtree(checkpoint_dir)
-                print(f"    Removed {checkpoint_dir} (scored; not needed after aggregation -- see module docstring).")
-
             except Exception as exc:  # noqa: BLE001 -- one seed's failure must
                 # not lose the other seeds for this language, or any other
                 # language's results.
@@ -238,6 +238,17 @@ def main() -> None:
                 encoding="utf-8",
             )
             print(f"    Wrote (updated) {results_path}")
+
+            # This seed's own "final" checkpoint is deleted here too, not just
+            # Trainer's intermediate saves -- see module docstring's "new
+            # disk-usage decision" section for why. Deliberately AFTER the results
+            # write above (code review finding): deleting it before the write left
+            # a window where a write failure (disk-full, a real documented risk on
+            # this project) would lose a seed's already-scored results with no
+            # checkpoint left to recover them from.
+            if checkpoint_dir is not None:
+                shutil.rmtree(checkpoint_dir)
+                print(f"    Removed {checkpoint_dir} (scored and safely written; not needed after aggregation).")
 
     print("\n" + "=" * 60)
     print("ALL LANGUAGES/SEEDS PROCESSED (for this run's subset)")

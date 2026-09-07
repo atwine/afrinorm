@@ -169,7 +169,11 @@ def generate_predictions_checkpointed(
     already_done = load_checkpoint(checkpoint_path)
     if already_done:
         print(f"  Resuming from checkpoint: {len(already_done)}/{len(texts)} already generated.")
-        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    # Unconditional: a fresh run (no prior checkpoint) still needs this directory to
+    # exist before opening checkpoint_path for append below -- code review finding,
+    # this was previously gated behind `if already_done`, so a genuinely fresh run
+    # into a not-yet-created directory raised FileNotFoundError.
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
     hypotheses: list[str] = [""] * len(texts)
     pending_indices: list[int] = []

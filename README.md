@@ -209,6 +209,20 @@ making the duplication *correct* rather than eliminating it: it's now covered by
 the fact that `p.parent.name != "src"` detail exists identically in all 9 copies,
 and any future fix to this block needs to be hand-applied to all of them.
 
+## Comparison baselines (`scripts/kaggle/bilstm_crf_baseline/`, `scripts/zeroshot_llm/`)
+
+Phase 1.5 added two comparison baselines against the fine-tuned ByT5 model (see
+`PHASE1_TRAINING_RESULTS.md`'s "Comparison baselines" section for the real numbers):
+
+- **BiLSTM-CRF** needs the optional `baselines` extra: `pip install -e ".[baselines]"`
+  (adds `pytorch-crf`). Small enough to train locally on CPU — no Kaggle needed.
+- **Zero-shot LLM baseline** (`scripts/zeroshot_llm/zeroshot_llm.py`) calls an
+  OpenAI-compatible chat-completions endpoint. Set `OPENROUTER_API_KEY` in the
+  environment (or a local `.env` file, already gitignored) before a real run — `--dry-run`
+  estimates cost first and needs no key. `--base-url` can point it at any
+  OpenAI-compatible endpoint instead of OpenRouter, including a self-hosted server, at
+  zero API cost.
+
 ## More
 
 - [`docs/PRESENTATION.md`](docs/PRESENTATION.md) / [`docs/presentation.html`](docs/presentation.html)

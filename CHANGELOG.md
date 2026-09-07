@@ -371,3 +371,33 @@ merges into `development` locally (no GitHub round-trip needed for that part).
   worktree's — confirmed the hard way via an `ImportError` that shouldn't have occurred. Fixed
   by prepending `PYTHONPATH=src` for any worktree task touching `src/`; documented in
   `handoff/AGENT_PROTOCOL.md`.
+- **Zero-shot LLM baseline** (T8b, part of [issue #5](https://github.com/atwine/afrinorm/issues/5))
+  — `scripts/zeroshot_llm/zeroshot_llm.py`, a new `--base-url` flag lets it call any
+  OpenAI-compatible endpoint, not just OpenRouter (used to run for free against a self-hosted
+  Llama 3.3 server). Requires `OPENROUTER_API_KEY` for a real OpenRouter run; `--dry-run` needs
+  no key. Per-sentence checkpointing so an interrupted run never loses already-generated output
+  or re-pays for it on resume. Real result, all 5 languages: Llama 3.3 loses decisively to the
+  fine-tuned ByT5 model on every language (DER 0.39–0.89 vs. ByT5's 0.06–0.39). See
+  `results/zeroshot_llm/*.json`.
+- **Reproduce a published number** (T8c, part of
+  [issue #5](https://github.com/atwine/afrinorm/issues/5)) —
+  `scripts/kaggle/reproduce_ayoola_yad/reproduce_ayoola_yad.py` + `src/afrinorm/data/yad.py`
+  (new YAD dataset loader). Inference-only calibration check against the pre-existing
+  `Davlan/mT5_base_yoruba_adr` checkpoint (no training needed) confirms 4/6 metrics (WER, WDER,
+  BLEU, ChrF) land within ±10% of Ayoola & Olukanmi (2026)'s published numbers; CER/DER diverge,
+  matching a pre-registered risk flag that DER has no standardized formula across the
+  literature. New required dependencies: `numpy`, `sentencepiece`. See
+  `results/reproduce_ayoola_yad.json`.
+- **3-seed reruns + real-metric checkpoint selection** (T9, code merged, not yet run on Kaggle)
+  — `TrainConfig.metric_for_best_model` (new, defaults to `"loss"`, unchanged for every existing
+  caller) + `afrinorm.models.byt5.build_compute_metrics` wire real CER-based checkpoint
+  selection into `Seq2SeqTrainer`, replacing validation-loss selection. `aggregate_seed_results`
+  computes mean/sample-stdev across seeds. `scripts/kaggle/train_3seed/train_3seed.py` runs each
+  language 3 times (seeds 42/43/44) — the single-seed, loss-selected numbers from Phase 1
+  shouldn't be the ones that go in a paper.
+- **Phase 2 groundwork: Ewe, Bambara, Twi data pipeline** (T10, no training yet) —
+  `src/afrinorm/data/mafand_mt.py` loads and diacritic-strips real MAFAND-MT translation data
+  for 3 new languages, plus their language configs (`diacritic_inventory` independently
+  verified against the real data for each). This project's first diacritic-*stripping*
+  function — AfriADR always came pre-stripped by Masakhane, so nothing before this needed to
+  build the clean-text → undiacritized direction.
