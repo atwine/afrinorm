@@ -1,0 +1,21 @@
+{
+  "lang": "fon",
+  "language_name": "Fon",
+  "split": "test",
+  "model": "ibnzterrell/Meta-Llama-3.3-70B-Instruct-AWQ-INT4",
+  "prompt_template": "You will be given a sentence in {language_name}, written without diacritical marks (accents, tone marks, and other combining marks above or below letters).\nRestore the sentence to its fully diacritized form: add every diacritic mark a native speaker of {language_name} would expect, without changing, adding, or removing any base letters, words, or punctuation.\nRespond with ONLY the restored sentence -- no explanation, no quotation marks, no extra commentary.\n\nUndiacritized sentence: {text}",
+  "n_examples": 1579,
+  "scores": {
+    "cer": 0.24961778438907484,
+    "wer": 0.7659182998428843,
+    "der": 0.749427978502634,
+    "wder": 0.7985469607810908,
+    "bleu": 6.594609347928983,
+    "chrf": 35.350239674557805,
+    "skeleton_violation_rate": 0.8233058898036733,
+    "diacritic_precision": 0.21036408309135582,
+    "diacritic_recall": 0.250572021497366,
+    "diacritic_f1": 0.22871436203798146
+  },
+  "fraction_truncated_under_60pct": 0.0006333122229259025
+}
