@@ -19,6 +19,8 @@ dependencies = [
     "huggingface_hub>=0.23",
     "pyyaml>=6.0",
     "typer>=0.12",
+    "numpy>=1.26",
+    "sentencepiece>=0.2",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +34,9 @@ dev = [
 ]
 kaggle = [
     "kaggle>=1.6",
+]
+baselines = [
+    "pytorch-crf>=0.7.2",
 ]
 
 [project.scripts]

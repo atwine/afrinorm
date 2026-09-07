@@ -17,13 +17,17 @@ from __future__ import annotations
 
 import unicodedata
 
+import numpy as np
 import pytest
 from transformers import AutoTokenizer, T5Config, T5ForConditionalGeneration
 
 from afrinorm.data.afriadr import AfriADRExample
+from afrinorm.eval.metrics import compute_cer
 from afrinorm.models.byt5 import (
     DEFAULT_MODEL_NAME,
     TrainConfig,
+    aggregate_seed_results,
+    build_compute_metrics,
     build_dataset,
     cleanup_intermediate_checkpoints,
     generate_predictions,
@@ -93,6 +97,111 @@ def test_train_config_defaults_are_sane():
     assert config.per_device_train_batch_size > 0
     assert config.learning_rate > 0
     assert config.max_train_samples is None  # no cap by default -- real runs use all data
+
+
+def test_train_config_metric_for_best_model_defaults_to_loss():
+    # Regression test (T9): every existing caller that doesn't pass this
+    # field must keep today's exact behavior (Trainer's own default
+    # best-checkpoint selection by eval loss).
+    config = TrainConfig(lang="yor", output_dir="/tmp/whatever")
+    assert config.metric_for_best_model == "loss"
+
+
+class _StubTokenizer:
+    """Minimal stand-in for a real tokenizer: batch_decode looks up each
+    token-id sequence (as a tuple, for hashability) in a fixed mapping. No
+    real vocabulary or model needed -- this isolates build_compute_metrics'
+    own decode-then-score wiring (the -100 replacement, the tuple-unwrapping,
+    the returned dict shape) from tokenization correctness itself, which is
+    already covered by test_build_dataset_roundtrips_text_and_target using
+    the real tokenizer.
+    """
+
+    pad_token_id = 0
+
+    def __init__(self, decode_map: dict[tuple[int, ...], str]):
+        self._decode_map = decode_map
+
+    def batch_decode(self, sequences, skip_special_tokens=True):
+        return [self._decode_map[tuple(int(t) for t in seq)] for seq in sequences]
+
+
+def test_build_compute_metrics_decodes_and_scores_cer():
+    # "hallo" vs "hello": 1 character substitution / 5 reference characters.
+    tokenizer = _StubTokenizer({(1, 2, 3): "hello", (4, 5, 6): "hallo"})
+    compute_metrics = build_compute_metrics(tokenizer, metric_name="cer")
+
+    predictions = np.array([[4, 5, 6]])
+    labels = np.array([[1, 2, 3]])
+    result = compute_metrics((predictions, labels))
+
+    assert result == {"cer": pytest.approx(compute_cer(["hello"], ["hallo"]))}
+    assert result == {"cer": pytest.approx(1 / 5)}
+
+
+def test_build_compute_metrics_replaces_label_padding_before_decoding():
+    # -100 marks label positions the loss ignores (Seq2SeqTrainer's own
+    # padding convention) -- must be swapped to pad_token_id (0 here) before
+    # lookup, not passed through as-is (a real tokenizer would choke on -100).
+    tokenizer = _StubTokenizer({(1, 2, 0): "hello", (1, 2, 3): "hell"})
+    compute_metrics = build_compute_metrics(tokenizer, metric_name="cer")
+
+    predictions = np.array([[1, 2, 3]])
+    labels = np.array([[1, 2, -100]])  # decodes to "hello" only after replacement
+    result = compute_metrics((predictions, labels))
+
+    assert result == {"cer": pytest.approx(compute_cer(["hello"], ["hell"]))}
+
+
+def test_build_compute_metrics_unwraps_tuple_predictions():
+    # Some HF versions return (generated_tokens, ...) from
+    # Seq2SeqTrainer's prediction_step when predict_with_generate=True.
+    tokenizer = _StubTokenizer({(1, 2, 3): "hello", (1, 2, 3, 4): "hello!"})
+    compute_metrics = build_compute_metrics(tokenizer, metric_name="cer")
+
+    predictions_tuple = (np.array([[1, 2, 3, 4]]), np.array([[0, 0, 0]]))  # extra output ignored
+    labels = np.array([[1, 2, 3]])
+    result = compute_metrics((predictions_tuple, labels))
+
+    assert result == {"cer": pytest.approx(compute_cer(["hello"], ["hello!"]))}
+
+
+def test_build_compute_metrics_rejects_an_unknown_metric_name():
+    tokenizer = _StubTokenizer({})
+    with pytest.raises(ValueError, match="cer"):
+        build_compute_metrics(tokenizer, metric_name="not-a-real-metric")
+
+
+def test_aggregate_seed_results_computes_mean_and_sample_stdev():
+    per_seed_scores = [
+        {"der": 0.10, "cer": 0.05},
+        {"der": 0.20, "cer": 0.07},
+        {"der": 0.30, "cer": 0.06},
+    ]
+    result = aggregate_seed_results(per_seed_scores)
+
+    # Hand-computed: mean(0.10, 0.20, 0.30) = 0.20; sample stdev (ddof=1) = 0.1.
+    assert result["der"]["mean"] == pytest.approx(0.20)
+    assert result["der"]["std"] == pytest.approx(0.1)
+    # Hand-computed: mean(0.05, 0.07, 0.06) = 0.06.
+    assert result["cer"]["mean"] == pytest.approx(0.06)
+    assert result["cer"]["std"] == pytest.approx(0.01)
+
+
+def test_aggregate_seed_results_single_run_has_zero_std():
+    result = aggregate_seed_results([{"der": 0.15}])
+    assert result["der"]["mean"] == pytest.approx(0.15)
+    assert result["der"]["std"] == 0.0
+
+
+def test_aggregate_seed_results_rejects_empty_input():
+    with pytest.raises(ValueError, match="at least one"):
+        aggregate_seed_results([])
+
+
+def test_aggregate_seed_results_rejects_mismatched_metric_keys():
+    with pytest.raises(ValueError, match="same metric keys"):
+        aggregate_seed_results([{"der": 0.1}, {"cer": 0.1}])
 
 
 def test_generate_predictions_produces_one_string_per_input(tiny_model, tokenizer):
@@ -211,3 +320,41 @@ def test_tiny_end_to_end_training_runs_without_error(tiny_model, tokenizer, tmp_
     )
     result = trainer.train()
     assert result.training_loss is not None
+
+
+def test_tiny_end_to_end_eval_with_compute_metrics_wired_in(tiny_model, tokenizer, tmp_path):
+    # Real-integration companion to the mocked build_compute_metrics tests
+    # above: runs an actual Seq2SeqTrainer.evaluate() with a real
+    # (tiny, random) model and the real tokenizer, predict_with_generate=True
+    # and compute_metrics wired in exactly as train_byt5 does for a non-"loss"
+    # metric_for_best_model. A mocked-tokenizer test alone can't catch a
+    # wrong assumption about EvalPrediction's real shape (e.g. numpy array
+    # dtype/padding) -- this can, without needing the real 300M-param
+    # pretrained weights (T9 is the heaviest/most expensive task attempted so
+    # far; catching a wiring bug here is much cheaper than on Kaggle).
+    from transformers import DataCollatorForSeq2Seq, Seq2SeqTrainer, Seq2SeqTrainingArguments
+
+    eval_dataset = build_dataset(EXAMPLES, tokenizer)
+    data_collator = DataCollatorForSeq2Seq(tokenizer=tokenizer, model=tiny_model)
+    args = Seq2SeqTrainingArguments(
+        output_dir=str(tmp_path),
+        per_device_eval_batch_size=2,
+        predict_with_generate=True,
+        generation_max_length=16,
+        metric_for_best_model="cer",
+        greater_is_better=False,
+        report_to=[],
+    )
+    trainer = Seq2SeqTrainer(
+        model=tiny_model,
+        args=args,
+        eval_dataset=eval_dataset,
+        data_collator=data_collator,
+        processing_class=tokenizer,
+        compute_metrics=build_compute_metrics(tokenizer, metric_name="cer"),
+    )
+    metrics = trainer.evaluate()
+
+    assert "eval_cer" in metrics
+    assert isinstance(metrics["eval_cer"], float)
+    assert metrics["eval_cer"] >= 0.0  # tiny_model's output is noise, but CER is never negative

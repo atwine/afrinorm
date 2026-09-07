@@ -108,9 +108,18 @@ def test_real_configs_load_and_skip_template():
     # Sanity check against the actual repo configs, not a tmp_path copy.
     repo_configs_dir = Path(__file__).parent.parent / "configs" / "languages"
     configs = load_all_language_configs(repo_configs_dir)
-    # The 5 AfriADR languages (Section 5 / VALIDATION.md), TEMPLATE.yaml excluded.
-    assert set(configs.keys()) == {"bbj", "fon", "ibo", "wol", "yor"}
-    for cfg in configs.values():
-        assert cfg.source_corpus == "afriadr"
+    # The 5 AfriADR and 3 MAFAND-MT languages, TEMPLATE.yaml excluded.
+    assert set(configs.keys()) == {"bam", "bbj", "ewe", "fon", "ibo", "twi", "wol", "yor"}
+    # Per-config check, not just the aggregate set of values (code review finding:
+    # a set-only check would pass even if two configs swapped source_corpus values,
+    # e.g. bbj.yaml mislabeled "mafand_mt" while a MAFAND-MT config was mislabeled
+    # "afriadr" -- both values would still be present in the set, silently loading
+    # a language with the wrong data-loading/stripping pipeline).
+    expected_source_corpus = {
+        "bam": "mafand_mt", "bbj": "afriadr", "ewe": "mafand_mt", "fon": "afriadr",
+        "ibo": "afriadr", "twi": "mafand_mt", "wol": "afriadr", "yor": "afriadr",
+    }
+    for iso_code, cfg in configs.items():
+        assert cfg.source_corpus == expected_source_corpus[iso_code]
         assert cfg.skeleton_preserving is True
         assert len(cfg.diacritic_inventory) > 0

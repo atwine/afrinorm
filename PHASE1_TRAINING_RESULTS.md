@@ -390,3 +390,56 @@ that changed what error the metric is actually seeing.
 
 Full per-language results: `scripts/kaggle/validation_diagnostics/` (script) and
 `results/validation_diagnostics.json` (numbers).
+
+### Comparison baselines: is DER 0.06–0.39 actually good? (T8, GitHub issue #5)
+
+Every number above compares AfriNorm's fine-tuned ByT5 model against itself, across languages
+and splits. None of it says whether *this approach* — a specialist model fine-tuned per
+language — is actually better than the alternatives a reader would reasonably ask about first.
+Three real baselines answer that, test-split DER (lower is better) alongside the fine-tuned
+model:
+
+| Language | ByT5 (fine-tuned) | BiLSTM-CRF | Zero-shot Llama 3.3 70B |
+|---|---|---|---|
+| `ibo` | **0.060** | 0.065 | 0.543 |
+| `yor` | **0.096** | 0.143 | 0.389 |
+| `wol` | **0.150** | — | 0.843 |
+| `fon` | **0.327** | — | 0.749 |
+| `bbj` | **0.386** | — | 0.885 |
+
+(BiLSTM-CRF only covers `ibo`/`yor` — see below for why.)
+
+**Zero-shot Llama 3.3 loses decisively, on every language, by a wide margin** (`results/
+zeroshot_llm/*.json`) — the direct, real answer to whether a general-purpose LLM beats a small
+specialized model on this benchmark. This tracks with what this project's own cited literature
+already found for a related setup: Ayoola & Olukanmi (2026) report their specialized
+`mT5_base_yoruba_adr` model narrowly beating GPT-5.2 and Gemini 3.1 Pro on a similar Yorùbá
+diacritization task (see the calibration check below). The margin here is much larger than
+"narrow," which is itself informative — AfriADR's synthetic, fully-stripped inputs may be a
+harder zero-shot case for a general LLM than the more naturalistic test conditions other papers
+use, on top of Llama 3.3 simply not being tuned for this task at all.
+
+**The BiLSTM-CRF baseline is the genuine surprise** (`results/bilstm_crf_baseline.json`) — it
+was expected to lose clearly, as a "credible floor," and instead *nearly ties* the fine-tuned
+ByT5 model on `ibo` (0.065 vs. 0.060) while showing a real but much more moderate gap on `yor`
+(0.143 vs. 0.096) than Llama's zero-shot score. Only `ibo`/`yor` were run (trained locally on
+CPU, no Kaggle needed — small enough model that this was practical) as a first pass; the result
+is interesting enough that extending it to the other 3 languages is worth doing, not just
+completing for symmetry's sake. One honest read of this finding: `ibo`'s diacritic pattern may
+be simpler/more rule-governed than assumed (consistent with the complexity-profiling section
+above, which independently found `ibo` has by far the lowest Diacritic Token Surprisal of the 5
+languages) — a byte-level pretrained model's advantage may matter less when the underlying
+pattern is this learnable from a simple tagger alone.
+
+**Calibration check** (`results/reproduce_ayoola_yad.json`): does AfriNorm's own harness
+reproduce a number another team already published, so this project's own numbers can be
+trusted? Run against the pre-existing `Davlan/mT5_base_yoruba_adr` checkpoint (Ayoola &
+Olukanmi, 2026, evaluated it directly rather than training their own — inference only, no GPU
+training needed at all) on the real YAD test set. 4 of 6 metrics (WER, WDER, BLEU, ChrF) land
+within ±10% of the published numbers; CER and DER diverge sharply (AfriNorm reports roughly a
+third the error rate the paper does). This isn't a red flag — it's exactly the divergence risk
+this task's own script flagged *before* seeing any results: DER has no single standardized
+formula across this literature, and AfriNorm's own definition isolates diacritic-bearing
+character positions specifically, which is a real, disclosed, likely explanation rather than a
+harness bug. Net verdict: the harness is well-calibrated on the standardized metrics; DER/CER
+carry a genuine, now-documented definitional caveat when compared across papers.

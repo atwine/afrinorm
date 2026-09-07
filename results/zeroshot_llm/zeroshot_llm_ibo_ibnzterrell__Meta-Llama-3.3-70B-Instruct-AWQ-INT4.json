@@ -1,0 +1,21 @@
+{
+  "lang": "ibo",
+  "language_name": "Igbo",
+  "split": "test",
+  "model": "ibnzterrell/Meta-Llama-3.3-70B-Instruct-AWQ-INT4",
+  "prompt_template": "You will be given a sentence in {language_name}, written without diacritical marks (accents, tone marks, and other combining marks above or below letters).\nRestore the sentence to its fully diacritized form: add every diacritic mark a native speaker of {language_name} would expect, without changing, adding, or removing any base letters, words, or punctuation.\nRespond with ONLY the restored sentence -- no explanation, no quotation marks, no extra commentary.\n\nUndiacritized sentence: {text}",
+  "n_examples": 1500,
+  "scores": {
+    "cer": 0.2909067535138841,
+    "wer": 0.785250764809493,
+    "der": 0.5428420775112048,
+    "wder": 0.7417377398720683,
+    "bleu": 9.469172713778283,
+    "chrf": 31.988478148893645,
+    "skeleton_violation_rate": 0.61,
+    "diacritic_precision": 0.14419159020982897,
+    "diacritic_recall": 0.45715792248879517,
+    "diacritic_f1": 0.21923465947403908
+  },
+  "fraction_truncated_under_60pct": 0.0006666666666666666
+}

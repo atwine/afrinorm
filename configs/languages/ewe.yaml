@@ -1,0 +1,15 @@
+# Derived from all 5,003 real fr-ewe MAFAND-MT target sentences.
+language: ewe
+iso_code: ewe
+script: latin_extended
+diacritic_inventory:
+  - "̀"  # COMBINING GRAVE ACCENT
+  - "́"  # COMBINING ACUTE ACCENT
+  - "̂"  # COMBINING CIRCUMFLEX ACCENT
+  - "̃"  # COMBINING TILDE
+  - "̈"  # COMBINING DIAERESIS
+  - "̌"  # COMBINING CARON
+  - "̧"  # COMBINING CEDILLA
+source_corpus: mafand_mt
+skeleton_preserving: true
+eval_metrics: [cer, wer, der, wder, bleu, chrf]
