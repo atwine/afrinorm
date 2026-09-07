@@ -14,11 +14,14 @@ ablation via `model_name` for languages with more data.
 from __future__ import annotations
 
 import shutil
+import statistics
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
+import numpy as np
 import torch
 from datasets import Dataset
 from transformers import (
@@ -32,6 +35,7 @@ from transformers import (
 )
 
 from afrinorm.data.afriadr import AfriADRExample
+from afrinorm.eval.metrics import compute_cer, compute_der
 
 DEFAULT_MODEL_NAME = "google/byt5-small"
 # bytes (ByT5 is byte-level, so this is also the token budget). 256 was the original
@@ -91,6 +95,71 @@ class TrainConfig:
     seed: int = 42
     use_fp16: bool = True  # mixed precision -- real speed/memory win on T4's Tensor Cores;
     # auto-disabled below when no CUDA GPU is present (unsupported/no benefit on CPU).
+    metric_for_best_model: str = "loss"
+    # Backward-compatible default: every existing caller (train_all.py,
+    # train_yor_fix.py, etc.) that doesn't pass this keeps today's exact
+    # behavior (Trainer's own default best-checkpoint selection by eval
+    # loss). Set to "cer" or "der" (see _SELECTION_METRIC_FUNCS) to select
+    # the best checkpoint by real diacritic-restoration quality instead --
+    # T9 / docs/design.html Phase 1.5's "switch metric_for_best_model to a
+    # real diacritic metric", motivated by loss and DER sometimes diverging
+    # on an imbalanced byte-level vocabulary where most bytes (base letters)
+    # are always right and only the diacritic marks are actually hard.
+
+
+# Selection metrics supported for TrainConfig.metric_for_best_model besides
+# the default "loss". Both are lower-is-better, which is why train_byt5 below
+# hardcodes greater_is_better=False whenever a non-"loss" metric is used --
+# revisit that hardcoding if a higher-is-better metric (e.g. diacritic F1) is
+# ever added here.
+_SELECTION_METRIC_FUNCS: dict[str, Callable[[list[str], list[str]], float]] = {
+    "cer": compute_cer,
+    "der": compute_der,
+}
+
+
+def build_compute_metrics(
+    tokenizer: PreTrainedTokenizerBase, metric_name: str = "cer"
+) -> Callable[[tuple], dict[str, float]]:
+    """Build a `Seq2SeqTrainer`-compatible `compute_metrics` callable that
+    scores real generated text -- not just loss -- with
+    `afrinorm.eval.metrics`, for model selection by a real diacritic-quality
+    metric (T9). `train_byt5` already always sets `predict_with_generate=True`,
+    which makes `Seq2SeqTrainer`'s eval loop generate real token sequences
+    (not just compute loss); this function decodes those sequences (and the
+    eval labels) with `tokenizer` and scores the resulting text.
+
+    Default is CER (task brief's own choice): cheaper than DER's
+    `SequenceMatcher`-based alignment to run on every eval pass across many
+    epochs x languages x seeds, and the standard proxy this project's own
+    cited literature already uses for this purpose. DER is also supported
+    (`metric_name="der"`) for a caller that wants the pricier, more direct
+    metric instead.
+    """
+    if metric_name not in _SELECTION_METRIC_FUNCS:
+        raise ValueError(
+            f"Unknown selection metric {metric_name!r}; must be one of "
+            f"{sorted(_SELECTION_METRIC_FUNCS)}"
+        )
+    metric_func = _SELECTION_METRIC_FUNCS[metric_name]
+
+    def compute_metrics(eval_preds: tuple) -> dict[str, float]:
+        predictions, labels = eval_preds
+        if isinstance(predictions, tuple):
+            # Some HF versions return (generated_tokens, ...) from
+            # Seq2SeqTrainer's prediction_step when predict_with_generate=True
+            # -- the standard pattern HF's own example scripts (e.g.
+            # run_translation.py) use to handle this.
+            predictions = predictions[0]
+        decoded_preds = tokenizer.batch_decode(predictions, skip_special_tokens=True)
+        # -100 marks label positions the loss ignores (padding beyond each
+        # example's real length) -- not a valid token id, so it must be
+        # swapped back to pad_token_id before decoding.
+        labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
+        decoded_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
+        return {metric_name: metric_func(decoded_labels, decoded_preds)}
+
+    return compute_metrics
 
 
 def train_byt5(
@@ -99,9 +168,13 @@ def train_byt5(
     eval_examples: list[AfriADRExample],
 ) -> tuple[PreTrainedModel, PreTrainedTokenizerBase, Path]:
     """Fine-tune ByT5 on one language's AfriADR train split, evaluating
-    (loss only -- the real DER/WDER/etc. eval happens separately via
-    afrinorm.eval.metrics on generated text, not during Trainer's loop)
-    against the validation split. Returns the trained model, tokenizer, and
+    against the validation split. By default (`config.metric_for_best_model
+    == "loss"`) evaluation is loss only -- the real DER/WDER/etc. eval
+    happens separately via `afrinorm.eval.metrics` on generated text, not
+    during Trainer's loop -- matching every existing caller's behavior
+    unchanged. Set `config.metric_for_best_model` to `"cer"` or `"der"` to
+    select the best checkpoint by real diacritic-restoration quality instead
+    (see `build_compute_metrics`). Returns the trained model, tokenizer, and
     the checkpoint directory Trainer wrote the best model to.
     """
     if config.max_train_samples is not None:
@@ -116,22 +189,34 @@ def train_byt5(
     data_collator = DataCollatorForSeq2Seq(tokenizer=tokenizer, model=model)
 
     output_dir = Path(config.output_dir) / config.lang
-    training_args = Seq2SeqTrainingArguments(
-        output_dir=str(output_dir),
-        num_train_epochs=config.num_train_epochs,
-        per_device_train_batch_size=config.per_device_train_batch_size,
-        per_device_eval_batch_size=config.per_device_eval_batch_size,
-        learning_rate=config.learning_rate,
-        eval_strategy="epoch",
-        save_strategy="epoch",
-        save_total_limit=1,
-        load_best_model_at_end=True,
-        predict_with_generate=True,
-        logging_steps=10,
-        seed=config.seed,
-        fp16=config.use_fp16 and torch.cuda.is_available(),
-        report_to=[],  # no wandb/etc -- keep this dependency-free
-    )
+    training_args_kwargs: dict = {
+        "output_dir": str(output_dir),
+        "num_train_epochs": config.num_train_epochs,
+        "per_device_train_batch_size": config.per_device_train_batch_size,
+        "per_device_eval_batch_size": config.per_device_eval_batch_size,
+        "learning_rate": config.learning_rate,
+        "eval_strategy": "epoch",
+        "save_strategy": "epoch",
+        "save_total_limit": 1,
+        "load_best_model_at_end": True,
+        "predict_with_generate": True,
+        "logging_steps": 10,
+        "seed": config.seed,
+        "fp16": config.use_fp16 and torch.cuda.is_available(),
+        "report_to": [],  # no wandb/etc -- keep this dependency-free
+    }
+
+    # Only wired in when a non-"loss" metric is requested, so a caller that
+    # doesn't opt in gets Seq2SeqTrainingArguments exactly as before (no
+    # metric_for_best_model/greater_is_better/compute_metrics at all) --
+    # regression-safe by construction, not just by convention.
+    compute_metrics_fn = None
+    if config.metric_for_best_model != "loss":
+        training_args_kwargs["metric_for_best_model"] = config.metric_for_best_model
+        training_args_kwargs["greater_is_better"] = False
+        compute_metrics_fn = build_compute_metrics(tokenizer, config.metric_for_best_model)
+
+    training_args = Seq2SeqTrainingArguments(**training_args_kwargs)
 
     trainer = Seq2SeqTrainer(
         model=model,
@@ -140,6 +225,7 @@ def train_byt5(
         eval_dataset=eval_dataset,
         data_collator=data_collator,
         processing_class=tokenizer,
+        compute_metrics=compute_metrics_fn,
     )
     trainer.train()
 
@@ -168,6 +254,40 @@ def cleanup_intermediate_checkpoints(final_dir: Path) -> list[Path]:
             shutil.rmtree(sibling)
             removed.append(sibling)
     return removed
+
+
+def aggregate_seed_results(per_seed_scores: list[dict[str, float]]) -> dict[str, dict[str, float]]:
+    """Compute mean and standard deviation per metric across N independent
+    training runs (different seeds) of the same language (T9). Pure function
+    over already-computed score dicts -- no model/training dependency, so
+    it's testable without any real training run.
+
+    Uses the SAMPLE standard deviation (dividing by N-1, `statistics.stdev`'s
+    convention) rather than the population standard deviation (N): the few
+    seeds run for any one language are themselves a sample of the space of
+    possible random initializations, not the full population, which is the
+    standard, more conservative choice for small N. `std` is reported as
+    0.0 for a single-run input (stdev is undefined for N=1) rather than
+    raising, since a caller might reasonably aggregate a partial (e.g.
+    GPU-quota-interrupted) set of runs.
+    """
+    if not per_seed_scores:
+        raise ValueError("per_seed_scores must contain at least one run's scores")
+    metric_names = per_seed_scores[0].keys()
+    mismatched = [scores for scores in per_seed_scores if scores.keys() != metric_names]
+    if mismatched:
+        raise ValueError(
+            "All per-seed score dicts must share the same metric keys; "
+            f"expected {sorted(metric_names)}, found a mismatch: {sorted(mismatched[0].keys())}"
+        )
+    aggregated: dict[str, dict[str, float]] = {}
+    for metric in metric_names:
+        values = [scores[metric] for scores in per_seed_scores]
+        aggregated[metric] = {
+            "mean": statistics.mean(values),
+            "std": statistics.stdev(values) if len(values) > 1 else 0.0,
+        }
+    return aggregated
 
 
 def _letter_units(text: str) -> list[tuple[str, str]]:
