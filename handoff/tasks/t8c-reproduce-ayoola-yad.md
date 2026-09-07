@@ -1,5 +1,50 @@
 # T8c — Reproduce Ayoola et al.'s published YAD number with our harness
 
+## CORRECTION (read this first — supersedes parts of the brief below)
+
+The first attempt at this task (branch `agent/codex/t8c-reproduce-ayoola-yad`) used the wrong
+repo and, separately, wrote down comparison numbers that don't match the real paper. Both are
+now fixed/clarified here — **build on the existing worktree and branch, don't start a new one**,
+but replace the loader and data source per this correction:
+
+1. **Wrong repo, now fixed.** `https://github.com/Niger-Volta-LTI/yoruba-adr` (referenced
+   below in "Target paper") is an older, *unrelated* Yorùbá diacritization project that just
+   happens to share "ADR" in its name — it is NOT the code/data release for this paper, and it
+   has no train/dev split published at all (only a small static `test/` folder). The paper's
+   real availability statement (confirmed directly from arXiv:2412.20218's own text) points to
+   **`https://github.com/ajesujoba/YAD`** — use this repo instead, everywhere.
+
+2. **Real data format** (confirmed directly, `data/json/` in that repo): JSON Lines, one object
+   per line, shape `{"translation": {"unyo": "<undiacritized>", "dcyo": "<diacritized>"}}`.
+   Real files exist at `data/json/train/*.json` (several source-specific files —
+   `bible_train.json`, `menyo_train.json`, `jw300_train.json.zip`, etc. — inspect which one(s)
+   the paper's Section on training data actually uses, don't guess), `data/json/dev/dev.json`,
+   and `data/json/test/{no_accent,no_diac}/*.json` (several test files split by source —
+   `bible_test`, `gv_test` i.e. Global Voices, `ntrex_test`, `yad_test`, etc. — **and two
+   diacritic-removal conditions, `no_accent` vs `no_diac`**).
+
+3. **You still need to determine which exact test file(s) and which condition
+   (`no_accent`/`no_diac`) correspond to Table 2's "Test BLEU/Test ChrF" columns** — don't
+   assume `yad_test.json` is correct just because the name is closest to "YAD"; the paper's
+   Section on evaluation setup should say explicitly which test source(s) and condition Table 2
+   uses. If more than one test file/condition combination is plausible, say so in your report
+   and pick the one best supported by the paper's own text, don't average across guesses.
+
+4. **The real published comparison values** (already corrected in the script on this branch —
+   verify them yourself independently rather than trusting this note, same as the brief already
+   asks): Table 2 in arXiv:2412.20218, "MT5-base" row, **Test** columns — **BLEU 49.5, ChrF
+   71.2**, both already on a 0-100 scale (matches AfriNorm's `evaluate_all` convention exactly,
+   no conversion needed). The paper does **not** report CER/WER/DER/WDER for any model in that
+   table — don't invent comparison values for those; AfriNorm's harness can still compute them
+   for its own record, just with no published number to compare against.
+
+5. Everything else in this brief (loader location/convention, `Seq2SeqTrainer` setup,
+   `cleanup_intermediate_checkpoints` reuse, `kernel-metadata.json` pinning, tolerance logic,
+   done-means checklist) still applies — only the repo, data format, and published numbers were
+   wrong, not the overall approach.
+
+---
+
 **Difficulty:** hard (Kaggle training + literature accuracy). **Follows the Tier 3 split —
 read [`../TIER3_PROTOCOL.md`](../TIER3_PROTOCOL.md) before starting.** You write and prepare
 the Kaggle kernel script; Claude reviews it, runs it, and reports the real numbers back.
