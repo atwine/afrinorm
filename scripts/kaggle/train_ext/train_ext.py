@@ -36,17 +36,35 @@ New relative to train_all.py:
 """
 
 import json
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 NUM_EPOCHS = 5
-TRAIN_BATCH_SIZE = 8
-EVAL_BATCH_SIZE = 8
+# Reduced from 8 (train_all.py's proven value) to 4 after the first real run of
+# this script hit CUDA OOM training twi and bam (ewe, run in the same session,
+# trained fine at batch 8). No single clean root cause was confirmed -- twi/bam
+# do have a small tail of longer sentences than ewe, but yor (Phase 1) trained
+# fine at batch 8 with an even longer max-length outlier, so this reads as
+# genuine GPU memory variance under real load rather than one deterministic
+# bug. Batch size 4 is the standard, well-understood lever for this exact
+# error regardless of the precise cause.
+TRAIN_BATCH_SIZE = 4
+EVAL_BATCH_SIZE = 4
 N_SAMPLE_PREDICTIONS = 5
 
-LANGUAGES_TO_TRAIN = ("twi", "bam", "ewe")
+# EDIT THIS (or set AFRINORM_TRAIN_EXT_LANGUAGES) to select a subset for a
+# retry push, matching scripts/kaggle/train_3seed/train_3seed.py's pattern --
+# e.g. after ewe already succeeded in an earlier run, only twi/bam need
+# retrying, not a full re-run of all three.
+_raw_subset = os.environ.get("AFRINORM_TRAIN_EXT_LANGUAGES", "")
+LANGUAGES_TO_TRAIN = tuple(v.strip() for v in _raw_subset.split(",") if v.strip()) or (
+    # Retry subset: ewe already succeeded in the first real run (see
+    # results/train_ext.json once merged) -- only twi/bam need retrying here.
+    "twi", "bam",
+)
 
 
 def main() -> None:
