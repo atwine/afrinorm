@@ -24,16 +24,24 @@ Contents API, not assumed from either paper's prose):
   "Dev: 3,326" for the YAD corpus exactly. No diacritic-removal-condition
   subfolders; this file's own "unyo" field is whatever stripping the release
   used for the dev split.
-- `data/json/test/test.json`: 3,330 lines -- matches the YAD paper's Table 2
-  "Test: 3,330" for the YAD corpus exactly. This file is byte-identical
-  (same git blob SHA) to `data/json/test/no_diac/yad2_test.json`, i.e. the
-  top-level "test.json" IS already the "no_diac" (complete diacritic
-  removal) condition -- there is no separate "fully diacritized, condition-
-  agnostic" master file; every released test file already carries the
-  stripped `unyo` alongside the untouched `dcyo` reference on the same line.
-- `data/json/test/` additionally provides two explicit stripping conditions
-  as subfolders, each with the SAME 5 sub-corpora (bible/greetings/gv/ntrex/
-  yad) plus one combined "yad2"/"yad" file:
+- `data/json/test/no_diac/yad_test.json` (NOT `yad2_test.json`) is the file
+  this loader actually uses for `diacritic_condition="no_diac"`, confirmed
+  directly against the paper's own text (accessed via a proxy after MDPI's
+  direct-fetch block, see the task brief/TASKS.md T8c-devin row for how):
+  "This study uses yad_test.json exclusively in comparing all systems -- the
+  complete diacritic removal file without perturbations." `yad2_test.json`
+  is a DIFFERENT file that "applies all four perturbation heuristics,
+  including word deletion and word-order swapping" -- an earlier version of
+  this loader used `yad2_test.json` by mistake (reasoning from the repo's
+  own top-level `test.json` file being byte-identical to `yad2_test.json`,
+  which is real but turned out to be the wrong signal -- the paper doesn't
+  use the top-level combined file at all). Both files have 3,330 lines
+  (matching the paper's reported test-set size), which is exactly why this
+  was easy to get wrong without checking the paper's text directly: file
+  size alone doesn't distinguish them.
+- `data/json/test/` provides two explicit stripping conditions as
+  subfolders, each with the same sub-corpora (bible/greetings/gv/ntrex) plus
+  the yad/yad2 pair described above:
     - `no_diac/`: ALL diacritics removed (both tone accents and underdots) --
       e.g. "Ẹ" (underdot) collapses to plain "E". This is the "complete
       diacritic removal condition" Ayoola & Olukanmi (2026) explicitly say
@@ -42,13 +50,7 @@ Contents API, not assumed from either paper's prose):
       orthographic distinction in Yorùbá, e.g. ẹ/ọ/ṣ, not a tone mark) are
       kept -- a partial-removal condition, not the one this project's T8c
       calibration check targets, but supported here for completeness/future
-      use (see `DiacriticCondition`).
-  `no_diac/yad_test.json` and `no_diac/yad2_test.json` both have exactly
-  3,330 lines (same count as the top-level test.json) but are NOT byte-
-  identical to each other -- "yad2" is the one the repo also exposes at the
-  top level without subfolder-digging, so it is treated here as the
-  canonical release; "yad" is kept documented above for anyone auditing this
-  choice later, not silently discarded.
+      use.
 - `data/json/train/` has NO diacritic-condition subfolders and is split
   across multiple sub-corpora, some zip-compressed
   (`jw300_train.json.zip`, `mix_train.json.zip`, `mix_gt_train.json.zip`) and
@@ -73,7 +75,7 @@ DIACRITIC_CONDITIONS = ("no_diac", "no_accent")
 # "test" additionally supports both diacritic-removal conditions (see
 # DIACRITIC_CONDITIONS); "dev" has only one released version.
 _TEST_PATHS = {
-    "no_diac": "data/json/test/no_diac/yad2_test.json",
+    "no_diac": "data/json/test/no_diac/yad_test.json",
     "no_accent": "data/json/test/no_accent/yad_test.json",
 }
 _DEV_PATH = "data/json/dev/dev.json"

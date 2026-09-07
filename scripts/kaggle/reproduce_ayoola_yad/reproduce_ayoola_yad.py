@@ -48,23 +48,20 @@ also evaluates, not of the YAD test set).
 
 **Real published numbers being reproduced** (mT5_base_yoruba_adr, "the
 complete diacritic removal condition of the YAD test set", from the paper's
-own abstract): CER 34.85%, WER 18.34%, DER 43.37%, WDER 18.33%, BLEU 0.6872,
-ChrF 0.8436. BLEU/ChrF are on a 0-1 scale in the paper; AfriNorm's
-`evaluate_all` reports both on sacrebleu's native 0-100 scale, so
-PUBLISHED_RESULTS below stores the already-converted (x100) values with an
-explicit comment, rather than converting silently at comparison time where a
-reviewer could miss it.
+own Table 4 -- confirmed directly, see handoff/TASKS.md's T8c-devin row and
+review history for how MDPI's direct-fetch block was worked around): CER
+34.85%, WER 18.34%, DER 43.37%, WDER 18.33%, BLEU 0.6872, ChrF 0.8436.
+BLEU/ChrF are on a 0-1 scale in the paper; AfriNorm's `evaluate_all` reports
+both on sacrebleu's native 0-100 scale, so PUBLISHED_RESULTS below stores
+the already-converted (x100) values with an explicit comment, rather than
+converting silently at comparison time where a reviewer could miss it.
 
 **Known metric-definition risk, disclosed rather than papered over (task
 brief item 1: "note the discrepancy explicitly ... rather than silently
-picking whichever value looks closest"):** I could not access the paper's
-full methodology section to confirm its exact DER/WER/CER/BLEU formulas --
-MDPI blocks automated fetching (confirmed: direct fetch attempts against the
-DOI resolver, the article's /htm page, and its /pdf page all returned HTTP
-403), despite Applied Sciences being an open-access journal. What IS directly
-confirmed is the published headline numbers themselves (the abstract text,
-matched verbatim across two independent sources). Two concrete, documented
-sources of possible divergence:
+picking whichever value looks closest"):** the paper's exact DER/WER/CER/
+BLEU formula definitions (as opposed to the headline Table 4 numbers
+themselves, which are directly confirmed) were not independently re-derived
+line-by-line here. Two concrete, documented sources of possible divergence:
   - DER has no single standardized formula across this literature. AfriNorm's
     own DER (see afrinorm.eval.metrics module docstring) isolates diacritic-
     bearing character POSITIONS specifically. A closely related paper in the
@@ -102,8 +99,8 @@ MAX_LENGTH = 128
 # The "complete diacritic removal condition" the paper states it evaluated on.
 DIACRITIC_CONDITION = "no_diac"
 
-# Published mT5_base_yoruba_adr numbers, Ayoola & Olukanmi (2026), Table/
-# abstract, "the complete diacritic removal condition of the YAD test set".
+# Published mT5_base_yoruba_adr numbers, Ayoola & Olukanmi (2026), Table 4,
+# "the complete diacritic removal condition of the YAD test set".
 # BLEU/ChrF converted from the paper's 0-1 scale to AfriNorm's 0-100 scale
 # (sacrebleu's native scale) HERE, explicitly, once -- not silently at
 # comparison time.
@@ -244,11 +241,10 @@ def main() -> None:
             "Ayoola, J.I. & Olukanmi, P.O. (2026). Automatic Diacritization "
             "Models for a High-Population Low-Resource African Language "
             "(Yoruba). Applied Sciences, 16(12), 6195. "
-            "https://doi.org/10.3390/app16126195 -- mT5_base_yoruba_adr row, "
+            "https://doi.org/10.3390/app16126195 -- Table 4, mT5_base_yoruba_adr row, "
             "'the complete diacritic removal condition of the YAD test set' "
-            "(from the paper's own published abstract; full methodology text "
-            "was not accessible -- MDPI returned HTTP 403 on every automated "
-            "fetch attempted)."
+            "(yad_test.json specifically, not yad2_test.json which has "
+            "word-deletion/reordering perturbations)."
         ),
         "published_results": PUBLISHED_RESULTS,
         "tolerance": TOLERANCE,

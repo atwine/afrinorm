@@ -12,7 +12,12 @@ import unicodedata
 
 import pytest
 
-from afrinorm.data.yad import YADExample, normalize_unicode, parse_jsonl_translation_pairs
+from afrinorm.data.yad import (
+    _TEST_PATHS,
+    YADExample,
+    normalize_unicode,
+    parse_jsonl_translation_pairs,
+)
 
 
 def test_parse_jsonl_translation_pairs_single_real_line():
@@ -84,6 +89,17 @@ def test_normalize_unicode_converts_nfd_to_nfc():
 
 def test_normalize_unicode_leaves_plain_ascii_unchanged():
     assert normalize_unicode("hello world") == "hello world"
+
+
+def test_no_diac_test_path_is_yad_test_not_yad2_test():
+    # Regression test: the paper explicitly states it uses yad_test.json
+    # ("without perturbations"), not yad2_test.json ("applies all four
+    # perturbation heuristics, including word deletion and word-order
+    # swapping") -- an earlier version of this loader pointed at yad2 by
+    # mistake, reasoning from an unrelated fact (byte-identity with the
+    # repo's top-level test.json) that turned out not to be the right signal.
+    assert _TEST_PATHS["no_diac"] == "data/json/test/no_diac/yad_test.json"
+    assert "yad2" not in _TEST_PATHS["no_diac"]
 
 
 def test_yad_example_is_frozen_dataclass_matching_afriadr_shape():
