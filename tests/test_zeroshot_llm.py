@@ -23,11 +23,15 @@ from zeroshot_llm import (
     MissingAPIKeyError,
     OpenRouterResponseError,
     build_prompt,
+    call_chat_api,
+    checkpoint_output_path,
     estimate_cost,
     estimate_tokens,
     get_api_key,
+    load_checkpoint,
     output_path,
     parse_response,
+    restore_diacritics_zeroshot,
 )
 
 
@@ -87,6 +91,56 @@ def test_get_api_key_raises_specific_error_when_unset(monkeypatch):
 def test_get_api_key_returns_the_value_when_set(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-fake-test-key")
     assert get_api_key() == "sk-or-fake-test-key"
+
+
+def test_get_api_key_not_required_returns_empty_string_when_unset(monkeypatch):
+    # A self-hosted --base-url (e.g. vLLM) needs no OpenRouter key at all.
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    assert get_api_key(required=False) == ""
+
+
+def test_call_chat_api_omits_auth_header_when_api_key_is_empty(monkeypatch):
+    captured = {}
+
+    def fake_post(url, headers, json, timeout):
+        captured["url"] = url
+        captured["headers"] = headers
+
+        class FakeResponse:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"choices": [{"message": {"content": "ok"}}]}
+
+        return FakeResponse()
+
+    monkeypatch.setattr("zeroshot_llm.requests.post", fake_post)
+    call_chat_api("prompt", "local-model", api_key="", base_url="http://localhost:8000/v1/chat/completions")
+
+    assert captured["url"] == "http://localhost:8000/v1/chat/completions"
+    assert "Authorization" not in captured["headers"]
+
+
+def test_call_chat_api_sends_bearer_header_when_api_key_is_set(monkeypatch):
+    captured = {}
+
+    def fake_post(url, headers, json, timeout):
+        captured["headers"] = headers
+
+        class FakeResponse:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"choices": [{"message": {"content": "ok"}}]}
+
+        return FakeResponse()
+
+    monkeypatch.setattr("zeroshot_llm.requests.post", fake_post)
+    call_chat_api("prompt", "openai/gpt-5-mini", api_key="sk-or-fake", timeout=60.0)
+
+    assert captured["headers"]["Authorization"] == "Bearer sk-or-fake"
 
 
 def test_estimate_tokens_uses_four_chars_per_token_rule_of_thumb():
@@ -150,3 +204,102 @@ def test_output_path_is_distinct_per_language_and_model():
     p2 = output_path(base, "wol", "openai/gpt-5-mini")
     p3 = output_path(base, "yor", "google/gemini-3.1-pro-preview")
     assert len({p1, p2, p3}) == 3
+
+
+# --- Checkpointing: a paid completion that already happened must never be thrown
+# away just because the process is interrupted before the language finishes. ---
+
+
+def test_checkpoint_output_path_is_a_hidden_jsonl_next_to_the_final_json():
+    path = checkpoint_output_path(Path("results/zeroshot_llm"), "yor", "openai/gpt-5-mini")
+    assert path.name == ".zeroshot_llm_yor_openai__gpt-5-mini.checkpoint.jsonl"
+
+
+def test_load_checkpoint_returns_empty_dict_when_file_absent(tmp_path):
+    assert load_checkpoint(tmp_path / "does_not_exist.jsonl") == {}
+
+
+def test_load_checkpoint_reads_index_to_hypothesis_mapping(tmp_path):
+    checkpoint = tmp_path / "checkpoint.jsonl"
+    checkpoint.write_text(
+        '{"index": 0, "hypothesis": "ẹ́"}\n{"index": 1, "hypothesis": "bẹ́"}\n',
+        encoding="utf-8",
+    )
+    assert load_checkpoint(checkpoint) == {0: "ẹ́", 1: "bẹ́"}
+
+
+def test_restore_diacritics_writes_one_checkpoint_line_per_call(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_call_chat_api(prompt, model, api_key, base_url, timeout):
+        calls.append(prompt)
+        return {"choices": [{"message": {"content": f"restored-{len(calls)}"}}]}
+
+    monkeypatch.setattr("zeroshot_llm.call_chat_api", fake_call_chat_api)
+    examples = [
+        AfriADRExample(text="a", target="á"),
+        AfriADRExample(text="b", target="ḅ"),
+    ]
+    checkpoint_path = tmp_path / "checkpoint.jsonl"
+
+    hypotheses = restore_diacritics_zeroshot(
+        examples, "Yoruba", "openai/gpt-5-mini", "key",
+        delay_seconds=0.0, checkpoint_path=checkpoint_path,
+    )
+
+    assert hypotheses == ["restored-1", "restored-2"]
+    assert load_checkpoint(checkpoint_path) == {0: "restored-1", 1: "restored-2"}
+
+
+def test_restore_diacritics_resumes_from_checkpoint_without_re_calling(tmp_path, monkeypatch):
+    checkpoint_path = tmp_path / "checkpoint.jsonl"
+    checkpoint_path.write_text('{"index": 0, "hypothesis": "already-done"}\n', encoding="utf-8")
+
+    calls = []
+
+    def fake_call_chat_api(prompt, model, api_key, base_url, timeout):
+        calls.append(prompt)
+        return {"choices": [{"message": {"content": "newly-called"}}]}
+
+    monkeypatch.setattr("zeroshot_llm.call_chat_api", fake_call_chat_api)
+    examples = [
+        AfriADRExample(text="a", target="á"),  # index 0 -- already in the checkpoint
+        AfriADRExample(text="b", target="ḅ"),  # index 1 -- must be called for real
+    ]
+
+    hypotheses = restore_diacritics_zeroshot(
+        examples, "Yoruba", "openai/gpt-5-mini", "key",
+        delay_seconds=0.0, checkpoint_path=checkpoint_path,
+    )
+
+    # The already-checkpointed example is reused verbatim, and the API is called
+    # exactly once -- never for the example that was already paid for.
+    assert hypotheses == ["already-done", "newly-called"]
+    assert len(calls) == 1
+
+
+def test_restore_diacritics_checkpoint_survives_a_failure_partway(tmp_path, monkeypatch):
+    checkpoint_path = tmp_path / "checkpoint.jsonl"
+    call_count = 0
+
+    def flaky_call_chat_api(prompt, model, api_key, base_url, timeout):
+        nonlocal call_count
+        call_count += 1
+        if call_count == 2:
+            raise RuntimeError("simulated 402 Payment Required")
+        return {"choices": [{"message": {"content": f"restored-{call_count}"}}]}
+
+    monkeypatch.setattr("zeroshot_llm.call_chat_api", flaky_call_chat_api)
+    examples = [AfriADRExample(text=str(i), target=str(i)) for i in range(3)]
+
+    with pytest.raises(RuntimeError, match="simulated 402"):
+        restore_diacritics_zeroshot(
+            examples, "Yoruba", "openai/gpt-5-mini", "key",
+            delay_seconds=0.0, checkpoint_path=checkpoint_path,
+        )
+
+    # The first, already-paid-for completion is on disk even though the run as a
+    # whole failed -- this is the exact scenario that previously lost real spend.
+    assert load_checkpoint(checkpoint_path) == {0: "restored-1"}
+
+
