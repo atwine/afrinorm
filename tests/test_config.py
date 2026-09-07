@@ -108,9 +108,9 @@ def test_real_configs_load_and_skip_template():
     # Sanity check against the actual repo configs, not a tmp_path copy.
     repo_configs_dir = Path(__file__).parent.parent / "configs" / "languages"
     configs = load_all_language_configs(repo_configs_dir)
-    # The 5 AfriADR languages (Section 5 / VALIDATION.md), TEMPLATE.yaml excluded.
-    assert set(configs.keys()) == {"bbj", "fon", "ibo", "wol", "yor"}
+    # The 5 AfriADR and 3 MAFAND-MT languages, TEMPLATE.yaml excluded.
+    assert set(configs.keys()) == {"bam", "bbj", "ewe", "fon", "ibo", "twi", "wol", "yor"}
+    assert {cfg.source_corpus for cfg in configs.values()} == {"afriadr", "mafand_mt"}
     for cfg in configs.values():
-        assert cfg.source_corpus == "afriadr"
         assert cfg.skeleton_preserving is True
         assert len(cfg.diacritic_inventory) > 0
