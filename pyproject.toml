@@ -33,6 +33,9 @@ dev = [
 kaggle = [
     "kaggle>=1.6",
 ]
+baselines = [
+    "pytorch-crf>=0.7.2",
+]
 
 [project.scripts]
 afrinorm = "afrinorm.cli:app"
