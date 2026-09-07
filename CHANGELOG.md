@@ -330,3 +330,44 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   a plausible mechanistic contributor to it being the strongest language, alongside its large
   training set. With only 5 languages, none of this is statistically decisive on its own — see
   `COMPLEXITY_PROFILE.md` for the full caveat and per-language breakdown.
+
+### Added (Phase 1.5 audit findings, via a local multi-agent workflow — see `handoff/`)
+
+Devin and Codex write and test each task in an isolated git worktree; Claude reviews and
+merges into `development` locally (no GitHub round-trip needed for that part).
+
+- **Skeleton-preserving projection at inference** (T4) —
+  `afrinorm.models.byt5.project_to_skeleton`, guarantees model output shares the input's
+  base-letter skeleton by construction (aligns output to input on base letters via the same
+  `SequenceMatcher` technique the eval harness uses, falls back to the input's own undiacritized
+  letter wherever the model changed/added/dropped a base character). Wired into
+  `generate_predictions` behind `enforce_skeleton: bool = True` — a corrected library default,
+  same precedent as `no_repeat_ngram_size`'s default change: any caller reproducing a
+  historically published number must pin `enforce_skeleton=False` explicitly.
+- **`afrinorm restore` CLI implemented** (T5) — was a stub; now validates `--lang` against the
+  real language list, warns to stderr when `--checkpoint` is omitted, and prints restored text.
+- **Reproducibility artifacts** (T3) — a committed `results/` directory (one JSON per completed
+  Kaggle run, so headline numbers are reproducible from the repo, not only from Kaggle's own
+  rotating kernel pages) and a pinned `requirements-kaggle.txt`.
+- **Automatic-metric-strictness caveat** (T6) — `PHASE1_TRAINING_RESULTS.md` now states plainly
+  that AfriADR's inputs are synthetic (diacritics mechanically stripped from clean text, not a
+  real user's partially-marked, code-switched, typo-laden text), citing Náplava et al. (2021)'s
+  finding that ~44% of their model's "errors" on real Czech text weren't errors at all.
+- **Validation-split re-check** (T7, first Tier 3 task run end-to-end on real Kaggle GPU) — every
+  truncation/case-artifact diagnostic this project ran was originally scored on the **test**
+  split; re-running on **validation** confirms the same final language ranking holds, with real
+  per-language movement. Genuine finding: the case-artifact check now reports zero classifiable
+  positions on all 5 languages — superseded by skeleton-preserving projection (T4), not a bug.
+- **BiLSTM-CRF comparison baseline** (T8a, part of
+  [issue #5](https://github.com/atwine/afrinorm/issues/5)) —
+  `src/afrinorm/baselines/bilstm_crf.py`, a character-tagging BiLSTM + CRF baseline for `ibo`
+  and `yor`, trained locally on CPU (no Kaggle GPU needed — small enough to be practical on a
+  laptop). New optional `baselines` dependency group (`pytorch-crf`). Genuine, unexpected
+  finding: this simple baseline **nearly ties** the fine-tuned ByT5 model on `ibo`
+  (DER 0.0649 vs 0.060) — not the clear win over a simple baseline that was assumed going in.
+  Real but more moderate gap on `yor` (0.1429 vs 0.096). See `results/bilstm_crf_baseline.json`.
+- A real process bug found and fixed along the way: running a worktree's own `pytest` via the
+  main repo's editable-installed `.venv` silently tested the **main repo's** `src/`, not the
+  worktree's — confirmed the hard way via an `ImportError` that shouldn't have occurred. Fixed
+  by prepending `PYTHONPATH=src` for any worktree task touching `src/`; documented in
+  `handoff/AGENT_PROTOCOL.md`.
