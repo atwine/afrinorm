@@ -1,0 +1,12 @@
+# Derived from all 6,121 real en-twi MAFAND-MT target sentences.
+language: twi
+iso_code: twi
+script: latin_extended
+diacritic_inventory:
+  - "̀"  # COMBINING GRAVE ACCENT
+  - "́"  # COMBINING ACUTE ACCENT
+  - "̂"  # COMBINING CIRCUMFLEX ACCENT
+  - "̃"  # COMBINING TILDE
+source_corpus: mafand_mt
+skeleton_preserving: true
+eval_metrics: [cer, wer, der, wder, bleu, chrf]
