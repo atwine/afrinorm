@@ -23,6 +23,7 @@ because it is the ground truth, not a transcription.
 | `train_ibo_bbj_fix.json` | `scripts/kaggle/train_ibo_bbj_fix/` | ibo/bbj retrained from scratch with corrected defaults (checkpoints were gone): ibo DER 0.74 → **0.060** (now the best language), bbj DER 0.77 → **0.391**. |
 | `train_bbj_fix2.json` | `scripts/kaggle/train_bbj_fix2/` | bbj retrained again with NFC normalization: DER 0.391 → 0.386 — the normalization hypothesis did **not** hold up. First real use of diacritic precision/recall/F1. |
 | `validation_diagnostics.json` | `scripts/kaggle/validation_diagnostics/` | Every diagnostic above was scored on test — this re-runs them on **validation** instead, confirming the final ranking holds exactly (with real per-language movement) and that the case-artifact check now reports zero classifiable positions on all 5 languages, superseded by skeleton-preserving projection making base-letter mismatches nearly nonexistent. Current-defaults numbers, not historical. |
+| `bilstm_crf_baseline.json` | `src/afrinorm/baselines/bilstm_crf.py` (T8a, part of [issue #5](https://github.com/atwine/afrinorm/issues/5)) | Comparison baseline (character-tagging BiLSTM + CRF, not fine-tuned ByT5), `ibo`/`yor` only, trained locally on CPU (no Kaggle needed). Genuine finding: nearly ties ByT5 on `ibo` (0.065 vs 0.060 DER) — not the clear win the baseline was assumed to produce. |
 
 ## Final corrected ranking (best to worst DER)
 

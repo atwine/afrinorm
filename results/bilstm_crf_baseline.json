@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "run_environment": "local CPU (user's laptop, not Kaggle) -- see handoff/tasks/t8a-bilstm-crf-baseline.md, tried local CPU first per the user's RAM/SSD upgrade",
+    "epochs": 8,
+    "languages": ["ibo", "yor"],
+    "split_scored": "test",
+    "wall_clock_seconds": {"ibo": 4269.6, "yor": 3630.4},
+    "note": "Nearly ties ByT5 on ibo (0.0649 vs 0.060 DER) -- a genuine, unexpected finding, not the clear-loss result the baseline was assumed to produce. See PHASE1_TRAINING_RESULTS.md."
+  },
+  "ibo": {
+    "cer": 0.017072334590332534,
+    "wer": 0.07156762770000927,
+    "der": 0.06485631426311626,
+    "wder": 0.1023454157782516,
+    "bleu": 84.33401419274429,
+    "chrf": 93.6169766617139,
+    "skeleton_violation_rate": 0.0,
+    "diacritic_precision": 0.8936759889140842,
+    "diacritic_recall": 0.9351436857368838,
+    "diacritic_f1": 0.9139397062612729
+  },
+  "yor": {
+    "cer": 0.07498413107273948,
+    "wer": 0.23286568256679274,
+    "der": 0.14292597255249376,
+    "wder": 0.23048481083799213,
+    "bleu": 56.18679827816826,
+    "chrf": 78.16729235185433,
+    "skeleton_violation_rate": 0.0025673940949935813,
+    "diacritic_precision": 0.8439829198487886,
+    "diacritic_recall": 0.8570740274475063,
+    "diacritic_f1": 0.8504780999383096
+  }
+}
