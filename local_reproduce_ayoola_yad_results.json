@@ -1,0 +1,63 @@
+{
+  "model_name": "Davlan/mT5_base_yoruba_adr",
+  "n_test": 3330,
+  "afrinorm_scores": {
+    "cer": 0.11124413501208393,
+    "wer": 0.2001462732959814,
+    "der": 0.14236715299156738,
+    "wder": 0.18555884955065424,
+    "bleu": 66.52766271832647,
+    "chrf": 81.1955009092147,
+    "skeleton_violation_rate": 0.4507507507507508,
+    "diacritic_precision": 0.9085414488027083,
+    "diacritic_recall": 0.8576328470084327,
+    "diacritic_f1": 0.8823534474596987
+  },
+  "fraction_truncated_under_60pct": 0.015015015015015015,
+  "comparison": {
+    "cer": {
+      "afrinorm": 0.11124413501208393,
+      "published": 0.3485,
+      "delta": -0.23725586498791607,
+      "relative_diff": -0.6807915781575784,
+      "within_tolerance": false
+    },
+    "wer": {
+      "afrinorm": 0.2001462732959814,
+      "published": 0.1834,
+      "delta": 0.016746273295981384,
+      "relative_diff": 0.09131010521254844,
+      "within_tolerance": true
+    },
+    "der": {
+      "afrinorm": 0.14236715299156738,
+      "published": 0.4337,
+      "delta": -0.2913328470084326,
+      "relative_diff": -0.6717381761780784,
+      "within_tolerance": false
+    },
+    "wder": {
+      "afrinorm": 0.18555884955065424,
+      "published": 0.1833,
+      "delta": 0.0022588495506542516,
+      "relative_diff": 0.012323238137775513,
+      "within_tolerance": true
+    },
+    "bleu": {
+      "afrinorm": 66.52766271832647,
+      "published": 68.72,
+      "delta": -2.192337281673531,
+      "relative_diff": -0.03190246335380575,
+      "within_tolerance": true
+    },
+    "chrf": {
+      "afrinorm": 81.1955009092147,
+      "published": 84.36,
+      "delta": -3.1644990907852986,
+      "relative_diff": -0.03751184318142838,
+      "within_tolerance": true
+    }
+  },
+  "n_metrics_within_tolerance": 4,
+  "n_metrics_total": 6
+}

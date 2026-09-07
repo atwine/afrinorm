@@ -123,6 +123,81 @@ PUBLISHED_RESULTS = {
 TOLERANCE = 0.10
 
 
+CHUNK_SIZE = 160  # 10 internal generate_predictions batches (batch_size=16 default) --
+# a checkpoint write every ~10 batches, not so frequent it dominates runtime overhead,
+# not so rare that a crash near the end loses a large amount of already-done inference.
+
+
+def load_checkpoint(checkpoint_path: Path) -> dict[int, str]:
+    """Load already-generated {index: hypothesis} pairs from a checkpoint file, if one
+    exists. Real-time lesson from this project's history (T8b, see handoff/TASKS.md):
+    a long-running generation/API job that only writes output at the very end throws
+    away everything already computed if it's interrupted -- confirmed the hard way once
+    already on a different script. This checkpoints inference itself, not just paid API
+    calls, because CPU time lost to an interruption is a real cost too, just not a
+    monetary one.
+    """
+    if not checkpoint_path.exists():
+        return {}
+    completed: dict[int, str] = {}
+    with checkpoint_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            completed[row["index"]] = row["hypothesis"]
+    return completed
+
+
+def generate_predictions_checkpointed(
+    model,
+    tokenizer,
+    texts: list[str],
+    checkpoint_path: Path,
+    max_length: int,
+    chunk_size: int = CHUNK_SIZE,
+) -> list[str]:
+    """Generate predictions for `texts` in chunks, writing each chunk's results to
+    `checkpoint_path` immediately (one JSON line per sentence) before moving to the
+    next chunk. Resumes automatically: any indices already present in the checkpoint
+    file are skipped rather than regenerated, so an interrupted run picks up where it
+    left off instead of starting over.
+    """
+    from afrinorm.models.byt5 import generate_predictions
+
+    already_done = load_checkpoint(checkpoint_path)
+    if already_done:
+        print(f"  Resuming from checkpoint: {len(already_done)}/{len(texts)} already generated.")
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+
+    hypotheses: list[str] = [""] * len(texts)
+    pending_indices: list[int] = []
+    pending_texts: list[str] = []
+    with checkpoint_path.open("a", encoding="utf-8") as checkpoint_file:
+        for i, text in enumerate(texts):
+            if i in already_done:
+                hypotheses[i] = already_done[i]
+                continue
+            pending_indices.append(i)
+            pending_texts.append(text)
+            if len(pending_texts) < chunk_size and i < len(texts) - 1:
+                continue
+            chunk_hyps = generate_predictions(
+                model, tokenizer, pending_texts,
+                max_length=max_length, no_repeat_ngram_size=0, enforce_skeleton=False,
+            )
+            for index, hyp in zip(pending_indices, chunk_hyps, strict=True):
+                hypotheses[index] = hyp
+                checkpoint_file.write(
+                    json.dumps({"index": index, "hypothesis": hyp}, ensure_ascii=False) + "\n"
+                )
+            checkpoint_file.flush()
+            print(f"  {min(i + 1, len(texts))}/{len(texts)} sentences generated", flush=True)
+            pending_indices, pending_texts = [], []
+    return hypotheses
+
+
 def is_within_tolerance(actual: float, published: float, tolerance: float = TOLERANCE) -> bool:
     """Pure function: is `actual` within `tolerance` relative distance of
     `published`? Multiplying rather than dividing avoids a division-by-zero
@@ -170,11 +245,15 @@ def main() -> None:
 
     from afrinorm.data.yad import load_split
     from afrinorm.eval.metrics import compute_truncation_rate, evaluate_all
-    from afrinorm.models.byt5 import generate_predictions, load_model_and_tokenizer
+    from afrinorm.models.byt5 import load_model_and_tokenizer
 
     print(f"\nLoading the pre-existing checkpoint {MODEL_NAME!r} "
           f"(NOT training a new one -- see module docstring) ...")
-    model, tokenizer = load_model_and_tokenizer(MODEL_NAME)
+    # use_fast=False: this checkpoint's fast-tokenizer conversion is broken --
+    # transformers misidentifies its SentencePiece spiece.model as a tiktoken BPE
+    # file. Confirmed while reviewing this task; see load_model_and_tokenizer's
+    # docstring in afrinorm/models/byt5.py.
+    model, tokenizer = load_model_and_tokenizer(MODEL_NAME, use_fast=False)
     import torch  # local import: only needed for the .to("cuda") check below
 
     if torch.cuda.is_available():
@@ -197,9 +276,9 @@ def main() -> None:
     # default) is kept as-is: there's no evidence Ayoola & Olukanmi applied
     # any n-gram repetition constraint, so the unconstrained default is the
     # closer match to a plausible plain `model.generate()` call.
-    hyps = generate_predictions(
-        model, tokenizer, texts,
-        max_length=MAX_LENGTH, no_repeat_ngram_size=0, enforce_skeleton=False,
+    checkpoint_path = Path("/kaggle/working/reproduce_ayoola_yad_checkpoint.jsonl")
+    hyps = generate_predictions_checkpointed(
+        model, tokenizer, texts, checkpoint_path, max_length=MAX_LENGTH,
     )
 
     print("\nScoring with afrinorm.eval.metrics.evaluate_all ...")
