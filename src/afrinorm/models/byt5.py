@@ -47,9 +47,20 @@ DEFAULT_MAX_LENGTH = 512
 
 def load_model_and_tokenizer(
     model_name: str = DEFAULT_MODEL_NAME,
+    use_fast: bool = True,
 ) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
-    """Load a ByT5 model and its (byte-level, vocabulary-free) tokenizer."""
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    """Load a seq2seq model and its tokenizer. `use_fast` defaults to True (fine for
+    ByT5's byte-level, vocabulary-free tokenizer, this project's own default model).
+
+    Set `use_fast=False` for a checkpoint whose fast-tokenizer conversion is broken --
+    confirmed on `Davlan/mT5_base_yoruba_adr` (T8c): `transformers`' fast-tokenizer
+    loader misidentifies its SentencePiece `spiece.model` as a tiktoken BPE file and
+    raises `ValueError: Error parsing line ... in .../spiece.model`. This is an
+    external checkpoint's tokenizer-file quirk, not an AfriNorm bug -- `use_fast=False`
+    forces the slow, SentencePiece-native path, which mT5 supports directly (needs the
+    `sentencepiece` package).
+    """
+    tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=use_fast)
     model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
     return model, tokenizer
 
