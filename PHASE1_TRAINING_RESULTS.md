@@ -443,3 +443,60 @@ formula across this literature, and AfriNorm's own definition isolates diacritic
 character positions specifically, which is a real, disclosed, likely explanation rather than a
 harness bug. Net verdict: the harness is well-calibrated on the standardized metrics; DER/CER
 carry a genuine, now-documented definitional caveat when compared across papers.
+
+## Phase 2: first language-extension training run (T10 follow-up)
+
+T10 built the data pipeline for 3 new languages (Ewe, Bambara, Twi — see that task's own
+write-up for why these three) sourced from MAFAND-MT rather than AfriADR. This is the actual
+test of AfriNorm's "language-agnostic" claim: training on a language nobody built the pipeline
+around should need a config plus an aligned corpus, nothing else. `scripts/kaggle/train_ext/`
+runs the same pipeline, same hyperparameters, as Phase 1's `train_all.py`, with only the data
+loader swapped.
+
+**The pipeline claim held.** All three languages trained through the exact same code path with
+zero pipeline changes beyond the loader import — the thing T10 actually set out to prove.
+
+**One real operational hiccup, fixed cheaply**: `twi` and `bam` both hit `CUDA
+OutOfMemoryError` on the first push (`ewe` trained fine at the same batch size in the same
+session). No single deterministic cause was confirmed — both languages have a small tail of
+longer sentences than `ewe`, but a Phase 1 language (`yor`) trained fine with an even longer
+outlier at the same batch size, so this reads as ordinary GPU memory variance under real load,
+not a code bug. Reducing `TRAIN_BATCH_SIZE` from 8 to 4 and retrying just the two failed
+languages fixed it on the first attempt.
+
+**The genuinely important finding, and it's about the data, not the code**: `bam`'s
+before/after training scores are *identical* — the model changed nothing. `twi`'s CER got
+slightly *worse* after training. Neither is a training failure. Checking the raw test data
+directly explains why:
+
+| Language | Test sentences with **zero** diacritics already |
+|---|---|
+| `bam` | 86% |
+| `twi` | **99.9%** (1 of 1,500) |
+| `ewe` | 37% |
+
+AfriNorm builds its training pairs by taking real diacritized text and stripping the marks
+itself to create the undiacritized side. That only works if the "diacritized" side is reliably,
+consistently marked — true of AfriADR, because Masakhane curated it specifically for this task.
+It is **not** true of MAFAND-MT's real Bambara and Twi text: this is genuine, real-world
+informal writing, and it turns out most of it was never marked with diacritics in the first
+place. Stripping marks that were never there is a no-op — the model was handed a training set
+with almost no signal to learn from, the same way translating English to English teaches
+nothing. `twi` getting slightly worse is consistent with a model trained on near-empty signal
+learning to suppress marks it rarely saw needed.
+
+`ewe` is the control that confirms this reading: 63% of its sentences *do* carry real
+diacritics, and it shows real (if modest) improvement — DER 1.0 → 0.87, diacritic F1 0.0 → 0.21.
+Same code, same process, different source-text characteristics, different and explicable
+outcome.
+
+**What this means going forward**: the modeling pipeline generalizes cleanly; the data-source
+assumption ("this corpus's clean side is consistently diacritized") does not hold for every
+corpus, and needs checking per source before training, not just per language. `bam`/`twi`
+likely need a source closer to AfriADR's own curated nature — Bloom Library or the African
+Storybook Initiative (both already flagged in `docs/design.html`'s dataset table as
+human-written/human-verified) are the natural next candidates, not different languages
+entirely. `ewe`'s result is real and worth a follow-up epochs/hyperparameter pass on its own.
+
+Full per-language results: `scripts/kaggle/train_ext/` (script) and `results/train_ext.json`
+(numbers).

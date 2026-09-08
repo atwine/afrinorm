@@ -401,3 +401,15 @@ merges into `development` locally (no GitHub round-trip needed for that part).
   verified against the real data for each). This project's first diacritic-*stripping*
   function — AfriADR always came pre-stripped by Masakhane, so nothing before this needed to
   build the clean-text → undiacritized direction.
+- **First Phase 2 training run** (T10 follow-up) — `scripts/kaggle/train_ext/`, same pipeline
+  and hyperparameters as Phase 1's `train_all.py`, zero code changes beyond the data source.
+  The pipeline-generalization claim held; the data-source assumption didn't for 2 of 3
+  languages. Real MAFAND-MT text for `bam`/`twi` is 86%/99.9% already-undiacritized (that's how
+  these languages are actually typed informally), leaving almost no diacritic-restoration
+  signal to train on — not a bug, a genuine limit of that specific corpus. `ewe` (only 37%
+  already-undiacritized) shows real, if modest, improvement (DER 1.0 → 0.87, diacritic F1
+  0.0 → 0.21). One operational hiccup along the way: `twi`/`bam` hit `CUDA OutOfMemoryError` at
+  batch size 8 (no single deterministic cause confirmed — reads as GPU memory variance, since a
+  Phase 1 language trained fine with an even longer sequence outlier); reducing to batch size 4
+  fixed it on retry. See `results/train_ext.json` and `PHASE1_TRAINING_RESULTS.md`'s "Phase 2"
+  section for the full write-up.
