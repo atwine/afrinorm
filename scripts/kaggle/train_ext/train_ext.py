@@ -55,15 +55,16 @@ TRAIN_BATCH_SIZE = 4
 EVAL_BATCH_SIZE = 4
 N_SAMPLE_PREDICTIONS = 5
 
-# EDIT THIS (or set AFRINORM_TRAIN_EXT_LANGUAGES) to select a subset for a
-# retry push, matching scripts/kaggle/train_3seed/train_3seed.py's pattern --
-# e.g. after ewe already succeeded in an earlier run, only twi/bam need
-# retrying, not a full re-run of all three.
+# EDIT THIS (or set AFRINORM_TRAIN_EXT_LANGUAGES) to select a language subset
+# for a retry push, matching scripts/kaggle/train_3seed/train_3seed.py's
+# pattern -- e.g. if only one language needs retraining, there's no need to
+# re-run the others. Left at all 3 here as the script's own documented
+# full-scope default (real results for all three already exist in
+# results/train_ext.json from the runs that produced this script's current
+# form -- see PHASE1_TRAINING_RESULTS.md's "Phase 2" section).
 _raw_subset = os.environ.get("AFRINORM_TRAIN_EXT_LANGUAGES", "")
 LANGUAGES_TO_TRAIN = tuple(v.strip() for v in _raw_subset.split(",") if v.strip()) or (
-    # Retry subset: ewe already succeeded in the first real run (see
-    # results/train_ext.json once merged) -- only twi/bam need retrying here.
-    "twi", "bam",
+    "twi", "bam", "ewe",
 )
 
 
