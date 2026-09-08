@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "run_environment": "Kaggle T4 GPU (two pushes: ewe succeeded in the first push at batch_size=8; twi/bam hit CUDA OutOfMemoryError in that same push and were retried alone at batch_size=4, which succeeded)",
+    "note": "See PHASE1_TRAINING_RESULTS.md's 'Phase 2: first language-extension training run' section for the full write-up. Key finding: bam/twi test sets are 86%/99.9% already-undiacritized in the raw MAFAND-MT source text, so there was almost no diacritic-restoration signal to train on for those two languages -- not a pipeline failure. ewe (37% already-undiacritized, i.e. 63% carry real diacritics) shows genuine, if modest, improvement."
+  },
+  "summary": {
+    "ewe": {
+      "lang": "ewe",
+      "n_train": 2026,
+      "n_dev": 1414,
+      "n_test": 1563,
+      "epochs": 5,
+      "batch_size": 8,
+      "elapsed_minutes": 60.012146647771196,
+      "before": {
+        "cer": 0.01109758476200725,
+        "wer": 0.05654054054054054,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 87.73451822748605,
+        "chrf": 95.41813006963257,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
+      },
+      "after": {
+        "cer": 0.010922713729393803,
+        "wer": 0.055675675675675676,
+        "der": 0.8696969696969697,
+        "wder": 0.8641581632653061,
+        "bleu": 87.96567525972978,
+        "chrf": 95.49742327939167,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 0.5282555282555282,
+        "diacritic_recall": 0.13030303030303025,
+        "diacritic_f1": 0.20904229460379184
+      },
+      "cer_improved": true,
+      "skeleton_stayed_sane": true,
+      "fraction_test_examples_with_zero_diacritics": 0.3717
+    },
+    "twi": {
+      "lang": "twi",
+      "n_train": 3337,
+      "n_dev": 1284,
+      "n_test": 1500,
+      "epochs": 5,
+      "batch_size": 4,
+      "elapsed_minutes": 96.4560569524765,
+      "before": {
+        "cer": 4.7020764369545595e-06,
+        "wer": 2.4136516135261037e-05,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 99.99762921892928,
+        "chrf": 99.99801387360849,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
+      },
+      "after": {
+        "cer": 8.463737586518206e-05,
+        "wer": 0.00043445729043469866,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 99.957325927147,
+        "chrf": 99.9795293964083,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 0.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
+      },
+      "cer_improved": false,
+      "skeleton_stayed_sane": true,
+      "fraction_test_examples_with_zero_diacritics": 0.9993
+    },
+    "bam": {
+      "lang": "bam",
+      "n_train": 3013,
+      "n_dev": 1500,
+      "n_test": 1500,
+      "epochs": 5,
+      "batch_size": 4,
+      "elapsed_minutes": 99.68799764315287,
+      "before": {
+        "cer": 0.0018538977661609764,
+        "wer": 0.01856636423721685,
+        "der": 0.0,
+        "wder": 0.0,
+        "bleu": 100.00000000000004,
+        "chrf": 100.0,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 1.0,
+        "diacritic_f1": 1.0
+      },
+      "after": {
+        "cer": 0.0018538977661609764,
+        "wer": 0.01856636423721685,
+        "der": 0.0,
+        "wder": 0.0,
+        "bleu": 100.00000000000004,
+        "chrf": 100.0,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 1.0,
+        "diacritic_f1": 1.0
+      },
+      "cer_improved": false,
+      "skeleton_stayed_sane": true,
+      "fraction_test_examples_with_zero_diacritics": 0.86
+    }
+  },
+  "errors": {}
+}
