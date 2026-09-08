@@ -33,6 +33,47 @@ New relative to train_all.py:
   attached Kaggle dataset needed for the data itself, unlike AfriADR's
   HuggingFace Hub download) -- enable_internet: true in kernel-metadata.json
   already covers this, same as T8c's YAD download.
+
+T12 (ewe-only re-run, on top of the first Phase 2 run above): `ewe` is the
+only one of these 3 languages with real diacritic signal worth a second,
+stronger attempt (63% of its test sentences carry real diacritics, vs.
+bam/twi's data source being 86%/99.9% already-undiacritized in the wild --
+a data problem T11 is chasing separately, not something more epochs or a
+better selection metric can fix). Two levers, both `ewe`-specific via
+LANGUAGE_OVERRIDES below -- twi/bam keep their original, already-final
+settings (results/train_ext.json) unchanged if this script is ever pointed
+at them again:
+  1. CER-based checkpoint selection (`TrainConfig.metric_for_best_model`,
+     added by T9 -- see `build_compute_metrics` in
+     afrinorm/models/byt5.py). `ewe`'s current checkpoint was picked by
+     validation loss, not by how well it actually restores diacritics --
+     exactly the loss/diacritic-quality mismatch T9's own reasoning
+     describes on an imbalanced byte-level vocabulary. Verified the wiring
+     works before assuming it (didn't just copy T9 and trust it): re-ran
+     T9's own `test_tiny_end_to_end_eval_with_compute_metrics_wired_in` in
+     `tests/test_byt5.py` (a real `Seq2SeqTrainer.evaluate()` call with a
+     tiny model, no pretrained weights needed) and it still passes;
+     `tests/test_train_ext.py` additionally checks this script's own
+     `_config_for("ewe")` actually requests `"cer"` (not just that the
+     underlying mechanism is sound in the abstract).
+  2. More epochs: 5 -> 10 for `ewe` only. Justification, not a round-number
+     guess: `ewe` has 2,026 raw train examples, but only ~63% carry real
+     diacritics (`results/train_ext.json`'s
+     `fraction_test_examples_with_zero_diacritics=0.3717` on the test set;
+     assumed representative of train's composition too, same source corpus
+     and stripping process -- not separately confirmed on the train split
+     specifically). That's roughly 1,276 effective diacritic-bearing
+     examples. Phase 1's smallest AfriADR language, `bbj` (2,232 train
+     examples, effectively ~100% diacritic-bearing -- AfriADR pairs are
+     inherently pre-diacritized), got 5 epochs, i.e. ~11,160
+     diacritic-bearing example-epochs of exposure. Matching that same
+     exposure for `ewe`'s smaller effective signal needs
+     11,160 / 1,276 =~ 8.7 epochs; rounded up to a clean 10 (a full
+     doubling from 5) rather than the task brief's other suggested value
+     of 15, deliberately: this is already ~2x `ewe`'s original ~60-minute
+     runtime (roughly 2 GPU-hours instead of 1) for one already-small
+     language, and there's no strong reason from the above derivation to
+     go further than a value that's already solidly justified.
 """
 
 import json
@@ -55,16 +96,42 @@ TRAIN_BATCH_SIZE = 4
 EVAL_BATCH_SIZE = 4
 N_SAMPLE_PREDICTIONS = 5
 
+# Per-language hyperparameter overrides on top of the shared defaults above
+# (T12). Only "ewe" is overridden -- see the module docstring's "T12" section
+# for the epoch-count derivation and why CER-based selection is justified
+# here specifically. twi/bam are deliberately NOT touched: they already have
+# final numbers (results/train_ext.json) and their real bottleneck is their
+# data source being almost entirely already-undiacritized (see T11), which
+# neither more epochs nor a different selection metric can fix.
+LANGUAGE_OVERRIDES: dict[str, dict] = {
+    "ewe": {"num_train_epochs": 10, "metric_for_best_model": "cer"},
+}
+
+
+def _config_for(lang: str) -> dict:
+    """This language's training hyperparameters: the shared defaults above,
+    with any entry in LANGUAGE_OVERRIDES merged on top. Pure function (no
+    model/training dependency) -- see tests/test_train_ext.py.
+    """
+    config = {
+        "num_train_epochs": NUM_EPOCHS,
+        "per_device_train_batch_size": TRAIN_BATCH_SIZE,
+        "per_device_eval_batch_size": EVAL_BATCH_SIZE,
+        "metric_for_best_model": "loss",
+    }
+    config.update(LANGUAGE_OVERRIDES.get(lang, {}))
+    return config
+
+
 # EDIT THIS (or set AFRINORM_TRAIN_EXT_LANGUAGES) to select a language subset
 # for a retry push, matching scripts/kaggle/train_3seed/train_3seed.py's
-# pattern -- e.g. if only one language needs retraining, there's no need to
-# re-run the others. Left at all 3 here as the script's own documented
-# full-scope default (real results for all three already exist in
-# results/train_ext.json from the runs that produced this script's current
-# form -- see PHASE1_TRAINING_RESULTS.md's "Phase 2" section).
+# pattern. Defaulted to ewe-only for T12's re-run -- twi/bam already have
+# final numbers and don't need re-running (see LANGUAGE_OVERRIDES above);
+# edit this back to ("twi", "bam", "ewe") if a future push needs all three
+# again (e.g. after T11 lands a better bam/twi data source).
 _raw_subset = os.environ.get("AFRINORM_TRAIN_EXT_LANGUAGES", "")
 LANGUAGES_TO_TRAIN = tuple(v.strip() for v in _raw_subset.split(",") if v.strip()) or (
-    "twi", "bam", "ewe",
+    "ewe",
 )
 
 
@@ -116,14 +183,17 @@ def main() -> None:
             for metric, value in before_scores.items():
                 print(f"    {metric}: {value:.4f}")
 
-            print(f"  Fine-tuning google/byt5-small: {NUM_EPOCHS} epochs, "
-                  f"batch size {TRAIN_BATCH_SIZE} ...")
+            lang_config = _config_for(lang)
+            print(f"  Fine-tuning google/byt5-small: {lang_config['num_train_epochs']} epochs, "
+                  f"batch size {lang_config['per_device_train_batch_size']}, "
+                  f"metric_for_best_model={lang_config['metric_for_best_model']!r} ...")
             config = TrainConfig(
                 lang=lang,
                 output_dir=str(working_dir / "afrinorm_train_ext"),
-                num_train_epochs=NUM_EPOCHS,
-                per_device_train_batch_size=TRAIN_BATCH_SIZE,
-                per_device_eval_batch_size=EVAL_BATCH_SIZE,
+                num_train_epochs=lang_config["num_train_epochs"],
+                per_device_train_batch_size=lang_config["per_device_train_batch_size"],
+                per_device_eval_batch_size=lang_config["per_device_eval_batch_size"],
+                metric_for_best_model=lang_config["metric_for_best_model"],
             )
             model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
             print(f"  Trained. Checkpoint at {checkpoint_dir} (stays on Kaggle).")
@@ -159,7 +229,9 @@ def main() -> None:
                 "n_train": len(train_examples),
                 "n_dev": len(val_examples),
                 "n_test": len(test_examples),
-                "epochs": NUM_EPOCHS,
+                "epochs": lang_config["num_train_epochs"],
+                "batch_size": lang_config["per_device_train_batch_size"],
+                "metric_for_best_model": lang_config["metric_for_best_model"],
                 "elapsed_minutes": elapsed_minutes,
                 "before": before_scores,
                 "after": after_scores,
