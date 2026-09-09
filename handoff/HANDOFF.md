@@ -9,6 +9,97 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-09 (20) — Claude (Claude Code) — T9 3-seed reruns: bbj done, fon blocked on quota, resume 2026-09-12
+
+**Branch:** `development` (one small fix commit); T9's actual work is Kaggle kernel runs, not
+local branch work.
+
+**Where things stand, in one line:** `bbj`'s 3-seed run is DONE with real numbers, but sitting
+in an unsaved scratch folder, not committed. `fon` is NOT done — two failed attempts, a real
+fix is committed on `development` (not yet promoted), and the weekly Kaggle GPU quota is
+exhausted until **2026-09-12** (`quotaRefreshTime` from `kaggle.api.quota_view()`). Nothing is
+currently running or needs checking before then.
+
+**What changed:**
+- **`bbj` (T9, 3 seeds, batch 8, 5 epochs each) completed cleanly on Kaggle** — real numbers,
+  no errors: CER mean 0.134 (±0.002), DER mean 0.390 (±0.016), diacritic F1 mean 0.593
+  (±0.002), skeleton_violation_rate 0.0 across all 3 seeds. The low std devs across seeds 42/
+  43/44 are the actual point of T9 — confirms `bbj`'s reported performance is stable, not a
+  lucky/unlucky single run. **This result is only in
+  `C:\Users\ic\OneDrive\Desktop\kaggle_bbj_results\train_3seed_results.json` (outside the
+  repo) — it has NOT been copied into `results/` or committed anywhere.** That's the first
+  thing to do when GPU work resumes, independent of quota (this step needs no GPU).
+- **`fon` failed twice:**
+  1. First attempt (batch 8, matching `bbj`'s settings): all 3 seeds hit CUDA OOM immediately
+     (`fon` has more train examples than `bbj` — 2,637 vs 2,232 — enough to tip it over the
+     memory ceiling). Same failure class as T10's twi/bam OOM earlier this project.
+  2. Applied the known fix (`TRAIN_BATCH_SIZE`/`EVAL_BATCH_SIZE` 8→4), committed to
+     `development` as `421608b`, code-reviewed clean (trivial constant change, low effort, 0
+     findings). Re-pushed `fon` at batch 4 — this run got auto-cancelled by Kaggle
+     (`KernelWorkerStatus.CANCEL_ACKNOWLEDGED`) partway through, not by either of us. Checked
+     `kaggle.api.quota_view()` directly: weekly GPU quota (21,600s / 6h) was already ~70% used
+     (15,142s) before this run even had a chance to finish — refreshes 2026-09-12.
+  **The batch-size fix itself is real and still believed correct** (unverified end-to-end only
+  because quota ran out mid-run, not because the fix failed) — just re-push `fon` once quota
+  resets, no further code change expected to be needed.
+- **Dual-GPU (Kaggle's "T4 x2") investigated and found not automatable**: confirmed via the
+  Kaggle Python SDK's own generated types (`kagglesdk/kernels/types/kernels_api_service.py`)
+  that `machine_shape` only documents 3 supported values — `NvidiaTeslaT4`, `NvidiaTeslaP100`,
+  `Tpu1VmV38` — no x2 option, and a still-open, unanswered GitHub issue
+  (Kaggle/kaggle-api#821) confirms this is a known API gap, not a doc gap. T4x2 is only
+  selectable by hand in the Kaggle web notebook editor's dropdown, which breaks the
+  edit-script→push→poll automation this project relies on. Abandoned per the user's own call
+  ("this will take us a lot of time, lets continue with the previous plan") rather than chase
+  a manual-per-run workaround.
+- **A real mistake made and owned this session**: while testing what error an invalid
+  `--accelerator` CLI flag would produce, ran that test directly against the **live production
+  kernel slug** instead of a throwaway one — this silently pushed a real run (all 5 languages
+  × 3 seeds, the full unrestricted default) because the language-subset override hadn't been
+  set yet at that point. Cost real GPU quota before being caught and stopped (with the user's
+  help via the Kaggle web UI's Stop button — the API has no clean single-kernel cancel). This
+  likely contributed materially to the quota exhaustion that then blocked the legitimate `fon`
+  retry. **Lesson for next time: never run a throwaway/exploratory test against the live
+  kernel slug — Kaggle's script-kernel API has no dry-run or staging kernel concept, so any
+  push against `atwine/afrinorm-train-3seed` is a real run.**
+
+**What's next, in order, once quota resets 2026-09-12:**
+1. Copy `bbj`'s real results from the scratch folder into `results/train_3seed.json` (or
+   equivalent) and commit — no GPU/quota needed, doable immediately even before the 12th.
+2. Re-push `fon` (3 seeds, batch 4 — `LANGUAGES_TO_TRAIN` override to `["fon"]`, same
+   edit-push-revert pattern used throughout T9). Expect ~10-11h wall-clock based on `bbj`'s
+   timing (each seed's train+eval+inference cycle ran ~3h).
+3. Then `ibo`, `wol`, `yor` — same pattern, one push per language. All at batch 4 now (the
+   `TRAIN_BATCH_SIZE=4` commit applies project-wide going forward, not just `fon` — cheap
+   insurance against the same OOM recurring, at the cost of roughly 2x more optimizer steps
+   per run).
+4. Watch the weekly quota (`kaggle.api.quota_view()`) proactively this time — 6h/week is
+   tight relative to how long even one language's 3-seed run takes (~10h+), meaning **a
+   single language will likely span 2+ weekly quota windows**. Budget accordingly rather than
+   assuming a language finishes in one sitting.
+5. Once all 5 languages are in: aggregate, write up (mirroring `PHASE1_TRAINING_RESULTS.md`'s
+   existing style), then the pending `development`→`staging` push (item below).
+
+**Open decisions / things to know:**
+- **The `fon` OOM fix (`421608b`) is on `development`, one commit ahead of `staging`, already
+  reviewed clean, waiting on the user's go-ahead to promote** — nothing blocks this except
+  asking; it doesn't need to wait for `fon`'s retry to actually succeed.
+- **T13 (Bambara/Twi better data source) is still on hold**, per the user's explicit "hold off
+  on Bamádába for now" instruction from earlier this week — Codex's `bamadaba.py`,
+  `bam.yaml`, and test changes exist only in worktree
+  `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source` (branch
+  `agent/codex/t11-bam-twi-better-data-source`), NOT merged anywhere. Blocker: Bamádába
+  (github.com/maslinych/bamadaba) has no stated open license. Do not merge until the user
+  explicitly resolves this. Twi separately still has no usable data source candidate found at
+  all (unrelated to the licensing question).
+- `main`/`staging`/`origin` are otherwise all in sync as of this entry — the batch-size fix is
+  the only outstanding local change anywhere in the repo.
+- Scratch folders `C:\Users\ic\OneDrive\Desktop\kaggle_bbj_results\` and
+  `...\kaggle_fon_results\` (both outside the repo) hold the raw pulled JSON/log for this
+  session's two Kaggle runs — `bbj`'s is real data worth keeping (see item 1 above); `fon`'s
+  is just the OOM error dump, safe to delete once the retry succeeds.
+
+---
+
 ## 2026-09-04 (19) — Claude (Claude Code) — merged to development, second review, promoting to staging
 
 **Branch:** `development` (this entry documents the promotion itself, not a feature branch).
