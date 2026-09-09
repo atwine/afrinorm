@@ -83,8 +83,12 @@ import time
 from pathlib import Path
 
 NUM_EPOCHS = 5
-TRAIN_BATCH_SIZE = 8  # same proven value as train_all.py -- see that script's own comment
-EVAL_BATCH_SIZE = 8
+# Reduced from 8 -> 4: fon's 3-seed run hit CUDA OOM at batch 8 on all 3 seeds
+# (same fix as T10's twi/bam OOM -- see PHASE1_TRAINING_RESULTS.md). bbj's
+# already-committed batch-8 results are unaffected since T9 compares seeds
+# within a language, not batch size across languages.
+TRAIN_BATCH_SIZE = 4
+EVAL_BATCH_SIZE = 4
 METRIC_FOR_BEST_MODEL = "cer"
 
 
