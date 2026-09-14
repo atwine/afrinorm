@@ -1,0 +1,196 @@
+"""T9 3-seed reruns, adapted for a directly-accessible GPU server instead of
+Kaggle (see scripts/kaggle/train_3seed/train_3seed.py -- same training logic,
+same CER-based checkpoint selection, same aggregation; only the environment
+assumptions differ).
+
+Why a separate script instead of reusing the Kaggle one directly: that
+script's first step mounts and pip-installs the code from a Kaggle Dataset
+under /kaggle/input, which doesn't exist here. This script instead assumes
+it's being run from a clone of this repo, exactly like scripts/train_byt5.py
+already does (sys.path insert -- no install step needed).
+
+Typical use, from the repo root, on the idle GPU (check `nvidia-smi` first
+and pick whichever index is actually free):
+
+    CUDA_VISIBLE_DEVICES=1 python scripts/train_3seed_server.py \\
+        --languages fon --output results/train_3seed_server/fon.json
+
+    CUDA_VISIBLE_DEVICES=1 python scripts/train_3seed_server.py \\
+        --languages ibo,wol,yor --output results/train_3seed_server/rest.json
+
+Run inside tmux/screen or with nohup -- a long training run dying because an
+SSH session dropped is a real, common failure mode on shared servers, not a
+hypothetical one.
+
+Batch size defaults to 8 (bbj's original, proven setting on Kaggle's T4) --
+NOT the 4 that scripts/kaggle/train_3seed/train_3seed.py was reduced to after
+fon's CUDA OOM there. That reduction was a T4-memory-constrained workaround
+(16GB), not a scientific choice; an 80GB A100 has no such constraint, so this
+script restores the original setting rather than carrying the workaround
+somewhere it isn't needed. Override with --train-batch-size /
+--eval-batch-size if a specific server GPU still turns out to need less.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+
+from afrinorm.data.afriadr import LANGUAGES, load_split
+from afrinorm.eval.metrics import evaluate_all
+from afrinorm.models.byt5 import (
+    TrainConfig,
+    aggregate_seed_results,
+    cleanup_intermediate_checkpoints,
+    generate_predictions,
+    train_byt5,
+)
+
+NUM_EPOCHS = 5
+METRIC_FOR_BEST_MODEL = "cer"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--languages", default="all",
+        help="Comma-separated AfriADR language codes, or 'all' for all 5 (default: all).",
+    )
+    parser.add_argument(
+        "--seeds", default="42,43,44",
+        help="Comma-separated seeds (default: 42,43,44, matching Kaggle T9).",
+    )
+    parser.add_argument("--output", required=True, help="Path to write the results JSON.")
+    parser.add_argument("--work-dir", default="server_runs/train_3seed",
+                         help="Scratch dir for checkpoints (deleted per-seed after scoring).")
+    parser.add_argument("--train-batch-size", type=int, default=8)
+    parser.add_argument("--eval-batch-size", type=int, default=8)
+    args = parser.parse_args()
+
+    languages = list(LANGUAGES) if args.languages == "all" else [s.strip() for s in args.languages.split(",") if s.strip()]
+    seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
+    output_path = Path(args.output)
+    work_dir = Path(args.work_dir)
+
+    print("=" * 60)
+    print("AfriNorm T9: 3-seed reruns, CER-selected checkpoints (server GPU)")
+    print("=" * 60)
+    print(f"languages={languages}  seeds={seeds}")
+    print(f"train_batch_size={args.train_batch_size}  eval_batch_size={args.eval_batch_size}")
+
+    summary: dict[str, dict] = {}
+    errors: dict[str, str] = {}
+    if output_path.exists():
+        # Resume support: a prior partial run on this same --output is kept,
+        # not clobbered -- real risk on a long multi-language run over SSH.
+        prior = json.loads(output_path.read_text(encoding="utf-8"))
+        summary = prior.get("summary", {})
+        errors = prior.get("errors", {})
+        print(f"Resuming: found existing {output_path} with {list(summary)} already present.")
+
+    for lang in languages:
+        print("\n" + "=" * 60)
+        print(f"Language: {lang}")
+        print("=" * 60)
+        try:
+            train_examples = load_split(lang, "train")
+            val_examples = load_split(lang, "validation")
+            test_examples = load_split(lang, "test")
+            print(f"  train={len(train_examples)} validation={len(val_examples)} "
+                  f"test={len(test_examples)} (full splits, no caps)")
+        except Exception as exc:  # noqa: BLE001 -- one language's data-loading
+            # failure must not lose any other language's results.
+            errors[lang] = f"data loading failed: {type(exc).__name__}: {exc}"
+            print(f"  WARNING: {lang} data loading failed, skipping this "
+                  f"language entirely: {errors[lang]}")
+            continue
+
+        refs = [ex.target for ex in test_examples]
+        texts = [ex.text for ex in test_examples]
+        per_seed_results: dict[str, dict] = summary.get(lang, {}).get("seeds", {})
+        per_seed_scores: list[dict[str, float]] = [v["scores"] for v in per_seed_results.values()]
+
+        for seed in seeds:
+            if str(seed) in per_seed_results:
+                print(f"\n  --- {lang}, seed={seed}: already in {output_path}, skipping ---")
+                continue
+
+            seed_start = time.time()
+            error_key = f"{lang}_seed{seed}"
+            print(f"\n  --- {lang}, seed={seed} ---")
+            checkpoint_dir = None
+            try:
+                config = TrainConfig(
+                    lang=f"{lang}_seed{seed}",
+                    output_dir=str(work_dir),
+                    num_train_epochs=NUM_EPOCHS,
+                    per_device_train_batch_size=args.train_batch_size,
+                    per_device_eval_batch_size=args.eval_batch_size,
+                    seed=seed,
+                    metric_for_best_model=METRIC_FOR_BEST_MODEL,
+                )
+                model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
+
+                for removed in cleanup_intermediate_checkpoints(checkpoint_dir):
+                    print(f"    Removed intermediate checkpoint {removed} (redundant with final/).")
+
+                print(f"    Generating predictions on {len(test_examples)} test examples ...")
+                hyps = generate_predictions(model, tokenizer, texts)
+                scores = evaluate_all(refs, hyps)
+                elapsed_minutes = (time.time() - seed_start) / 60
+                for metric, value in scores.items():
+                    print(f"      {metric}: {value:.4f}")
+                print(f"    elapsed={elapsed_minutes:.1f}min")
+
+                per_seed_results[str(seed)] = {
+                    "seed": seed,
+                    "elapsed_minutes": elapsed_minutes,
+                    "scores": scores,
+                }
+                per_seed_scores.append(scores)
+
+            except Exception as exc:  # noqa: BLE001 -- one seed's failure must
+                # not lose the other seeds for this language, or any other
+                # language's results.
+                errors[error_key] = f"{type(exc).__name__}: {exc}"
+                print(f"    WARNING: {error_key} failed, continuing with "
+                      f"remaining seeds/languages: {errors[error_key]}")
+
+            lang_summary = {
+                "lang": lang,
+                "n_train": len(train_examples),
+                "n_validation": len(val_examples),
+                "n_test": len(test_examples),
+                "epochs": NUM_EPOCHS,
+                "metric_for_best_model": METRIC_FOR_BEST_MODEL,
+                "seeds_requested": seeds,
+                "seeds": per_seed_results,
+            }
+            if per_seed_scores:
+                lang_summary["aggregated"] = aggregate_seed_results(per_seed_scores)
+            summary[lang] = lang_summary
+
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(
+                json.dumps({"summary": summary, "errors": errors}, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            print(f"    Wrote (updated) {output_path}")
+
+            if checkpoint_dir is not None:
+                shutil.rmtree(checkpoint_dir)
+                print(f"    Removed {checkpoint_dir} (scored and safely written; not needed after aggregation).")
+
+    print("\n" + "=" * 60)
+    print("DONE")
+    print("=" * 60)
+
+
+if __name__ == "__main__":
+    main()
