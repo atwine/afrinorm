@@ -9,6 +9,36 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (22) — Claude (Claude Code) — feature/t9-server-training merged all the way to main
+
+**Branch:** `main` (via [PR #13](https://github.com/atwine/afrinorm/pull/13), merged with the
+user's explicit go-ahead).
+
+**What changed:** `feature/t9-server-training` → `development` → `staging` → PR → `main`, the
+full standard pipeline, in one session. Second independent review (`open-code-review-delegate`)
+run before the PR per standing policy — no new issues found, confirming the medium-effort
+review from entry (21) already caught everything real. `main`/`staging`/`development` are all
+now in sync with this work. See entry (21) below for the full T9/T14 story (bugs found, real
+results, docs updated) — this entry just closes out the promotion.
+
+**What's next:**
+1. `feature/t9-server-training` (remote + local) is fully merged and can be deleted —
+   routine cleanup, not urgent, matching this project's usual practice of leaving merged
+   branches around briefly rather than deleting immediately.
+2. **T13 (Bambara/Twi data source) is still blocked** on the user's own decision about
+   Bamádába's licensing — untouched, still sitting in
+   `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source`, not merged. Tracked separately.
+3. Complexity profiling as a pre-registered (not retrospective) prediction for future
+   languages — filed as [issue #12](https://github.com/atwine/afrinorm/issues/12), not
+   blocking anything, pick up whenever.
+4. Everything else GPU-related is done for now (see entry (21)'s "what's next" for the full
+   non-GPU remainder: Phase 3 packaging, presentation deck).
+
+**Open decisions / things to know:**
+- None new beyond what's already tracked in entry (21) and T13's own status.
+
+---
+
 ## 2026-09-15 (21) — Claude (Claude Code) — moved T9 to a real GPU server, fon+bbj done, ibo/wol/yor in flight, T14 queued next
 
 **Branch:** `feature/t9-server-training` (pushed to origin, not yet merged to `development`).
