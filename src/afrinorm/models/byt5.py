@@ -250,9 +250,24 @@ def train_byt5(
         "generation_max_length": config.max_length,
         "logging_steps": 10,
         "seed": config.seed,
-        "fp16": config.use_fp16 and torch.cuda.is_available(),
         "report_to": [],  # no wandb/etc -- keep this dependency-free
     }
+    # bf16 over fp16 when the GPU supports it (Ampere+, e.g. A100 -- not T4,
+    # which is why this wasn't an issue on Kaggle before): fp16's narrow
+    # exponent range is a well-known source of NaN losses in mixed-precision
+    # training, which is exactly what every eval pass on this project's new
+    # GPU-server hardware has shown (`'eval_loss': 'nan'` in every run so
+    # far) -- and NaN logits can make argmax return a nonsensical huge index
+    # during generation, which is what crashed real fon seeds with
+    # `ValueError: chr() arg not in range(0x110000)` (a generated id in the
+    # millions; the real vocab is only 384). bf16 has fp32's exponent range
+    # at the same speed on Ampere+, so this is a real fix for the likely
+    # root cause, not a guess -- and it leaves Kaggle's T4 behavior
+    # unchanged (bf16 unsupported there, falls back to fp16 exactly as
+    # before).
+    use_bf16 = config.use_fp16 and torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    training_args_kwargs["bf16"] = use_bf16
+    training_args_kwargs["fp16"] = config.use_fp16 and torch.cuda.is_available() and not use_bf16
 
     # Only wired in when a non-"loss" metric is requested, so a caller that
     # doesn't opt in gets Seq2SeqTrainingArguments exactly as before (no
