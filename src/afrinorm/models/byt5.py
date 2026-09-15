@@ -89,9 +89,23 @@ def _cache_all_special_ids(tokenizer: PreTrainedTokenizerBase) -> None:
     slow, effectively non-terminating within any practical budget. The set of
     special ids is fixed once a tokenizer is loaded and never changes
     afterward, so caching it is a pure optimization, not a behavior change.
+
+    Patches this *instance* only (via a private per-instance subclass), not
+    `type(tokenizer)` -- code review finding, development..feature/t9-server-
+    training: patching the shared class would leak one tokenizer's special
+    ids onto every other instance of the same class in the process (e.g. a
+    second `load_model_and_tokenizer` call for a different `model_name`,
+    such as the ByT5-base ablation this module's docstring says is
+    supported), silently corrupting `skip_special_tokens` decoding for
+    whichever instance loaded first.
     """
     special_ids = list(tokenizer.all_special_ids)
-    type(tokenizer).all_special_ids = property(lambda self: special_ids)
+    instance_cls = type(
+        f"_Cached{type(tokenizer).__name__}",
+        (type(tokenizer),),
+        {"all_special_ids": property(lambda self: special_ids)},
+    )
+    tokenizer.__class__ = instance_cls
 
 
 def build_dataset(
@@ -251,18 +265,6 @@ def train_byt5(
         "save_total_limit": 1,
         "load_best_model_at_end": True,
         "predict_with_generate": True,
-        # Without this, Seq2SeqTrainer's own eval-time generate() call (used
-        # by compute_metrics/metric_for_best_model, NOT the same code path as
-        # generate_predictions below) falls back to the model's tiny default
-        # generation length (observed: 21 bytes) instead of config.max_length.
-        # Confirmed to matter for real: fon's first T9 run selected a
-        # checkpoint via CER computed on 21-byte-truncated generations and
-        # scored DER=1.0 (zero diacritics restored) despite train_loss=0.0046
-        # -- a checkpoint-selection failure, not a training or fon-specific
-        # failure, since generate_predictions' own max_length=512 was already
-        # correct. bbj's earlier T9 result happened not to expose this (its
-        # targets are short enough to mostly survive a 21-byte cap by luck).
-        "generation_max_length": config.max_length,
         "logging_steps": 10,
         "seed": config.seed,
         "report_to": [],  # no wandb/etc -- keep this dependency-free
@@ -293,6 +295,28 @@ def train_byt5(
         training_args_kwargs["metric_for_best_model"] = config.metric_for_best_model
         training_args_kwargs["greater_is_better"] = False
         compute_metrics_fn = build_compute_metrics(tokenizer, config.metric_for_best_model)
+        # Without this, Seq2SeqTrainer's own eval-time generate() call (the
+        # one compute_metrics above scores) falls back to the model's tiny
+        # default generation length (observed: 21 bytes) instead of
+        # config.max_length. Confirmed to matter for real: fon's first T9
+        # run selected a checkpoint via CER computed on 21-byte-truncated
+        # generations and scored DER=1.0 (zero diacritics restored) despite
+        # train_loss=0.0046 -- a checkpoint-selection failure, not a
+        # training or fon-specific one, since generate_predictions' own
+        # max_length=512 was already correct. bbj's earlier T9 result
+        # happened not to expose this (its targets are short enough to
+        # mostly survive a 21-byte cap by luck).
+        #
+        # Scoped to this branch only (code review finding,
+        # development..feature/t9-server-training): a "loss"-selection
+        # caller's eval-time generate() output is never consumed by
+        # anything (no compute_metrics_fn is built for it), so lengthening
+        # it from 21 to config.max_length would only add real cost (time,
+        # memory -- risking OOM on languages already batch-size-constrained
+        # on Kaggle's T4) for zero benefit, for every existing caller of
+        # this function that doesn't opt into CER/DER selection
+        # (train_all.py, train_smoke.py, the older *_fix.py scripts, etc.).
+        training_args_kwargs["generation_max_length"] = config.max_length
 
     training_args = Seq2SeqTrainingArguments(**training_args_kwargs)
 

@@ -44,13 +44,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 import time
 import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+
+from _server_run_harness import write_results_and_cleanup
 
 from afrinorm.data.afriadr import LANGUAGES, load_split
 from afrinorm.eval.metrics import evaluate_all
@@ -143,7 +144,17 @@ def main() -> None:
         refs = [ex.target for ex in test_examples]
         texts = [ex.text for ex in test_examples]
         per_seed_results: dict[str, dict] = summary.get(lang, {}).get("seeds", {})
-        per_seed_scores: list[dict[str, float]] = [v["scores"] for v in per_seed_results.values()]
+        # .get("scores") not [v["scores"]] (code review finding): a resumed
+        # --output file from an incompatible schema or a hand-salvaged
+        # partial write shouldn't crash the whole run before any language
+        # even starts -- skip and warn about a malformed entry instead.
+        per_seed_scores: list[dict[str, float]] = []
+        for seed_key, seed_entry in per_seed_results.items():
+            if "scores" in seed_entry:
+                per_seed_scores.append(seed_entry["scores"])
+            else:
+                print(f"  WARNING: resumed entry {lang!r} seed {seed_key!r} has no "
+                      f"'scores' field, ignoring it (malformed --output file?).")
 
         for seed in seeds:
             if str(seed) in per_seed_results:
@@ -154,6 +165,7 @@ def main() -> None:
             error_key = f"{lang}_seed{seed}"
             print(f"\n  --- {lang}, seed={seed} ---")
             checkpoint_dir = None
+            scored = False
             try:
                 config = TrainConfig(
                     lang=f"{lang}_seed{seed}",
@@ -183,6 +195,7 @@ def main() -> None:
                     "scores": scores,
                 }
                 per_seed_scores.append(scores)
+                scored = True
 
             except Exception as exc:  # noqa: BLE001 -- one seed's failure must
                 # not lose the other seeds for this language, or any other
@@ -205,16 +218,7 @@ def main() -> None:
                 lang_summary["aggregated"] = aggregate_seed_results(per_seed_scores)
             summary[lang] = lang_summary
 
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(
-                json.dumps({"summary": summary, "errors": errors}, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-            print(f"    Wrote (updated) {output_path}")
-
-            if checkpoint_dir is not None:
-                shutil.rmtree(checkpoint_dir)
-                print(f"    Removed {checkpoint_dir} (scored and safely written; not needed after aggregation).")
+            write_results_and_cleanup(output_path, summary, errors, checkpoint_dir, scored)
 
     print("\n" + "=" * 60)
     print("DONE")

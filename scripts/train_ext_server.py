@@ -30,13 +30,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 import time
 import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+
+from _server_run_harness import write_results_and_cleanup
 
 from afrinorm.data.mafand_mt import load_split
 from afrinorm.eval.metrics import evaluate_all
@@ -113,12 +114,8 @@ def main() -> None:
         print("\n" + "=" * 60)
         print(f"Language: {lang}")
         print("=" * 60)
-        checkpoint_dir = None  # set inside try; deleted only after results are
-        # safely written to disk below -- deleting before the write left a
-        # window where a write failure (disk-full, a real documented risk on
-        # this project) would lose a language's already-scored results with
-        # no checkpoint left to recover them from (same bug already found
-        # and fixed once in scripts/kaggle/train_3seed/train_3seed.py).
+        checkpoint_dir = None
+        scored = False
         try:
             train_examples = load_split(lang, "train")
             val_examples = load_split(lang, "dev")
@@ -197,6 +194,7 @@ def main() -> None:
                     for i in range(n_samples)
                 ],
             }
+            scored = True
 
         except Exception as exc:  # noqa: BLE001 -- one language's failure must
             # not lose the others.
@@ -204,16 +202,7 @@ def main() -> None:
             print(f"  WARNING: {lang} failed, continuing with remaining languages: "
                   f"{type(exc).__name__}: {exc}")
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
-            json.dumps({"summary": summary, "errors": errors}, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        print(f"  Wrote (updated) {output_path}")
-
-        if checkpoint_dir is not None:
-            shutil.rmtree(checkpoint_dir, ignore_errors=True)
-            print(f"  Removed {checkpoint_dir} (scored and safely written).")
+        write_results_and_cleanup(output_path, summary, errors, checkpoint_dir, scored)
 
     print("\n" + "=" * 60)
     print("DONE")
