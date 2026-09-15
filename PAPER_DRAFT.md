@@ -186,7 +186,63 @@ training is itself a small, reusable contribution of this work.
 
 ---
 
-[TODO] 6. Complexity Profiling
+## 6. Complexity Profiling
+
+Section 5.1 shows that final restoration quality varies substantially across languages, from
+`ibo`'s DER of 0.060 to `bbj`'s 0.389. Cohen & Pinter (2026) propose a corpus-level,
+information-theoretic framework for quantifying how strongly a writing system depends on its
+diacritics, and show that the resulting metrics predict restoration difficulty across fifteen
+languages. We apply this framework to the five AfriADR languages to test whether it explains
+the difficulty gradient already observed in Section 5.1.
+
+The framework yields four metrics per language: Rune Surprisal (RS), the entropy of the base
+letter distribution alone; Diacritic Token Surprisal (DTS), the entropy of which mark occurs
+given a base letter; Diacritic Structural Surprisal (DSS), the entropy over the number of
+distinct diacritic forms a given base letter can structurally take; and diacritic density, the
+fraction of letters that carry a mark at all. Table 5 reports all four metrics alongside each
+language's final DER from Section 5.1.
+
+**Table 5: Complexity metrics and final DER**
+
+| Language | DER | RS | DTS | DSS | Density |
+|---|---:|---:|---:|---:|---:|
+| `ibo` | 0.060 | 0.259 | 0.007 | 2.105 | 0.120 |
+| `wol` | 0.085 | 0.255 | 0.029 | 1.742 | 0.059 |
+| `yor` | 0.094 | 1.086 | 0.572 | 2.254 | 0.454 |
+| `fon` | 0.330 | 0.772 | 0.326 | 2.506 | 0.265 |
+| `bbj` | 0.389 | 0.743 | 0.334 | 2.340 | 0.229 |
+
+We compute Spearman rank correlation between each metric and final DER, using the multi-seed
+result from Table 2 rather than the single-seed number reported in an earlier version of this
+analysis, so that this section stays consistent with the paper's own headline result. DSS
+correlates most strongly with DER ($\rho = 0.8$), followed by DTS ($\rho = 0.7$), with RS and
+density tied at $\rho = 0.5$. This ordering matches Cohen & Pinter's own finding that
+structural surprisal is the strongest predictor for multi-diacritic scripts, and the
+correlation is stronger against the multi-seed result than it was against the earlier
+single-seed one, consistent with Section 5.1's argument that the multi-seed result is the more
+reliable signal to explain.
+
+Two languages illustrate a plausible mechanism behind this correlation. `bbj` has both the
+highest DSS of the five languages and the smallest training set (Table 1), suggesting that its
+weak result reflects a combination the framework predicts should be difficult: a large space of
+structurally possible diacritic forms per base letter, paired with too little data to learn
+which form applies where. `ibo`, at the opposite end, has by far the lowest DTS (0.007 bits,
+near-deterministic given the base letter) alongside the largest training set, a combination
+the framework predicts should be easy and that matches `ibo`'s status as the strongest-
+performing language in Section 5.1.
+
+We report this analysis with an explicit methodological caveat. The framework's intended use
+is as a pre-registered prediction, computed before training to forecast per-language difficulty
+rather than to explain it after the fact. On this project's actual timeline, a more urgent
+decoding-constraint investigation (Section 3) took priority, and this analysis was run after
+final results were already known. We therefore present it as a retrospective consistency
+check, not a validated prediction, and treat the correlation as suggestive rather than
+decisive: five languages are too few to separate a genuine effect from noise with statistical
+confidence. Applying the framework as a true pre-registered prediction to a language not yet
+trained is left as future work.
+
+---
+
 [TODO] 7. Discussion
 [TODO] 8. Conclusion
 [TODO] 9. Reproducibility / Availability

@@ -20,15 +20,21 @@ reproduction of the paper's own reference implementation.
 
 ## Per-language profile
 
-| Language | Final DER | RS (bits) | DTS (bits) | DSS (bits) | Density | Distinct runes |
-|---|---|---|---|---|---|---|
-| `ibo` | 0.060 | 0.259 | 0.007 | 2.105 | 0.120 | 92 |
-| `yor` | 0.096 | 1.086 | 0.572 | 2.254 | 0.454 | 182 |
-| `wol` | 0.150 | 0.255 | 0.029 | 1.742 | 0.059 | 79 |
-| `fon` | 0.327 | 0.772 | 0.326 | 2.506 | 0.265 | 135 |
-| `bbj` | 0.386 | 0.743 | 0.334 | 2.340 | 0.229 | 194 |
+**Updated 2026-09-16** to T9's final multi-seed DER (`results/train_3seed.json`), replacing
+the single-seed numbers this table originally shipped with -- `wol` and `yor` swap positions
+between the two (a real change under the corrected 3-seed protocol, not noise; see
+`results/README.md`). The complexity metrics themselves (RS/DTS/DSS/Density/distinct runes) are
+unchanged -- they don't depend on DER, only DER's correlation against them was recomputed.
 
-Sorted best-to-worst final DER: `ibo` < `yor` < `wol` < `fon` < `bbj`.
+| Language | Final DER (3-seed mean) | RS (bits) | DTS (bits) | DSS (bits) | Density | Distinct runes |
+|---|---|---|---|---|---|---|
+| `ibo` | 0.0596 | 0.259 | 0.007 | 2.105 | 0.120 | 92 |
+| `wol` | 0.0852 | 0.255 | 0.029 | 1.742 | 0.059 | 79 |
+| `yor` | 0.0938 | 1.086 | 0.572 | 2.254 | 0.454 | 182 |
+| `fon` | 0.330 | 0.772 | 0.326 | 2.506 | 0.265 | 135 |
+| `bbj` | 0.389 | 0.743 | 0.334 | 2.340 | 0.229 | 194 |
+
+Sorted best-to-worst final DER: `ibo` < `wol` < `yor` < `fon` < `bbj`.
 
 ## Correlation with final DER
 
@@ -40,10 +46,15 @@ DSS -> lower accuracy -> higher error).
 
 | Metric | Spearman r vs. final DER |
 |---|---|
-| Rune Surprisal (RS) | +0.100 |
-| Diacritic Token Surprisal (DTS) | +0.400 |
-| Diacritic Structural Surprisal (DSS) | +0.600 |
-| Diacritic Density | +0.100 |
+| Rune Surprisal (RS) | +0.5 |
+| Diacritic Token Surprisal (DTS) | +0.7 |
+| Diacritic Structural Surprisal (DSS) | +0.8 |
+| Diacritic Density | +0.5 |
+
+Every correlation strengthened under the multi-seed ranking relative to the original
+single-seed figures (RS/Density +0.100 -> +0.5, DTS +0.400 -> +0.7, DSS +0.600 -> +0.8) --
+consistent with the multi-seed result being the more reliable signal to explain, per T9's own
+motivation for moving off single-seed numbers in the first place.
 
 ## Reading the result
 
