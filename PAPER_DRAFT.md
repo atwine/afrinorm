@@ -474,5 +474,21 @@ language and per paper.
 
 ---
 
-[TODO] 9. Reproducibility / Availability
+## 9. Reproducibility and Availability
+
+AfriNorm is developed at `github.com/atwine/afrinorm`. The repository is private at the time of
+writing and will be made public no later than submission. Every result reported in this paper
+is a committed, versioned artifact in that repository rather than a number available only on
+request: Table 1 and Table 2 correspond directly to `results/train_3seed.json`, Table 3 to
+`results/bilstm_crf_baseline.json` and `results/zeroshot_llm/`, Table 4 to
+`results/reproduce_ayoola_yad.json`, the Ewe result in Section 5.4 to
+`results/train_ext_t14.json`, and Table 5 to `COMPLEXITY_PROFILE.md`. The package installs from
+source (`pip install -e .`) as of this writing; a PyPI release (`pip install afrinorm`) and
+HuggingFace model and dataset cards for each trained checkpoint are planned but not yet
+published. Citation guidance, including a machine-readable `CITATION.cff` file, is tracked as a
+release-blocking task separate from this
+submission.
+
+---
+
 [TODO] References (BibTeX)
