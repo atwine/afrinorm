@@ -412,7 +412,50 @@ trained is left as future work.
 
 ---
 
-[TODO] 7. Discussion
+## 7. Discussion
+
+Section 3 demonstrates the paper's first contribution empirically rather than by assertion: the
+AfriADR-to-MAFAND-MT swap in Section 5.4 required no change to training or evaluation code,
+only a new loader and per-language configurations. A second, less visible piece of evidence
+points the same direction. Producing a trustworthy multi-seed result at the scale Section 4.4
+describes surfaced infrastructure defects invisible at smaller scale: a checkpoint-selection
+step silently truncated at a small fixed length regardless of a language's real target length,
+a tokenizer performance defect that only manifested on a full-size evaluation set, and a
+padding sentinel handled correctly for one array but not a structurally identical second one.
+None of these were visible in small-scale testing; all were found only once the pipeline was
+run at the scale its results are actually reported at. We read this less as an engineering
+footnote than as a methodological point specific to a reusability claim: a pipeline is only as
+reusable as it is correct at the scale a new user will actually run it, and testing at a smaller
+scale than that is not sufficient evidence of either property.
+
+Several limitations bound what the results in Section 5 and Section 6 establish. The reported
+numbers are automatic-metric scores against a synthetic benchmark: AfriADR's undiacritized
+inputs are produced by mechanically stripping diacritics from already-clean text, not collected
+as naturally occurring undiacritized writing. Section 5.4's Bambara and Twi finding is direct
+evidence that real, informally written text can behave very differently from this synthetic
+condition, and the AfriADR numbers in Section 5.1 have not been separately validated against
+real user text of that kind. Section 5.3 shows that DER itself has no single standardized
+definition across this literature; our numbers are internally consistent and calibrated against
+one published result, but are not guaranteed comparable to every DER number reported elsewhere
+under a different definition. Section 6's complexity-profiling correlation is retrospective
+rather than pre-registered, and computed over five languages, too few to separate a genuine
+effect from noise with statistical confidence; we treat it as a plausible mechanism consistent
+with the observed difficulty ranking, not as a validated predictor.
+
+The system as evaluated trains one independent model per language rather than a single joint
+multilingual model. A shared model, trained across languages with a language tag prepended to
+its input, is a stronger test of this paper's "one system, not one model per language" framing
+than five independent fine-tunes, and may specifically help the two smallest languages in
+Table 1, Fon and Ghomálá', where training data is scarcest. We did not train this variant and
+leave it as the most direct next test of the paper's own thesis. Separately, the language-
+extension result in Section 5.4 is incomplete by design rather than by oversight: Bambara has a
+real, well-diacritized candidate source, but its licensing terms are unresolved, and no usable
+Twi source was found at all despite checking every candidate we could locate. Both remain open
+rather than solved, and we report that honestly rather than omitting the two languages
+entirely.
+
+---
+
 [TODO] 8. Conclusion
 [TODO] 9. Reproducibility / Availability
 [TODO] References (BibTeX)
