@@ -71,18 +71,31 @@ def main() -> None:
                          help="Scratch dir for checkpoints (deleted per-seed after scoring).")
     parser.add_argument("--train-batch-size", type=int, default=8)
     parser.add_argument("--eval-batch-size", type=int, default=8)
+    parser.add_argument("--epochs", type=float, default=None,
+                         help="Override NUM_EPOCHS (default: 5). Smoke-test use only "
+                              "-- a real T9 run should use the real default.")
+    parser.add_argument("--max-train-samples", type=int, default=None,
+                         help="Cap training examples per language. Smoke-test use only.")
+    parser.add_argument("--max-eval-samples", type=int, default=None,
+                         help="Cap validation examples per language. Smoke-test use only.")
+    parser.add_argument("--max-test-samples", type=int, default=None,
+                         help="Cap held-out test examples per language. Smoke-test use only.")
     args = parser.parse_args()
 
     languages = list(LANGUAGES) if args.languages == "all" else [s.strip() for s in args.languages.split(",") if s.strip()]
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
     output_path = Path(args.output)
     work_dir = Path(args.work_dir)
+    epochs = args.epochs if args.epochs is not None else NUM_EPOCHS
 
     print("=" * 60)
     print("AfriNorm T9: 3-seed reruns, CER-selected checkpoints (server GPU)")
     print("=" * 60)
-    print(f"languages={languages}  seeds={seeds}")
+    print(f"languages={languages}  seeds={seeds}  epochs={epochs}")
     print(f"train_batch_size={args.train_batch_size}  eval_batch_size={args.eval_batch_size}")
+    if args.max_train_samples or args.max_eval_samples or args.max_test_samples:
+        print(f"SMOKE TEST MODE: max_train_samples={args.max_train_samples} "
+              f"max_eval_samples={args.max_eval_samples} max_test_samples={args.max_test_samples}")
 
     summary: dict[str, dict] = {}
     errors: dict[str, str] = {}
@@ -102,8 +115,14 @@ def main() -> None:
             train_examples = load_split(lang, "train")
             val_examples = load_split(lang, "validation")
             test_examples = load_split(lang, "test")
+            if args.max_train_samples is not None:
+                train_examples = train_examples[: args.max_train_samples]
+            if args.max_eval_samples is not None:
+                val_examples = val_examples[: args.max_eval_samples]
+            if args.max_test_samples is not None:
+                test_examples = test_examples[: args.max_test_samples]
             print(f"  train={len(train_examples)} validation={len(val_examples)} "
-                  f"test={len(test_examples)} (full splits, no caps)")
+                  f"test={len(test_examples)}")
         except Exception as exc:  # noqa: BLE001 -- one language's data-loading
             # failure must not lose any other language's results.
             errors[lang] = f"data loading failed: {type(exc).__name__}: {exc}"
@@ -129,7 +148,7 @@ def main() -> None:
                 config = TrainConfig(
                     lang=f"{lang}_seed{seed}",
                     output_dir=str(work_dir),
-                    num_train_epochs=NUM_EPOCHS,
+                    num_train_epochs=epochs,
                     per_device_train_batch_size=args.train_batch_size,
                     per_device_eval_batch_size=args.eval_batch_size,
                     seed=seed,
@@ -167,7 +186,7 @@ def main() -> None:
                 "n_train": len(train_examples),
                 "n_validation": len(val_examples),
                 "n_test": len(test_examples),
-                "epochs": NUM_EPOCHS,
+                "epochs": epochs,
                 "metric_for_best_model": METRIC_FOR_BEST_MODEL,
                 "seeds_requested": seeds,
                 "seeds": per_seed_results,
