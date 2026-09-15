@@ -139,11 +139,19 @@ Added as Appendix B: WER, WDER, BLEU, ChrF, diacritic precision (mean ± std, 3-
 languages, transcribed from `results/train_3seed.json`'s `aggregated` block. Recall omitted
 (exactly 1-DER, already in Table 2's DER column); DER/CER/F1/SVR were already in Table 2.
 
-### P2.4 — Figures — `todo`
+### P2.4 — Figures — `todo` (placeholders scaffolded in `PAPER_DRAFT.md`, 2026-09-15)
+Six figure slots now exist as `[FIGURE PLACEHOLDER — Figure N]` blockquotes in the draft, each
+with a drawing spec, data source, and caption draft. Replace each blockquote with the real
+figure + caption; delete the blockquote text.
 - Fig. 2: pipeline diagram (config YAML → loader `load_split` → NFC → ByT5 → skeleton
   projection → eval harness). Draw in whatever the journal template accepts (TikZ/SVG/PNG).
-- Fig. 3: Table 2 as a bar chart with error bars (matplotlib, from `train_3seed.json`).
-- Fig. 4: Table 5 as a scatter of DSS vs DER, five labelled points.
+- Fig. 3: Table 2 as a bar chart with error bars + per-seed dots (matplotlib, `train_3seed.json`).
+- Fig. 4 (optional): Table 3 grouped baseline chart (ByT5 vs BiLSTM-CRF vs zero-shot LLM).
+- Fig. 5: diacritic-coverage bar chart, 8 languages (AfriADR ~1.0 vs MAFAND-MT `ewe`/`bam`/`twi`).
+  `ewe`/`bam`/`twi` fractions: recompute via `diacritic_marks_in_use` (`eval/metrics.py:141`)
+  over `mafand_mt.load_split` test splits. NOTE: `inspect_data_quality.py` is AfriADR-only.
+- Fig. 6: Table 5 as scatter panels (DSS vs DER at minimum), five ISO-labelled points, NO
+  fitted trendline (p-values 0.13-0.45 — a line would overstate).
 - **Files:** new `scripts/paper_figures.py`, `docs/figures/`.
 
 ### P2.5 — Data availability, licensing, ethics statement — `todo`

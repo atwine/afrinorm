@@ -221,6 +221,19 @@ any one training script, so it can be reused independently of AfriNorm's own mod
 details the metrics it computes, the motivation for reporting all of them together, and one
 known limitation of its alignment step that every score it produces must be read alongside.
 
+> **[FIGURE PLACEHOLDER — Figure 2: pipeline architecture diagram]**
+> **What to draw:** A left-to-right flow diagram with five stages, each drawn once with the
+> language-specific parts visually separated from the shared parts. (1) *Config* — a YAML file
+> icon labeled with `diacritic_inventory`, `source_corpus`, `skeleton_preserving` (the per-language
+> input). (2) *Loader* — a box labeled `load_split(language, split)`, with two arrows feeding it:
+> `afriadr` (paired by construction) and `mafand_mt` (strip-then-pair). (3) *Preprocessing* —
+> NFC normalization. (4) *ByT5 fine-tune + skeleton-preserving projection* — one box, annotation
+> "base letters immutable". (5) *Eval harness* — outputs the metric set of Section 4.3.
+> **Purpose:** makes Contribution 1 (config + loader, no pipeline code) visual — the diagram
+> should read as "swap the config and loader, everything else is identical".
+> **How to produce:** hand-drawn (TikZ/draw.io/matplotlib patches), not generated from data.
+> Aim for a single-column figure.
+
 ---
 
 ## 4. Experimental Setup
@@ -340,6 +353,17 @@ and Yorùbá 0.096); under the corrected, multi-seed protocol, Wolof (0.085) out
 argument in Section 4.4: a single seed is not a reliable basis for a cross-language ranking in
 this task.
 
+> **[FIGURE PLACEHOLDER — Figure 3: main-result bar chart]**
+> **What to draw:** Horizontal bar chart of final DER, one bar per language, sorted best→worst
+> (ibo → bbj), with ±1 std error bars across the 3 seeds. Optionally overlay the three per-seed
+> values as small dots on each bar — the seeds are tight enough that the dots will sit inside
+> the error bars, which is itself a nice visual argument for the ranking being real.
+> **Data:** `results/train_3seed.json` — per-language `der_mean`/`der_std` and the three
+> per-seed DERs under each seed key. Identical to Table 2 columns 1-2; the figure adds the
+> per-seed spread Table 2 cannot show.
+> **Caption draft:** "Final DER by language, mean across seeds 42/43/44 (error bars ±1 std;
+> dots = individual seeds). Cross-seed variance is small relative to the between-language gaps."
+
 ### 5.2 Comparison to baselines
 
 Table 3 compares AfriNorm's fine-tuned ByT5 against two baselines scored with the identical
@@ -380,6 +404,20 @@ $\pm$ 0.0010). Because the baseline is a single run, we cannot say whether the `
 outside its seed variance; we read the result as evidence that `ibo`'s comparatively easy
 restoration task (Section 6) is close to saturated by a much cheaper model, not as evidence that
 the fine-tuned model is unnecessary in general.
+
+> **[FIGURE PLACEHOLDER — Figure 4 (optional): baseline comparison chart]**
+> **What to draw:** Grouped bar chart, languages on x-axis, three bars per language:
+> AfriNorm ByT5 (with error bar), BiLSTM-CRF (only `ibo`/`yor` — leave the other groups with
+> two bars rather than a zero), zero-shot Llama 3.3 70B. Log-scale y is worth considering —
+> the LLM bars (0.39-0.89) vs ByT5 (0.06-0.39) span an order of magnitude.
+> **Data:** AfriNorm = `results/train_3seed.json`; BiLSTM-CRF = `results/bilstm_crf_baseline.json`;
+> LLM = `results/zeroshot_llm/zeroshot_llm_<lang>_ibnzterrell__Meta-Llama-3.3-70B-Instruct-AWQ-INT4.json`
+> (`der` field). All already in Table 3.
+> **Purpose:** makes the "purpose-built beats zero-shot LLM" finding visible at a glance —
+> currently it is only numbers in a table. Optional because Table 3 carries the same information;
+> include only if the paper needs the page-filler or the journal likes charts.
+> **Caption draft:** "DER by approach. The zero-shot LLM bar is an upper bound under the
+> harness limitation of Section 4.3 (skeleton violation rates 0.57-0.83)."
 
 ### 5.3 Partial calibration check
 
@@ -466,6 +504,21 @@ paper's central fragmentation argument: even a promising-looking existing resour
 fail to deliver what a naive pipeline assumes of it, and auditing that assumption before
 training is itself a small, reusable contribution of this work.
 
+> **[FIGURE PLACEHOLDER — Figure 5: diacritic coverage by corpus]**
+> **What to draw:** A single bar chart — "fraction of test examples carrying at least one
+> diacritic mark" — with bars for all eight languages evaluated: the five AfriADR languages
+> (~1.0 by construction; showing this explicitly is the point — it exposes the benchmark's
+> synthetic assumption) plus `ewe`, `bam`, `twi` from MAFAND-MT. The `bam` (0.14) and `twi`
+> (0.001) bars against a row of 1.0s tells the whole Section 5.4 story in one image.
+> **Data:** AfriADR: always-diacritized by construction (Table 1 text). MAFAND-MT fractions:
+> `bam` 0.140 and `twi` 0.001 as stated above; recompute `ewe` (and re-derive `bam`/`twi` for
+> consistency) by applying `diacritic_marks_in_use` (`src/afrinorm/eval/metrics.py:141`) over
+> each language's MAFAND-MT test split via `afrinorm.data.mafand_mt.load_split`, so all three
+> bars come from one method.
+> **Caption draft:** "Fraction of held-out examples containing at least one diacritic mark.
+> AfriADR is fully diacritized by construction; real MAFAND-MT text is mostly not — the data
+> finding behind the Bambara and Twi results."
+
 ---
 
 ## 6. Complexity Profiling
@@ -537,6 +590,19 @@ as a plausible mechanism consistent with the observed ranking, not as a validate
 Applying the framework as a true pre-registered prediction to a language not yet trained —
 computing its profile first, forecasting its DER band, then training — is the direct test, and
 is left as future work.
+
+> **[FIGURE PLACEHOLDER — Figure 6: complexity vs. DER scatter]**
+> **What to draw:** A 1×2 (or 2×2) panel of scatter plots, one per complexity metric on the
+> x-axis (DSS is the must-have panel; DTS second; RS and density optional), final multi-seed
+> DER on the y-axis. Five points per panel, each labeled with its ISO code — with n=5 the
+> labels are mandatory, anonymous dots would hide which language drives the correlation.
+> Do **not** draw a fitted regression line; with p-values of 0.13-0.45 a trendline would
+> overstate. The honest visual is "the points happen to rank-order the same way".
+> **Data:** complexity metrics = `COMPLEXITY_PROFILE.md` / `results/` complexity output
+> (Table 5 columns); DER = `results/train_3seed.json`.
+> **Caption draft:** "Diacritic-system complexity vs. final DER across the five AfriADR
+> languages (n = 5; Spearman ρ = 0.8 for DSS, exact permutation p = 0.13 — suggestive, not
+> significant). Point labels are ISO codes."
 
 ---
 
