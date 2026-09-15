@@ -187,6 +187,21 @@ def build_compute_metrics(
             # -- the standard pattern HF's own example scripts (e.g.
             # run_translation.py) use to handle this.
             predictions = predictions[0]
+        # -100 marks positions padded across batches of differing generated
+        # length (Trainer's own cross-batch concat pads predictions with
+        # -100, the same sentinel used for labels) -- not a valid token id,
+        # so both must be swapped back to pad_token_id before decoding.
+        # Confirmed as a real, 100%-reproducible crash on fon's full 1227-
+        # example eval set (real generation lengths vary enough across the
+        # 154 batches to trigger cross-batch -100 padding every time; tiny
+        # smoke-test eval sets never accumulated enough length variance to
+        # hit it): ByT5Tokenizer._convert_id_to_token does
+        # `chr(index - self.offset)`, and chr() rejects negative arguments
+        # with the exact same ValueError as an out-of-range positive one --
+        # this was previously misdiagnosed as generation producing a huge
+        # garbage id, when it was actually a small negative sentinel value
+        # never sanitized for predictions (only ever done for labels, below).
+        predictions = np.where(predictions != -100, predictions, tokenizer.pad_token_id)
         decoded_preds = tokenizer.batch_decode(predictions, skip_special_tokens=True)
         # -100 marks label positions the loss ignores (padding beyond each
         # example's real length) -- not a valid token id, so it must be
