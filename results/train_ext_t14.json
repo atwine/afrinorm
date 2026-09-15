@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "ewe": {
+      "lang": "ewe",
+      "n_train": 2026,
+      "n_dev": 1414,
+      "n_test": 1563,
+      "epochs": 10,
+      "batch_size": 8,
+      "metric_for_best_model": "cer",
+      "elapsed_minutes": 43.839297608534494,
+      "before": {
+        "cer": 0.01109758476200725,
+        "wer": 0.05654054054054054,
+        "der": 1.0,
+        "wder": 1.0,
+        "bleu": 87.73451822748605,
+        "chrf": 95.41813006963257,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 1.0,
+        "diacritic_recall": 0.0,
+        "diacritic_f1": 0.0
+      },
+      "after": {
+        "cer": 0.009725519736886354,
+        "wer": 0.04933333333333333,
+        "der": 0.6339393939393939,
+        "wder": 0.6262755102040817,
+        "bleu": 89.2481448348299,
+        "chrf": 96.04773216318127,
+        "skeleton_violation_rate": 0.0,
+        "diacritic_precision": 0.5974282888229476,
+        "diacritic_recall": 0.3660606060606061,
+        "diacritic_f1": 0.4539646749342353
+      },
+      "cer_improved": true,
+      "skeleton_stayed_sane": true,
+      "sample_predictions": [
+        {
+          "input": "Le Cote d'Ivoire: Ahmed si nye atiglinyi ahanola la ga dze kpɔ, eye wole nu gblem le yiyim.",
+          "reference": "Le Côte d'Ivoire: Ahmed si nye atiglinyi ahanola la ga dze kpɔ, eye wòle nu gblem le yiyim.",
+          "fine_tuned": "Le Cote d'Ivoire: Ahmed si nye atiglinyi ahanola la ga dze kpɔ, eye wole nu gblem le yiyim."
+        },
+        {
+          "input": "Atiglinyi si ƒe ahanoŋkɔe nye ahmed la gade eɖokui tome le Cote d'Ivoire.",
+          "reference": "Atiglinyi si ƒe ahanoŋkɔe nye ahmed la gade eɖokui tome le Ĉote d'Ivoire.",
+          "fine_tuned": "Atiglinyi si ƒe ahanoŋkɔe nye ahmed la gade eɖokui tome le Cote d'Ivoire."
+        },
+        {
+          "input": "Dua kplɔlawo be agbogidi la gasi tso N'zi River Lodge kpɔ la me, eye wole nu gblem le duawo me le yiyim.",
+          "reference": "Dua kplɔlawo be agbogidi la gasi tso N'zi River Lodge kpɔ la me, eye wòle nu gblem le duawo me le yiyim.",
+          "fine_tuned": "Dua kplɔlawo be agbogidi la gasi tso N'zi River Lodge kpɔ la me, eye wole nu gblem le duawo me le yiyim."
+        },
+        {
+          "input": "le RDC, hafi asi naka gbadagba aɖe si do avu na nyɔnuwo la, ame atɔ sɔŋ ƒe agbe tsi eme.",
+          "reference": "le RDC, hafi asi naka gbadagba aɖe si do avu na nyɔnuwo la, ame atɔ sɔŋ ƒe agbe tsi eme.",
+          "fine_tuned": "le RDC, hafi asi naka gbadagba aɖe si do avu na nyɔnuwo la, ame atɔ̃ sɔŋ ƒe agbe tsi eme."
+        },
+        {
+          "input": "Le Republique democratique du Congo, gbadagba aɖe wu ame gbɔlo ɖeka kple gbadagba bubu etɔ esi wodi be woalee le esime wodo avu na nyɔnu aɖewo le Kisangani le dua ƒe dzieheɣetoɖoƒe nyitsɔ dzoɖa; nyasia nutoame kpovitɔwo ɖe ɖe go na mi.",
+          "reference": "Le République démocratique du Congo, gbadagba aɖe wu ame gbɔlo ɖeka kple gbadagba bubu etɔ̃ esi wodi be woalée le esime wòdo avu na nyɔnu aɖewo le Kisangani le dua ƒe dzieheɣetoɖoƒe nyitsɔ dzoɖa; nyasia nutoame kpovitɔwo ɖe ɖe go na mi.",
+          "fine_tuned": "Le République democratique du Congo, gbadagba aɖe wu ame gbɔlo ɖeka kple gbadagba bubu etɔ̃ esi wodi be woalee le esime wodo avu na nyɔnu aɖewo le Kisangani le dua ƒe dzieheɣetoɖoƒe nyitsɔ dzoɖa; nyasia nutoame kpovitɔwo ɖe ɖe go na mi."
+        }
+      ]
+    }
+  },
+  "errors": {}
+}

@@ -9,18 +9,20 @@
 
 An open, language-agnostic toolkit for African-language text normalization and diacritic restoration.
 
-> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1 trained on all
-> 5 languages; a byte-level decoding default (`no_repeat_ngram_size=3`) was silently
-> suppressing every result — root-caused, confirmed, and fixed (corrected default in
-> `src/afrinorm/models/byt5.py`). **All 5 languages are now on final, corrected numbers.**
-> DER, best to worst: **Igbo 0.06**, Yorùbá 0.10, Wolof 0.15, Fon 0.33, Ghomálá' 0.39. Igbo is
-> now the strongest language in the project — a full reversal from earlier rankings; Ghomálá'
-> remains the weakest even after also fixing a Unicode-encoding issue in its training data
-> (tested directly — that turned out not to be the actual bottleneck). Full story:
-> [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Full audit behind this
-> investigation: [docs/proposed-updates.html](docs/proposed-updates.html) (scored 51/100 for
-> publishability at the time); the corrected plan is in [docs/design.html](docs/design.html)
-> Phase 1.5. Not a packaged release yet.
+> **Status:** Phase 0 complete (see [VALIDATION.md](VALIDATION.md)). Phase 1.5 (T9) complete —
+> all 5 languages re-run with 3 seeds each and CER-based checkpoint selection, on a
+> directly-accessible GPU server (2x A100) rather than Kaggle. **Final DER, mean ± std across
+> seeds, best to worst: Igbo 0.0596 ± 0.0015, Wolof 0.0852 ± 0.0029, Yorùbá 0.0938 ± 0.0010,
+> Fon 0.330 ± 0.004, Ghomálá' 0.389 ± 0.003.** Wolof and Yorùbá swapped positions relative to
+> the earlier single-seed ranking — a genuine change under the corrected pipeline, not noise.
+> T14 (Ewe training improvement, part of Phase 2's language extension) also complete: DER
+> 1.0 → 0.634. Full numbers: [results/README.md](results/README.md),
+> [results/train_3seed.json](results/train_3seed.json),
+> [results/train_ext_t14.json](results/train_ext_t14.json). Narrative story (Phase 1's
+> decisive decoding fix): [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md). Full audit
+> behind that investigation: [docs/proposed-updates.html](docs/proposed-updates.html) (scored
+> 51/100 for publishability at the time); the corrected plan is in
+> [docs/design.html](docs/design.html) Phase 1.5. Not a packaged release yet.
 
 ## What this is
 
@@ -138,22 +140,33 @@ Phases match [`docs/design.html`](docs/design.html) Section 7.
 - [x] **Phase 0 — Scoping & harness.** Eval harness (CER/WER/DER/WDER/BLEU/ChrF) built
       and validated against real AfriADR data across all 5 languages. See
       [VALIDATION.md](VALIDATION.md).
-- [x] **Phase 1 — Baseline on AfriADR.** Full-dataset training complete, all 5 languages, on
-      final corrected numbers. The results were being suppressed by a decoding default
-      (`no_repeat_ngram_size=3` applied at the byte level) — root-caused via a project audit,
-      then confirmed by directly rescoring/retraining with it removed. Final DER, best to
-      worst: **Igbo 0.74 → 0.06**, Yorùbá 0.53 → 0.10, Wolof 0.34 → 0.15, Fon 0.74 → 0.33,
-      Ghomálá' 0.77 → 0.39 — all far stronger than anything reported earlier, output
-      truncation nearly eliminated, and Igbo is the single best-performing language, a full
-      reversal from every earlier ranking. Ghomálá' remains the weakest even after also fixing
-      a real Unicode-encoding issue in its training data (tested directly — not the actual
-      bottleneck) — see [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for the full
-      story and [docs/design.html](docs/design.html) Phase 1.5 for what's left. Comparison
-      baselines and the complexity-profiling pass are still to do. These are automatic-metric
-      numbers against a synthetic benchmark (diacritics mechanically stripped from clean text);
-      a hand-check against real user text hasn't been done yet — see the "Caveat" subsection of
-      PHASE1_TRAINING_RESULTS.md's "What this means going forward".
-- [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages.
+- [x] **Phase 1 — Baseline on AfriADR.** Full-dataset training complete, all 5 languages. The
+      results were being suppressed by a decoding default (`no_repeat_ngram_size=3` applied at
+      the byte level) — root-caused via a project audit, then confirmed by directly
+      rescoring/retraining with it removed. See
+      [PHASE1_TRAINING_RESULTS.md](PHASE1_TRAINING_RESULTS.md) for that investigation's full
+      story (superseded as the headline numbers by Phase 1.5 below). Comparison baselines
+      (BiLSTM-CRF for `ibo`/`yor`, zero-shot LLM for all 5, a published-number reproduction
+      check) and a complexity-profiling pass (Cohen & Pinter's framework, applied
+      retrospectively rather than as a pre-registered prediction — tracked in
+      [issue #12](https://github.com/atwine/afrinorm/issues/12)) are also done — see
+      `results/README.md` and [COMPLEXITY_PROFILE.md](COMPLEXITY_PROFILE.md). These are
+      automatic-metric numbers against a synthetic benchmark (diacritics mechanically stripped
+      from clean text); a hand-check against real user text hasn't been done yet — see the
+      "Caveat" subsection of PHASE1_TRAINING_RESULTS.md's "What this means going forward".
+- [x] **Phase 1.5 — 3-seed reruns, real checkpoint selection (T9).** All 5 languages
+      re-trained 3 times each with different seeds, selecting each seed's best checkpoint by
+      real CER rather than validation loss. Run directly on a GPU server (2x A100) rather than
+      Kaggle, after Kaggle's weekly GPU quota repeatedly blocked it. **This is the current
+      headline result** — see the Status line at the top of this file, and
+      [results/README.md](results/README.md) for the full numbers plus the 4 real bugs found
+      and fixed to get a trustworthy result at this scale.
+- [ ] **Phase 2 — Extend coverage** beyond AfriADR's 5 languages. Data pipeline built for Ewe,
+      Bambara, Twi (sourced from MAFAND-MT); `ewe` trained and improved (DER 1.0 → 0.634, T14).
+      Bambara/Twi blocked: MAFAND-MT's real text for those two is 86%/99.9% already-
+      undiacritized in practice (a data-source limitation, not a pipeline bug) — a real,
+      well-diacritized Bambara source (Bamádába) was found but is on hold pending a licensing
+      question; Twi still has no usable source found at all.
 - [ ] **Phase 3 — Package & release** (pip package, HF model/dataset cards, demo).
 - [ ] **Phase 4 — Write-up & submission** (arXiv preprint, AfricaNLP workshop).
 

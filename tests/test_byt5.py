@@ -90,6 +90,28 @@ def test_build_dataset_respects_max_length(tokenizer):
     assert len(dataset[0]["labels"]) <= 32
 
 
+def test_cache_all_special_ids_does_not_leak_across_instances():
+    # Regression test (code review finding, development..feature/t9-server-
+    # training): _cache_all_special_ids must patch each tokenizer instance
+    # separately, not the shared underlying class -- a class-level patch
+    # would make the second-loaded tokenizer's cached ids silently leak onto
+    # the first one still in use (e.g. two loads for different model_names).
+    from afrinorm.models.byt5 import _cache_all_special_ids
+
+    tok_a = AutoTokenizer.from_pretrained(TOKENIZER_NAME)
+    tok_b = AutoTokenizer.from_pretrained(TOKENIZER_NAME)
+    base_class = type(tok_a)
+    assert type(tok_a) is type(tok_b)  # same class before either is cached
+
+    _cache_all_special_ids(tok_a)
+    _cache_all_special_ids(tok_b)
+
+    assert type(tok_a) is not type(tok_b)  # each got its own private subclass
+    assert type(tok_a) is not base_class
+    assert tok_a.all_special_ids == tok_b.all_special_ids  # same real tokenizer, same ids
+    assert tok_a.all_special_ids  # non-empty, real values, not a stub
+
+
 def test_train_config_defaults_are_sane():
     config = TrainConfig(lang="yor", output_dir="/tmp/whatever")
     assert config.model_name == DEFAULT_MODEL_NAME
@@ -151,6 +173,23 @@ def test_build_compute_metrics_replaces_label_padding_before_decoding():
     result = compute_metrics((predictions, labels))
 
     assert result == {"cer": pytest.approx(compute_cer(["hello"], ["hell"]))}
+
+
+def test_build_compute_metrics_replaces_prediction_padding_before_decoding():
+    # Regression test (code review finding, found via a real, 100%-
+    # reproducible crash on fon's full eval set): Trainer's own cross-batch
+    # eval concatenation pads variable-length generated sequences with -100
+    # too, not just labels. Predictions must get the same -100 ->
+    # pad_token_id swap before decoding, or a real tokenizer's
+    # _convert_id_to_token chokes on the negative sentinel.
+    tokenizer = _StubTokenizer({(1, 2, 0): "hello", (1, 2, 3): "hell"})
+    compute_metrics = build_compute_metrics(tokenizer, metric_name="cer")
+
+    predictions = np.array([[1, 2, -100]])  # decodes to "hello" only after replacement
+    labels = np.array([[1, 2, 3]])
+    result = compute_metrics((predictions, labels))
+
+    assert result == {"cer": pytest.approx(compute_cer(["hell"], ["hello"]))}
 
 
 def test_build_compute_metrics_unwraps_tuple_predictions():
@@ -358,3 +397,42 @@ def test_tiny_end_to_end_eval_with_compute_metrics_wired_in(tiny_model, tokenize
     assert "eval_cer" in metrics
     assert isinstance(metrics["eval_cer"], float)
     assert metrics["eval_cer"] >= 0.0  # tiny_model's output is noise, but CER is never negative
+
+
+@pytest.mark.parametrize(
+    ("metric_for_best_model", "expect_generation_max_length"),
+    [("loss", False), ("cer", True)],
+)
+def test_generation_max_length_only_set_when_metric_for_best_model_opts_in(
+    tiny_model, tokenizer, tmp_path, monkeypatch, metric_for_best_model, expect_generation_max_length
+):
+    # Regression test (code review finding, development..feature/t9-server-
+    # training): generation_max_length must stay scoped to callers that
+    # actually opt into CER/DER checkpoint selection. Every OTHER existing
+    # caller of train_byt5 (metric_for_best_model="loss", the default) gets
+    # an eval-time generate() call whose output nothing consumes -- setting
+    # generation_max_length there would only add real time/memory cost for
+    # zero benefit, for scripts never tested against that extra cost.
+    import afrinorm.models.byt5 as byt5_module
+
+    captured_kwargs = {}
+    real_args_cls = byt5_module.Seq2SeqTrainingArguments
+
+    def capturing_args(**kwargs):
+        captured_kwargs.update(kwargs)
+        return real_args_cls(**kwargs)
+
+    monkeypatch.setattr(byt5_module, "load_model_and_tokenizer", lambda model_name: (tiny_model, tokenizer))
+    monkeypatch.setattr(byt5_module, "Seq2SeqTrainingArguments", capturing_args)
+
+    config = TrainConfig(
+        lang="yor",
+        output_dir=str(tmp_path),
+        num_train_epochs=1,
+        per_device_train_batch_size=2,
+        per_device_eval_batch_size=2,
+        metric_for_best_model=metric_for_best_model,
+    )
+    byt5_module.train_byt5(config, EXAMPLES, EXAMPLES)
+
+    assert ("generation_max_length" in captured_kwargs) is expect_generation_max_length
