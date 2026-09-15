@@ -6,22 +6,6 @@ reference. Placeholder sections are marked `[TODO]`.
 
 **Title:** AfriNorm: A Reusable, Config-Driven Toolkit for Diacritic Restoration in African Languages
 
-<!-- TITLE CANDIDATES -- pick one, then delete this comment and the heading above if a different candidate is chosen.
-
-1. AfriNorm: A Reusable, Config-Driven Toolkit for Diacritic Restoration in African Languages
-   (selected above -- safest, most literal: names the package, the mechanism, and the scope)
-
-2. One System, Not One Model Per Language: Diacritic Restoration as Shared Infrastructure for African Languages
-   (leads with the fragmentation thesis from the abstract's opening line; more argumentative)
-
-3. Beyond One-Off Systems: Config-Driven Diacritic Restoration Across Five African Languages
-   (middle ground -- names the problem AfriNorm solves, then the benchmark scope)
-
-4. AfriNorm: Config-Driven Diacritic Restoration for African Languages, from Igbo to Ghomala'
-   (same as 1 but grounds it with two concrete languages from the results, at the cost of a longer title)
-
--->
-
 ## Abstract
 
 Most African-language digital text is written without the diacritics that carry its meaning,
