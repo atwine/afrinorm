@@ -65,15 +65,7 @@ def load_model_and_tokenizer(
     `sentencepiece` package).
     """
     tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=use_fast)
-    # attn_implementation="eager" (explicit, not the library default): newer
-    # transformers/torch versions can auto-select an SDPA backend that JIT-
-    # compiles a Triton kernel during generate() the first time it's called.
-    # That compile step shells out to gcc and needs the Python.h dev header --
-    # not guaranteed to be present (confirmed missing, no sudo to install it,
-    # on a real GPU server this project trains on). Eager attention is pure
-    # PyTorch, no JIT compilation, so this sidesteps the dependency entirely
-    # rather than requiring every training environment to have build tooling.
-    model = AutoModelForSeq2SeqLM.from_pretrained(model_name, attn_implementation="eager")
+    model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
     return model, tokenizer
 
 
