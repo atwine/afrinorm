@@ -6,6 +6,22 @@ reference. Placeholder sections are marked `[TODO]`.
 
 **Title:** AfriNorm: A Reusable, Config-Driven Toolkit for Diacritic Restoration in African Languages
 
+## Authors and Affiliations
+
+[PLACEHOLDER — fill in before submission]
+
+Author One$^{1}$, Author Two$^{1}$, Author Three$^{2}$
+
+$^{1}$ Affiliation One, City, Country
+$^{2}$ Affiliation Two, City, Country
+
+Corresponding author: name@example.com
+
+## Keywords
+
+diacritic restoration, low-resource NLP, African languages, byte-level sequence-to-sequence
+models, ByT5, config-driven infrastructure, AfriADR, multi-seed evaluation, complexity profiling
+
 ## Abstract
 
 Most African-language digital text is written without the diacritics that carry its meaning,
