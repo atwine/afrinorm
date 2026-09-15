@@ -236,6 +236,18 @@ def train_byt5(
         "save_total_limit": 1,
         "load_best_model_at_end": True,
         "predict_with_generate": True,
+        # Without this, Seq2SeqTrainer's own eval-time generate() call (used
+        # by compute_metrics/metric_for_best_model, NOT the same code path as
+        # generate_predictions below) falls back to the model's tiny default
+        # generation length (observed: 21 bytes) instead of config.max_length.
+        # Confirmed to matter for real: fon's first T9 run selected a
+        # checkpoint via CER computed on 21-byte-truncated generations and
+        # scored DER=1.0 (zero diacritics restored) despite train_loss=0.0046
+        # -- a checkpoint-selection failure, not a training or fon-specific
+        # failure, since generate_predictions' own max_length=512 was already
+        # correct. bbj's earlier T9 result happened not to expose this (its
+        # targets are short enough to mostly survive a 21-byte cap by luck).
+        "generation_max_length": config.max_length,
         "logging_steps": 10,
         "seed": config.seed,
         "fp16": config.use_fp16 and torch.cuda.is_available(),
