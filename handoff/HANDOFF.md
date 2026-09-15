@@ -13,13 +13,15 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 **Branch:** `feature/t9-server-training` (pushed to origin, not yet merged to `development`).
 
-**IF YOU ARE PICKING THIS UP MID-RUN:** check `pgrep -fa train_3seed_server.py` on
-`kla-ac-gpu-02` (the user's GPU server, 2x A100 80GB, no Slurm, direct SSH) before assuming
-anything is idle or done. As of this entry, `--languages ibo,wol,yor --output
-results/train_3seed_server/ibo_wol_yor.json` is running (PID varies per launch --
-`ibo` already completed cleanly with DER mean 0.0596, `wol` in progress, `yor` not started
-yet). **Once that finishes, the next queued step is T14** (`scripts/train_ext_server.py
---output results/train_ext_server/ewe.json`) — see "What's next" below for the exact command.
+**UPDATE (later same day, 2026-09-15): both T9 and T14 finished cleanly, no errors.**
+T9's `ibo`/`wol`/`yor` all completed (DER 0.0596/0.0852/0.0938), merged into
+`results/train_3seed.json` alongside `fon`/`bbj` — **T9 is fully done, all 5 AfriADR
+languages.** T14 (`ewe`) then ran too: DER **1.0 → 0.634**, a real 37% relative
+improvement, committed to `results/train_ext_t14.json`. **Nothing is currently running on
+the GPU server** — check `pgrep -fa train_3seed_server.py` / `pgrep -fa train_ext_server.py`
+on `kla-ac-gpu-02` to confirm before assuming otherwise. See the (now-historical) rest of
+this entry below for the full bug-fixing narrative that got T9/T14 here. **What's next is
+item 3 onward** in the numbered list below (branch promotion decision; T13 still blocked).
 
 **What changed:**
 - **The user got direct access to a real, dedicated 2x A100 80GB GPU server** (`kla-ac-gpu-02`,
@@ -81,20 +83,8 @@ yet). **Once that finishes, the next queued step is T14** (`scripts/train_ext_se
   before the server access arrived. Lesson: never test against a live production kernel/job.
 
 **What's next, in order:**
-1. **Wait for `ibo,wol,yor` to finish** (`results/train_3seed_server/ibo_wol_yor.json` on the
-   server). `ibo` is already done (DER mean 0.0596, matches its known history). Once all 3
-   are in, copy the file's content into `results/train_3seed.json` (merge alongside
-   `fon`/`bbj`) and commit -- same pattern as this entry's own `fon`/`bbj` commit. **This
-   completes T9** -- all 5 AfriADR languages with real, validated 3-seed numbers.
-2. **Then run T14** (queued, not yet started): on the server,
-   ```
-   cd ~/afrinorm && git pull
-   CUDA_VISIBLE_DEVICES=1 nohup python scripts/train_ext_server.py \
-       --output results/train_ext_server/ewe.json \
-       > ~/afrinorm_ewe.log 2>&1 &
-   disown
-   ```
-   Commit the result to `results/` the same way once done.
+1. ~~Wait for `ibo,wol,yor` to finish~~ **done** -- merged into `results/train_3seed.json`.
+2. ~~Run T14~~ **done** -- `results/train_ext_t14.json`, DER 1.0 -> 0.634.
 3. Promote `feature/t9-server-training` toward `development` -- it currently holds all the
    server scripts, the bug fixes in `src/afrinorm/models/byt5.py`, and the `fon`/`bbj`
    results. Needs a code-review pass (none done yet on this branch) before merging -- the
