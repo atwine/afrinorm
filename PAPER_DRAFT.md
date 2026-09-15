@@ -82,13 +82,14 @@ The architecture this paper adopts already has evidence behind it, though not ye
 this scale to African languages specifically. Stankevičius et al. (2022) show that a single
 byte-level ByT5 model restores diacritics across twelve unrelated languages simultaneously,
 with no language-specific components and over 76% accuracy on words never seen in training.
-Coto-Solano et al. (2025) confirm the same pattern under more extreme data scarcity, on two
+Coto-Solano et al. (2026) confirm the same pattern under more extreme data scarcity, on two
 unrelated extremely low-resource languages, Bribri and Cook Islands Māori: a fine-tuned
 byte-level model wins, reliable performance emerges once a corpus crosses roughly ten thousand
 words, and massively multilingual models perform worse than a targeted byte-level one under
 these data constraints. Most directly relevant, the most recent published diacritizer in this
-space, Koshur Diacritizer for Kashmiri (2026), is exactly this recipe — byte-level ByT5,
-released as model, dataset, and code — applied once more to one more unrelated language,
+space, Malik et al.'s (2026) Koshur Diacritizer for Kashmiri, is exactly this recipe —
+byte-level ByT5, released as model, dataset, and code — applied once more to one more unrelated
+language,
 independently and from scratch, with no shared package resulting. The pattern across all three
 results is consistent: the architecture generalizes across unrelated scripts and data budgets
 every time it has been tried, but each application has been a one-off.
@@ -120,7 +121,7 @@ including combining diacritic marks, is representable as UTF-8 bytes with no out
 risk, so adding a language never requires extending or retraining a tokenizer. It performs well
 under exactly the data conditions this benchmark presents — a few thousand sentence pairs per
 language rather than billions of tokens — where massively multilingual subword models have been
-shown to underperform (Coto-Solano et al., 2025). It is also the architecture the most recent
+shown to underperform (Coto-Solano et al., 2026). It is also the architecture the most recent
 single-language systems in this space have converged on independently (Section 2), evidence
 that this is not an idiosyncratic choice for this benchmark alone.
 
@@ -491,4 +492,110 @@ submission.
 
 ---
 
-[TODO] References (BibTeX)
+## References
+
+**Verification note**: every entry below was checked against a real search result (title,
+authors, venue) before inclusion — none were reconstructed from memory. One citation used
+in-text, Malema et al. (2022) on Northern Sotho, could **not** be independently verified after
+two targeted searches and is flagged rather than guessed at; it needs the user's own
+Google Scholar or Consensus.app lookup before submission, or removal from Section 2 if it
+cannot be confirmed.
+
+```bibtex
+@article{abubakar2024hausa,
+  author  = {Abubakar, Abdulqahar Mukhtar and Gupta, Deepa and Vekkot, Susmitha},
+  title   = {Development of a diacritic-aware large vocabulary automatic speech recognition for Hausa language},
+  journal = {International Journal of Speech Technology},
+  year    = {2024}
+}
+
+@article{ayoola2026automatic,
+  author  = {Ayoola, Gbolahan and Olukanmi, Peter O.},
+  title   = {Automatic Diacritization Models for a High-Population Low-Resource African Language (Yor{\`u}b{\'a})},
+  journal = {Applied Sciences},
+  volume  = {16},
+  number  = {12},
+  pages   = {6195},
+  year    = {2026}
+}
+
+@inproceedings{cohen2026degree,
+  author    = {Cohen, Adi and Pinter, Yuval},
+  title     = {The Degree of Language Diacriticity and Its Effect on Tasks},
+  booktitle = {Proceedings of the Third Workshop on Computation and Written Language (CAWL 2026), LREC 2026},
+  year      = {2026}
+}
+
+@inproceedings{cotosolano2026diacritic,
+  author    = {Coto-Solano, Rolando and others},
+  title     = {Diacritic Restoration for Low-Resource Indigenous Languages: Case Study with Bribri and Cook Islands M{\=a}ori},
+  booktitle = {Proceedings of the Fifteenth Language Resources and Evaluation Conference (LREC 2026)},
+  address   = {Palma de Mallorca, Spain},
+  year      = {2026}
+}
+
+@article{jimoh2025bridging,
+  author  = {Jimoh, Toheeb Aduramomi and others},
+  title   = {Bridging Gaps in Natural Language Processing for Yor{\`u}b{\'a}: A Systematic Review of a Decade of Progress and Prospects},
+  journal = {Natural Language Processing Journal},
+  year    = {2025}
+}
+
+@misc{malema2022northernsotho,
+  author = {Malema, ???},
+  title  = {[UNVERIFIED -- title, full author list, and venue not confirmed; do not cite until checked directly against Google Scholar or Consensus.app]},
+  year   = {2022}
+}
+
+@misc{malik2026koshur,
+  author       = {Malik, Haq Nawaz and Nissar, Nahfid and Iqbal, Faizan},
+  title        = {Koshur Diacritizer: A Byte-Level Sequence-to-Sequence Model for Kashmiri Diacritic Restoration},
+  howpublished = {arXiv:2606.15883},
+  year         = {2026}
+}
+
+@inproceedings{nekoto2020participatory,
+  author    = {Nekoto, Wilhelmina and others},
+  title     = {Participatory Research for Low-resourced Machine Translation: A Case Study in African Languages},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2020},
+  pages     = {2144--2160},
+  year      = {2020}
+}
+
+@article{ogheneruemu2023diacritic,
+  author  = {Ogheneruemu, and others},
+  title   = {Diacritic Restoration for Yoruba Text with Under Dot and Diacritic Mark Based on LSTM},
+  journal = {FUOYE Journal of Engineering and Technology},
+  volume  = {8},
+  number  = {3},
+  year    = {2023}
+}
+
+@inproceedings{ojo2025afrobench,
+  author    = {Ojo, Jessica and Ogundepo, Odunayo and Oladipo, Akintunde and Ogueji, Kelechi and Lin, Jimmy and Stenetorp, Pontus and Adelani, David Ifeoluwa},
+  title     = {AfroBench: How Good are Large Language Models on African Languages?},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2025},
+  year      = {2025}
+}
+
+@misc{reasat2023unicode,
+  author       = {Reasat, Tahsin and others},
+  title        = {Unicode Normalization and Grapheme Parsing of Indic Languages},
+  howpublished = {arXiv:2306.01743},
+  year         = {2023}
+}
+
+@article{siminyu2023consultative,
+  author  = {Siminyu, Kathleen and Abbott, Jade and T{\'u}b{\`o}s{\`u}n, K{\d{o}}l{\'a} and Anuoluwapo, Aremu and Sibanda, Blessing K. and Yeboah, Kofi and Adelani, David and Mokgesi-Selinga, Masabata and Apina, Frederick R. and Mthembu, Angela Thandizwe and Ramkilowan, Arshath and Oladimeji, Babatunde},
+  title   = {Consultative engagement of stakeholders toward a roadmap for African language technologies},
+  journal = {Patterns},
+  year    = {2023}
+}
+
+@misc{stankevicius2022correcting,
+  author       = {Stankevi{\v{c}}ius, Lukas and Lukoševi{\v{c}}ius, Mantas},
+  title        = {Correcting Diacritics and Typos with a ByT5 Transformer Model},
+  howpublished = {arXiv:2201.13242},
+  year         = {2022}
+}
+```
