@@ -74,7 +74,7 @@ these in turn, and Section 7 discusses what the results do and do not establish.
 
 A benchmark for this task already exists. AfriADR, part of Masakhane's AfroBench evaluation
 suite, covers five languages and is built by stripping diacritics from the existing MAFAND-MT
-news-translation corpus (Ojo et al., 2023; 2025). Its purpose is to score how well large
+news-translation corpus (Adelani et al., 2022; Ojo et al., 2025). Its purpose is to score how well large
 language models happen to perform at this task, not to provide a deployable restoration tool,
 and it stops at five languages. We build directly on this benchmark rather than duplicating it:
 all five-language results in this paper are reported against it, and we extend past it in
@@ -87,8 +87,9 @@ this work extends, not a target it replaces.
 
 Every deployable restoration system that does exist, by contrast, is single-language and
 bespoke. Yorùbá alone has at least four independently engineered systems sharing no codebase: a
-2018 sequence-to-sequence baseline and its 2024 successor, YAD, built on the same
-Niger-Volta-LTI lineage; an LSTM-plus-syllable model (Ogheneruemu et al., 2023); and a 2026
+2018 sequence-to-sequence baseline (Orife, 2018) and its 2024 successor, YAD (Olawole et al.,
+2024), built on the same Niger-Volta-LTI lineage; an LSTM-plus-syllable model (Ogheneruemu et
+al., 2023); and a 2026
 systematic comparison against GPT-5.2 and Gemini 3.1 Pro (Ayoola & Olukanmi, 2026). Northern
 Sotho has its own rule-based morphological system, architecturally unrelated to any of the
 Yorùbá work (Malema et al., 2022). Hausa has its own diacritic-aware ASR pipeline (Abubakar et
@@ -130,8 +131,9 @@ writing a new paper.
 ## 3. System Design
 
 AfriNorm treats diacritic restoration as a byte-level sequence-to-sequence task and fine-tunes
-ByT5-small (300M parameters) independently per language, with ByT5-base available as an
-ablation for higher-resource languages. Byte-level input and output, rather than a subword
+ByT5-small (300M parameters) independently per language; the package also supports swapping in
+ByT5-base for a higher-resource language, though we do not evaluate that configuration in this
+paper (Section 7). Byte-level input and output, rather than a subword
 vocabulary, is the single architectural choice that makes the rest of this section possible.
 It requires no language-specific vocabulary or tokenizer: every script this benchmark covers,
 including combining diacritic marks, is representable as UTF-8 bytes with no out-of-vocabulary
@@ -195,7 +197,7 @@ normalization was applied.
 
 The evaluation harness is shipped as a standalone, importable module rather than embedded in
 any one training script, so it can be reused independently of AfriNorm's own model. Section 4.3
-details the eight metrics it computes and the motivation for reporting all of them together.
+details the nine metrics it computes and the motivation for reporting all of them together.
 
 ---
 
@@ -237,7 +239,7 @@ letters and keeping the model's diacritics only where that alignment holds.
 
 ### 4.3 Evaluation metrics
 
-We report eight metrics computed from one shared reference-hypothesis alignment pass: character
+We report nine metrics computed from one shared reference-hypothesis alignment pass: character
 error rate (CER), word error rate (WER), diacritic error rate (DER), word-level diacritic error
 rate (WDER), BLEU, ChrF, and diacritic precision/recall/F1. DER and WDER are computed by
 decomposing text into base letters and their associated combining marks (Unicode NFD) and
@@ -465,7 +467,10 @@ multilingual model. A shared model, trained across languages with a language tag
 its input, is a stronger test of this paper's "one system, not one model per language" framing
 than five independent fine-tunes, and may specifically help the two smallest languages in
 Table 1, Fon and Ghomálá', where training data is scarcest. We did not train this variant and
-leave it as the most direct next test of the paper's own thesis. Separately, the language-
+leave it as the most direct next test of the paper's own thesis. Similarly, AfriNorm's config
+supports substituting ByT5-base for ByT5-small on a higher-resource language, but we did not run
+that configuration here, so whether the larger model changes the difficulty ranking in Section
+5.1 or Section 6 remains untested rather than negative evidence either way. Separately, the language-
 extension result in Section 5.4 is incomplete by design rather than by oversight: Bambara has a
 real, well-diacritized candidate source, but its licensing terms are unresolved, and no usable
 Twi source was found at all despite checking every candidate we could locate. Both remain open
@@ -526,6 +531,13 @@ cannot be confirmed.
   year    = {2024}
 }
 
+@misc{adelani2022mafandmt,
+  author       = {Adelani, David Ifeoluwa and Alabi, Jesujoba O. and Fan, Angela and Kreutzer, Julia and Shen, Xiaoyu and Reid, Machel and Ruiter, Dana and Klakow, Dietrich and Nabende, Peter and Chang, Ernie and others},
+  title        = {A Few Thousand Translations Go a Long Way! Leveraging Pre-trained Models for African News Translation},
+  howpublished = {arXiv:2205.02022},
+  year         = {2022}
+}
+
 @article{ayoola2026automatic,
   author  = {Ayoola, Gbolahan and Olukanmi, Peter O.},
   title   = {Automatic Diacritization Models for a High-Population Low-Resource African Language (Yor{\`u}b{\'a})},
@@ -580,7 +592,7 @@ cannot be confirmed.
 }
 
 @article{ogheneruemu2023diacritic,
-  author  = {Ogheneruemu, and others},
+  author  = {Ogheneruemu, Kingsley and others},
   title   = {Diacritic Restoration for Yoruba Text with Under Dot and Diacritic Mark Based on LSTM},
   journal = {FUOYE Journal of Engineering and Technology},
   volume  = {8},
@@ -593,6 +605,20 @@ cannot be confirmed.
   title     = {AfroBench: How Good are Large Language Models on African Languages?},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2025},
   year      = {2025}
+}
+
+@misc{olawole2024yad,
+  author       = {Olawole, Akindele Michael and others},
+  title        = {YAD: Leveraging T5 for Improved Automatic Diacritization of Yor{\`u}b{\'a} Text},
+  howpublished = {arXiv:2412.20218},
+  year         = {2024}
+}
+
+@inproceedings{orife2018attentive,
+  author    = {Orife, Iroro},
+  title     = {Attentive Sequence-to-Sequence Learning for Diacritic Restoration of Yor{\`u}b{\'a} Language Text},
+  booktitle = {Proceedings of Interspeech 2018},
+  year      = {2018}
 }
 
 @misc{reasat2023unicode,
