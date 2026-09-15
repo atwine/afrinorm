@@ -9,6 +9,47 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (24) — Devin — README restructured for end users; maintainer notes → docs/DEVELOPMENT.md; CHANGELOG caught up
+
+**Branch:** `development` (commit `aab6514`, direct, no worktree — docs only, no code changes).
+
+**What changed:**
+- `README.md` rewritten. It had four stale claims: `afrinorm restore` described as "not yet
+  implemented" (it has been since T5), training described as running on Kaggle (GPU server
+  since entry 21), roadmap naming the AfricaNLP workshop (now a journal), and `evaluate_all`'s
+  output listed without precision/recall/F1. New order: centered logo/title/badges → what it is
+  → results table (Table 2 numbers) → cross-platform install → train / restore / score
+  quickstarts → add a language → roadmap → docs table → attribution → cite → license. States
+  up front that **no published checkpoint exists yet**, so a user must train before `restore`
+  is useful. Both code snippets were executed against the real package before committing.
+- `docs/assets/logo.svg` (new) — green tile, serif "a", gold acute above + underdot below;
+  marks drawn as shapes so it renders identically in every font. Swap freely.
+- `docs/DEVELOPMENT.md` (new) — everything maintainer-facing that was in the README, preserved:
+  repo layout, running tests with `.venv`'s interpreter, server-vs-Kaggle with every operational
+  lesson (P100 trap, checkpoint pulls, bootstrap-block duplication rationale, never test on the
+  live kernel slug), baselines, branching, one-paragraph project history.
+- `CHANGELOG.md` was stopped at the T9/T14 code review. Added: paper drafting
+  (`PAPER_OUTLINE.md`/`PAPER_DRAFT.md`, `COMPLEXITY_PROFILE.md` regen), the journal-audit
+  fixes from entry 23, and this restructure.
+- Anchors fixed in `CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/new_language.md`
+  (`#plugging-in` → `#add-a-language`).
+
+**Gotcha found while writing the README:** `fraction_with_diacritics` — referenced in
+`TASKS.md`'s T13 row and entry 21's "open decisions" as "the reusable tool" for auditing a
+corpus — **exists only on the blocked T13 branch**, not on `development`. Don't point users or
+the paper at it as if it shipped. The README uses an inline `diacritic_marks_in_use` one-liner
+instead. If T13 is ever unblocked, that function is the thing to merge first.
+
+**What's next:** unchanged from entry 23 — `handoff/PAPER_REVISION_PLAN.md`, top to bottom.
+P0.1 (Malema citation) still needs the user. Nothing pushed to `origin` this session
+(development is now ~100 commits ahead).
+
+**Open decisions:** user should eyeball the logo and decide whether the README results table
+should also carry the baseline columns (kept to the main result for brevity; they're in
+`results/README.md`).
+
+---
+
 ## 2026-09-15 (23) — Devin — journal-reviewer audit of the paper; writing-only fixes applied; revision plan written
 
 **Branch:** `development` (direct commits, no worktree — paper prose only, no code changes).
