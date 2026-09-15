@@ -7,7 +7,62 @@ reference. Placeholder sections are marked `[TODO]`.
 [TODO] Title
 [TODO] Abstract
 [TODO] 1. Introduction
-[TODO] 2. Related Work
+
+---
+
+## 2. Related Work
+
+A benchmark for this task already exists. AfriADR, part of Masakhane's AfroBench evaluation
+suite, covers five languages and is built by stripping diacritics from the existing MAFAND-MT
+news-translation corpus (Ojo et al., 2023; 2025). Its purpose is to score how well large
+language models happen to perform at this task, not to provide a deployable restoration tool,
+and it stops at five languages. We build directly on this benchmark rather than duplicating it:
+all five-language results in this paper are reported against it, and we extend past it in
+Section 5.4 rather than proposing a competing one. Masakhane's own methodology is explicitly
+participatory, built on inviting outside contributors rather than gatekeeping a shared resource
+(Nekoto et al., 2020), and a stakeholder study of the wider African NLP ecosystem recommends
+coordinated, non-duplicative effort given the field's existing resource asymmetries (Siminyu et
+al., 2023); we follow that recommendation by citing AfriADR and MAFAND-MT as the foundation
+this work extends, not a target it replaces.
+
+Every deployable restoration system that does exist, by contrast, is single-language and
+bespoke. Yorùbá alone has at least four independently engineered systems sharing no codebase: a
+2018 sequence-to-sequence baseline and its 2024 successor, YAD, built on the same
+Niger-Volta-LTI lineage; an LSTM-plus-syllable model (Ogheneruemu et al., 2023); and a 2026
+systematic comparison against GPT-5.2 and Gemini 3.1 Pro (Ayoola & Olukanmi, 2026). Northern
+Sotho has its own rule-based morphological system, architecturally unrelated to any of the
+Yorùbá work (Malema et al., 2022). Hausa has its own diacritic-aware ASR pipeline (Abubakar et
+al., 2024). None of these systems share a training harness, an evaluation protocol, or code
+with any of the others, even where the underlying task and script family overlap substantially.
+
+The architecture this paper adopts already has evidence behind it, though not yet applied at
+this scale to African languages specifically. Stankevičius et al. (2022) show that a single
+byte-level ByT5 model restores diacritics across twelve unrelated languages simultaneously,
+with no language-specific components and over 76% accuracy on words never seen in training.
+Coto-Solano et al. (2025) confirm the same pattern under more extreme data scarcity, on two
+unrelated extremely low-resource languages, Bribri and Cook Islands Māori: a fine-tuned
+byte-level model wins, reliable performance emerges once a corpus crosses roughly ten thousand
+words, and massively multilingual models perform worse than a targeted byte-level one under
+these data constraints. Most directly relevant, the most recent published diacritizer in this
+space, Koshur Diacritizer for Kashmiri (2026), is exactly this recipe — byte-level ByT5,
+released as model, dataset, and code — applied once more to one more unrelated language,
+independently and from scratch, with no shared package resulting. The pattern across all three
+results is consistent: the architecture generalizes across unrelated scripts and data budgets
+every time it has been tried, but each application has been a one-off.
+
+Even the question of which languages are worth attempting first already has a published answer
+nobody has applied here. Cohen & Pinter (2026) propose a corpus-level, information-theoretic
+framework for quantifying how strongly a writing system depends on its diacritics, and show
+that the resulting metrics predict restoration difficulty across fifteen languages. No prior
+work has applied this framework to decide which African languages are worth prioritizing, or
+with what expected ceiling — a gap we begin to close, with an explicit caveat, in Section 6.
+
+None of the individual pieces this paper assembles is itself novel: diacritic restoration is a
+solved-enough problem at the level of any single language, ByT5 is an existing architecture,
+and AfriADR is an existing benchmark. The gap this paper addresses is narrower and, we argue,
+more consequential in practice: no prior work packages this recipe as reusable infrastructure
+that a new language can be added to by supplying a configuration and a corpus, rather than by
+writing a new paper.
 
 ---
 
