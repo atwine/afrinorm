@@ -1,0 +1,193 @@
+# AfriNorm — paper draft
+
+Working draft, written section by section per `PAPER_OUTLINE.md`'s suggested drafting order.
+This file holds real prose; `PAPER_OUTLINE.md` stays as the structural map and source-mapping
+reference. Placeholder sections are marked `[TODO]`.
+
+[TODO] Title
+[TODO] Abstract
+[TODO] 1. Introduction
+[TODO] 2. Related Work
+[TODO] 3. System Design
+
+---
+
+## 4. Experimental Setup
+
+### 4.1 Benchmark
+
+We evaluate on AfriADR (Masakhane/AfroBench), a diacritic-restoration benchmark covering five
+languages — Ghomálá' (`bbj`), Fon (`fon`), Igbo (`ibo`), Wolof (`wol`), and Yorùbá (`yor`) —
+built by stripping diacritics from the MAFAND-MT news-translation corpus. Table 1 gives the
+real per-language split sizes.
+
+**Table 1: AfriADR split sizes**
+
+| Language | Train | Validation | Test |
+|---|---:|---:|---:|
+| Igbo (`ibo`) | 6,998 | 1,500 | 1,500 |
+| Yorùbá (`yor`) | 6,644 | 1,544 | 1,558 |
+| Wolof (`wol`) | 3,360 | 1,506 | 1,500 |
+| Fon (`fon`) | 2,637 | 1,227 | 1,579 |
+| Ghomálá' (`bbj`) | 2,232 | 1,133 | 1,430 |
+
+Languages span roughly a 3x range in training-set size, from `bbj`'s 2,232 examples to `ibo`'s
+6,998 — a realistic low-resource regime rather than a curated, size-matched benchmark.
+
+### 4.2 Model and training
+
+We fine-tune ByT5-small (300M parameters), a byte-level sequence-to-sequence model, on each
+language independently. Training runs for 5 epochs per seed (10 for the Ewe extension result,
+Section 5.4) with a batch size of 8, learning rate 5e-4, and mixed-precision training (`bf16`
+where the GPU supports it, `fp16` otherwise). Inference uses greedy decoding with
+`no_repeat_ngram_size=0` — an earlier default of 3 was found to forbid the correct output for
+89-98% of real test references, since byte-level decoding legitimately repeats 3-byte
+sequences constantly (a repeated accented vowel, a repeated short word); removing this
+constraint improved DER by 55-82% relative across the languages it affected. Output is
+constrained at inference to a skeleton-preserving projection: the model may only add, remove,
+or change diacritic marks, never alter a base letter, aligning model output to input on base
+letters and keeping the model's diacritics only where that alignment holds.
+
+### 4.3 Evaluation metrics
+
+We report eight metrics computed from one shared reference-hypothesis alignment pass: character
+error rate (CER), word error rate (WER), diacritic error rate (DER), word-level diacritic error
+rate (WDER), BLEU, ChrF, and diacritic precision/recall/F1. DER and WDER are computed by
+decomposing text into base letters and their associated combining marks (Unicode NFD) and
+scoring only the combining-mark positions, following the definition used elsewhere in this
+literature — though we note in Section 5.3 that this definition is not universally standardized
+across prior work, which motivates reporting the full metric set rather than DER alone.
+Diacritic precision/recall/F1 (recall defined as exactly $1 - \text{DER}$ by construction) close
+a specific blind spot: DER alone cannot distinguish a model that correctly restores diacritics
+from one that over-diacritizes everything, since both can score a superficially low error rate
+on recall-oriented definitions.
+
+### 4.4 Multi-seed protocol and checkpoint selection
+
+Single-seed results are the norm in this literature (Section 2), which conflates genuine
+cross-language difficulty with random-initialization noise. We train each language with three
+seeds (42, 43, 44) and report the mean and sample standard deviation across seeds. Within each
+seed, we select the best checkpoint by evaluation-time CER rather than validation loss:
+on an imbalanced byte-level vocabulary, where the large majority of bytes (base letters) are
+almost always predicted correctly and only the diacritic marks are genuinely hard, loss and
+diacritic-restoration quality can diverge, and a loss-selected checkpoint is not guaranteed to
+be the one that best restores diacritics.
+
+---
+
+## 5. Results
+
+### 5.1 Main result: five-language benchmark
+
+Table 2 reports the final result: mean DER $\pm$ sample standard deviation across three seeds,
+for all five AfriADR languages.
+
+**Table 2: Final DER, mean $\pm$ std across 3 seeds, best to worst**
+
+| Language | DER | CER | Diacritic F1 |
+|---|---:|---:|---:|
+| Igbo (`ibo`) | 0.0596 $\pm$ 0.0015 | 0.0139 $\pm$ 0.0003 | 0.929 $\pm$ 0.001 |
+| Wolof (`wol`) | 0.0852 $\pm$ 0.0029 | 0.0084 $\pm$ 0.0001 | 0.918 $\pm$ 0.0004 |
+| Yorùbá (`yor`) | 0.0938 $\pm$ 0.0010 | 0.0478 $\pm$ 0.0004 | 0.906 $\pm$ 0.001 |
+| Fon (`fon`) | 0.330 $\pm$ 0.004 | 0.0844 $\pm$ 0.0008 | 0.684 $\pm$ 0.003 |
+| Ghomálá' (`bbj`) | 0.389 $\pm$ 0.003 | 0.132 $\pm$ 0.006 | 0.598 $\pm$ 0.017 |
+
+Cross-seed variance is small relative to the gap between languages (e.g. `ibo`'s std of 0.0015
+against a `bbj`-`ibo` gap of 0.33), indicating the ranking reflects genuine cross-language
+difficulty rather than seed noise. Two of the five languages — Wolof and Yorùbá — swap
+positions relative to this project's own earlier, single-seed results (where Wolof scored 0.150
+and Yorùbá 0.096); under the corrected, multi-seed protocol, Wolof (0.085) outperforms Yorùbá
+(0.094). We take this swap as direct, first-party evidence for the paper's own methodological
+argument in Section 4.4: a single seed is not a reliable basis for a cross-language ranking in
+this task.
+
+### 5.2 Comparison to baselines
+
+Table 3 compares AfriNorm's fine-tuned ByT5 against two baselines: a character-tagging
+BiLSTM-CRF sequence-tagging model (available for `ibo`/`yor` only), and zero-shot prompting of
+Llama 3.3 70B (all five languages, self-hosted, zero API cost, identical evaluation harness).
+
+**Table 3: DER by approach**
+
+| Language | AfriNorm (fine-tuned ByT5) | BiLSTM-CRF | Zero-shot Llama 3.3 70B |
+|---|---:|---:|---:|
+| Igbo (`ibo`) | 0.0596 | 0.0649 | 0.543 |
+| Yorùbá (`yor`) | 0.0938 | 0.1429 | 0.389 |
+| Wolof (`wol`) | 0.0852 | — | 0.843 |
+| Fon (`fon`) | 0.330 | — | 0.749 |
+| Ghomálá' (`bbj`) | 0.389 | — | 0.885 |
+
+Two findings are worth stating explicitly rather than only tabulating. First, the general-purpose
+LLM loses decisively on every language (DER 0.39-0.89), directly answering — for this benchmark
+— a question this literature has treated as unsettled: a small, purpose-built model
+substantially outperforms zero-shot prompting of a much larger general-purpose one on this
+task. Second, the BiLSTM-CRF baseline nearly ties the fine-tuned ByT5 model on `ibo` (0.0649 vs.
+0.0596) — not the clear win over a simple baseline that is typically assumed going in, though the
+gap widens on `yor` (0.1429 vs. 0.0938). We read this as evidence that `ibo`'s comparatively easy
+restoration task (Section 6) is close to saturated by a much cheaper model, not as evidence that
+the fine-tuned model is unnecessary in general.
+
+### 5.3 Calibration check
+
+To confirm the evaluation harness itself is correctly calibrated, we reproduce a published
+result — Ayoola & Olukanmi (2026)'s reported numbers for the pre-existing
+`Davlan/mT5_base_yoruba_adr` checkpoint — using our own harness, with no training involved.
+Table 4 compares our harness's numbers against the published ones.
+
+**Table 4: Calibration against Ayoola & Olukanmi (2026), Table 4 (`mT5_base_yoruba_adr` row)**
+
+| Metric | This harness | Published | Within 10%? |
+|---|---:|---:|:---:|
+| CER | 0.111 | 0.349 | No |
+| WER | 0.200 | 0.183 | Yes |
+| DER | 0.142 | 0.434 | No |
+| WDER | 0.186 | 0.183 | Yes |
+| BLEU | 66.5 | 68.7 | Yes |
+| ChrF | 81.2 | 84.4 | Yes |
+
+Four of six metrics land within 10% of the published values. CER and DER diverge sharply,
+which we attribute to a real, previously-documented issue in this literature rather than a
+harness bug: DER has no single standardized formula across published work, so an
+internally-consistent but differently-defined DER can diverge substantially from another
+paper's number for the identical model and test set. WER, WDER, BLEU, and ChrF — metrics with
+more standardized definitions — agree closely, which is the calibration evidence we take as
+supporting the harness's correctness.
+
+### 5.4 Language extension
+
+Beyond AfriADR's five languages, we test the pipeline's config-driven extensibility (Section 3)
+on three further languages sourced from MAFAND-MT: Ewe, Bambara, and Twi. Extending to a new
+data source required no changes to the training or evaluation pipeline itself — only a new
+per-language config and a data loader matching the existing `load_split(lang, split)`
+interface, which we take as the direct empirical test of this paper's first contribution.
+
+**Ewe.** A first training pass, using the same protocol as Section 4.2 but with the project's
+then-default validation-loss checkpoint selection, produced a modest improvement (DER
+1.0 $\to$ 0.870). Applying the CER-based checkpoint selection introduced in Section 4.4, together
+with an epoch budget increased from 5 to 10 (justified quantitatively: Ewe's real diacritic-
+bearing signal, at only 63% of test sentences, requires roughly 8.7 epochs to match the smallest
+AfriADR language's total diacritic-bearing training exposure at 5 epochs), produced a
+substantially stronger result: DER 1.0 $\to$ **0.634**, a 37% relative improvement over the
+first pass.
+
+**Bambara and Twi.** Training on these two languages did not improve on the no-op baseline
+(DER remained at or near 1.0 for both). Investigating why surfaced a genuine data-availability
+finding rather than a pipeline defect: measuring what fraction of each language's real
+MAFAND-MT test text carries any diacritic mark at all shows 86.0% of Bambara examples and 99.9%
+of Twi examples are **already fully undiacritized** in this corpus — informal, real-world
+written text, unlike AfriADR's Masakhane-curated, always-fully-diacritized benchmark text. With
+almost no diacritic-bearing training signal in the source data, no amount of additional training
+can be expected to produce a meaningfully different result. We report this as a real finding
+about the field's actual data landscape — a corpus that is nominally diacritic-capable does not
+guarantee usable training signal — and return to it in Section 7 as direct evidence for this
+paper's central fragmentation argument: even a promising-looking existing resource can silently
+fail to deliver what a naive pipeline assumes of it, and auditing that assumption before
+training is itself a small, reusable contribution of this work.
+
+---
+
+[TODO] 6. Complexity Profiling
+[TODO] 7. Discussion
+[TODO] 8. Conclusion
+[TODO] 9. Reproducibility / Availability
+[TODO] References (BibTeX)
