@@ -9,6 +9,209 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (21) — Claude (Claude Code) — moved T9 to a real GPU server, fon+bbj done, ibo/wol/yor in flight, T14 queued next
+
+**Branch:** `feature/t9-server-training` (pushed to origin, not yet merged to `development`).
+
+**UPDATE (later same day, 2026-09-15): both T9 and T14 finished cleanly, no errors.**
+T9's `ibo`/`wol`/`yor` all completed (DER 0.0596/0.0852/0.0938), merged into
+`results/train_3seed.json` alongside `fon`/`bbj` — **T9 is fully done, all 5 AfriADR
+languages.** T14 (`ewe`) then ran too: DER **1.0 → 0.634**, a real 37% relative
+improvement, committed to `results/train_ext_t14.json`. **Nothing is currently running on
+the GPU server** — check `pgrep -fa train_3seed_server.py` / `pgrep -fa train_ext_server.py`
+on `kla-ac-gpu-02` to confirm before assuming otherwise. See the (now-historical) rest of
+this entry below for the full bug-fixing narrative that got T9/T14 here. **What's next is
+item 3 onward** in the numbered list below (branch promotion decision; T13 still blocked).
+
+**What changed:**
+- **The user got direct access to a real, dedicated 2x A100 80GB GPU server** (`kla-ac-gpu-02`,
+  no Slurm/scheduler, full SSH access, no sudo). Moved T9's remaining work off Kaggle onto it
+  -- no more 6h/week GPU quota wall, and dramatically faster (a full 5-epoch/1650-step seed
+  takes ~15-36 minutes here vs. Kaggle's ~3.5-3.7 hours).
+- **New scripts** (Claude-authored, adapting the existing Kaggle scripts' training logic to a
+  directly-cloned-repo environment instead of a Kaggle dataset mount):
+  - `scripts/train_3seed_server.py` -- T9's 3-seed reruns, CLI args instead of the Kaggle
+    scripts' hardcoded-edit-per-push pattern, resume support (skips seeds already in the
+    output JSON), full-traceback capture on seed failure.
+  - `scripts/check_server_progress.py` -- one-command status check for a `nohup`'d run:
+    process alive?, what language/seed the log was last on, seeds completed so far.
+  - `scripts/train_ext_server.py` -- same adaptation for T14 (ewe training improvement),
+    **never actually run before this** -- it was written and merged weeks ago but kept
+    queuing behind T9 on Kaggle and never got its turn.
+  - `scripts/server_requirements_pin.txt` -- pins `torch`/`transformers`/`accelerate` to
+    Kaggle's exact versions (found via a new one-off `scripts/kaggle/version_check/` kernel),
+    after a fresh `pip install -e .` on the new server floated to much newer, buggy releases.
+- **6 real bugs found and fixed this session, all only surfacing at real training scale**
+  (every smoke test was too small to trigger any of them) -- full detail in
+  `results/README.md`'s `train_3seed.json` row and `handoff/TASKS.md`'s T9 row, summarized:
+  1. `torch==2.14`'s new Triton-JIT op registry crashed `generate()` (missing `Python.h`, no
+     sudo to install it) -- fixed by pinning to Kaggle's `torch==2.10`, not by forcing eager
+     attention (tried that first, wasn't the actual cause, reverted).
+  2. `transformers==5.17` silently dropped `encoder`/`decoder.embed_tokens` weights on
+     checkpoint reload -- also fixed by the version pin.
+  3. `transformers==5.0.0`'s slow (non-Rust) tokenizer decode path rebuilds its full
+     added-tokens dict on every call -- real eval passes took 20+ minutes; fixed by caching
+     `tokenizer.all_special_ids` once. This bug was **already present on Kaggle the whole
+     time** (explains `bbj`'s suspiciously slow ~32min Kaggle eval passes) -- the server
+     didn't cause it, just made it impossible to ignore.
+  4. `Seq2SeqTrainingArguments` never set `generation_max_length`, so T9's own CER-based
+     checkpoint selection was silently choosing checkpoints based on ~21-byte-truncated
+     generations -- `fon` scored DER 1.0 under this bug. **Also already present on Kaggle**
+     -- `bbj`'s original good Kaggle number likely survived only because its targets are
+     short enough to mostly fit in 21 bytes by luck, not because the selection was sound.
+  5. `fp16` -> `bf16` on GPUs that support it (a real fix for real NaN losses seen in every
+     run's log until this point -- A100 supports it, Kaggle's T4 doesn't, so this was never
+     a live option before).
+  6. `compute_metrics` sanitized Trainer's `-100` cross-batch padding sentinel for labels but
+     never for predictions -- crashed every seed 100% reproducibly on `fon`'s real
+     1227-example eval set (`ValueError: chr() arg not in range`, found via a full traceback
+     after adding traceback capture -- two earlier guesses, attention backend and fp16 NaN,
+     were both wrong).
+- **Real results validated**: `fon` DER mean **0.330 ± 0.004** (first-ever clean 3-seed
+  result -- both Kaggle attempts hit OOM), `bbj` DER mean **0.389 ± 0.003** (closely
+  reproduces the original Kaggle number, 0.390 -- confirms that result was real, not a
+  fluke, despite bugs 3/4 above being silently present in it too). Committed to
+  `results/train_3seed.json`.
+- Explored Kaggle's T4x2 dual-GPU option (before the server access existed) -- confirmed via
+  the Kaggle SDK's own source and a matching open GitHub issue that it's not available
+  through the push API, only the web notebook editor UI manually. Abandoned; moot now that
+  the GPU server exists.
+- A real mistake made and owned this session: tested an invalid `--accelerator` CLI flag
+  directly against the live Kaggle kernel slug (should have used a throwaway target),
+  accidentally launching a real, unrestricted all-5-languages run that had to be caught and
+  stopped via the Kaggle web UI. Contributed to the GPU-quota exhaustion that blocked T9
+  before the server access arrived. Lesson: never test against a live production kernel/job.
+
+**What's next, in order:**
+1. ~~Wait for `ibo,wol,yor` to finish~~ **done** -- merged into `results/train_3seed.json`.
+2. ~~Run T14~~ **done** -- `results/train_ext_t14.json`, DER 1.0 -> 0.634.
+3. Promote `feature/t9-server-training` toward `development` -- it currently holds all the
+   server scripts, the bug fixes in `src/afrinorm/models/byt5.py`, and the `fon`/`bbj`
+   results. Needs a code-review pass (none done yet on this branch) before merging -- the
+   user hasn't been asked yet whether to do this now or after T14/T13 also land on it.
+4. **T13 (Bambara/Twi data source) is still blocked** on the user's own decision about
+   Bamádába's licensing -- untouched this session, still sitting in
+   `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source`, not merged.
+5. Baselines (T8a, BiLSTM-CRF) currently only cover `ibo`/`yor` -- extending to the other 3
+   AfriADR languages is a real, still-open gap if the paper wants that baseline complete.
+6. Not GPU work: Phase 3 (HF model/dataset cards, FastAPI demo), complexity profiling (Cohen
+   et al. framework), presentation deck rewrite -- all still pending, unrelated to the above.
+
+**Open decisions / things to know:**
+- The user asked directly how this project makes it easy for someone else to add a new
+  language -- answered in this session's chat, worth capturing here since it's a real design
+  question, not just an in-the-moment explanation: the training/eval pipeline itself doesn't
+  need to change (proven twice now -- AfriADR and MAFAND-MT both plugged in via the same
+  `load_split(lang, split)` shape, byte-level ByT5 needs no vocabulary/tokenizer work for a
+  new script or diacritic set, `afrinorm.eval.metrics` is fully generic NFD-decomposition
+  based). The real, honest bottleneck for a new language is **data availability**, not code --
+  specifically, whether a real corpus exists where the diacritized side is actually,
+  consistently diacritized in practice (T13's `fraction_with_diacritics` audit, born from the
+  bam/twi/MAFAND-MT failure, is the reusable tool for checking this *before* committing
+  training compute, not after).
+- Server access details: `kla-ac-gpu-02`, user's own account (`atwiine.mugume`), no sudo, no
+  scheduler, `~/afrinorm-venv` (Python 3.12, ~9.4GB), repo cloned at `~/afrinorm` via a
+  read-only deploy key added to `atwine/afrinorm` (title: "kla-ac-gpu-02 (GPU training
+  server, read-only)"). GPU 0 is shared with another service (a vLLM engine, ~61.6GB
+  reserved, not ours) -- always use `CUDA_VISIBLE_DEVICES=1` to target GPU 1, which is this
+  project's own.
+- Disk usage checked and confirmed a non-issue: `server_runs/` stays at 0 bytes between runs
+  (per-seed checkpoints deleted immediately after scoring, by design), 293GB free on the
+  server as of this session.
+
+---
+
+## 2026-09-09 (20) — Claude (Claude Code) — T9 3-seed reruns: bbj done, fon blocked on quota, resume 2026-09-12
+
+**Branch:** `development` (one small fix commit); T9's actual work is Kaggle kernel runs, not
+local branch work.
+
+**Where things stand, in one line:** `bbj`'s 3-seed run is DONE with real numbers, but sitting
+in an unsaved scratch folder, not committed. `fon` is NOT done — two failed attempts, a real
+fix is committed on `development` (not yet promoted), and the weekly Kaggle GPU quota is
+exhausted until **2026-09-12** (`quotaRefreshTime` from `kaggle.api.quota_view()`). Nothing is
+currently running or needs checking before then.
+
+**What changed:**
+- **`bbj` (T9, 3 seeds, batch 8, 5 epochs each) completed cleanly on Kaggle** — real numbers,
+  no errors: CER mean 0.134 (±0.002), DER mean 0.390 (±0.016), diacritic F1 mean 0.593
+  (±0.002), skeleton_violation_rate 0.0 across all 3 seeds. The low std devs across seeds 42/
+  43/44 are the actual point of T9 — confirms `bbj`'s reported performance is stable, not a
+  lucky/unlucky single run. **This result is only in
+  `C:\Users\ic\OneDrive\Desktop\kaggle_bbj_results\train_3seed_results.json` (outside the
+  repo) — it has NOT been copied into `results/` or committed anywhere.** That's the first
+  thing to do when GPU work resumes, independent of quota (this step needs no GPU).
+- **`fon` failed twice:**
+  1. First attempt (batch 8, matching `bbj`'s settings): all 3 seeds hit CUDA OOM immediately
+     (`fon` has more train examples than `bbj` — 2,637 vs 2,232 — enough to tip it over the
+     memory ceiling). Same failure class as T10's twi/bam OOM earlier this project.
+  2. Applied the known fix (`TRAIN_BATCH_SIZE`/`EVAL_BATCH_SIZE` 8→4), committed to
+     `development` as `421608b`, code-reviewed clean (trivial constant change, low effort, 0
+     findings). Re-pushed `fon` at batch 4 — this run got auto-cancelled by Kaggle
+     (`KernelWorkerStatus.CANCEL_ACKNOWLEDGED`) partway through, not by either of us. Checked
+     `kaggle.api.quota_view()` directly: weekly GPU quota (21,600s / 6h) was already ~70% used
+     (15,142s) before this run even had a chance to finish — refreshes 2026-09-12.
+  **The batch-size fix itself is real and still believed correct** (unverified end-to-end only
+  because quota ran out mid-run, not because the fix failed) — just re-push `fon` once quota
+  resets, no further code change expected to be needed.
+- **Dual-GPU (Kaggle's "T4 x2") investigated and found not automatable**: confirmed via the
+  Kaggle Python SDK's own generated types (`kagglesdk/kernels/types/kernels_api_service.py`)
+  that `machine_shape` only documents 3 supported values — `NvidiaTeslaT4`, `NvidiaTeslaP100`,
+  `Tpu1VmV38` — no x2 option, and a still-open, unanswered GitHub issue
+  (Kaggle/kaggle-api#821) confirms this is a known API gap, not a doc gap. T4x2 is only
+  selectable by hand in the Kaggle web notebook editor's dropdown, which breaks the
+  edit-script→push→poll automation this project relies on. Abandoned per the user's own call
+  ("this will take us a lot of time, lets continue with the previous plan") rather than chase
+  a manual-per-run workaround.
+- **A real mistake made and owned this session**: while testing what error an invalid
+  `--accelerator` CLI flag would produce, ran that test directly against the **live production
+  kernel slug** instead of a throwaway one — this silently pushed a real run (all 5 languages
+  × 3 seeds, the full unrestricted default) because the language-subset override hadn't been
+  set yet at that point. Cost real GPU quota before being caught and stopped (with the user's
+  help via the Kaggle web UI's Stop button — the API has no clean single-kernel cancel). This
+  likely contributed materially to the quota exhaustion that then blocked the legitimate `fon`
+  retry. **Lesson for next time: never run a throwaway/exploratory test against the live
+  kernel slug — Kaggle's script-kernel API has no dry-run or staging kernel concept, so any
+  push against `atwine/afrinorm-train-3seed` is a real run.**
+
+**What's next, in order, once quota resets 2026-09-12:**
+1. Copy `bbj`'s real results from the scratch folder into `results/train_3seed.json` (or
+   equivalent) and commit — no GPU/quota needed, doable immediately even before the 12th.
+2. Re-push `fon` (3 seeds, batch 4 — `LANGUAGES_TO_TRAIN` override to `["fon"]`, same
+   edit-push-revert pattern used throughout T9). Expect ~10-11h wall-clock based on `bbj`'s
+   timing (each seed's train+eval+inference cycle ran ~3h).
+3. Then `ibo`, `wol`, `yor` — same pattern, one push per language. All at batch 4 now (the
+   `TRAIN_BATCH_SIZE=4` commit applies project-wide going forward, not just `fon` — cheap
+   insurance against the same OOM recurring, at the cost of roughly 2x more optimizer steps
+   per run).
+4. Watch the weekly quota (`kaggle.api.quota_view()`) proactively this time — 6h/week is
+   tight relative to how long even one language's 3-seed run takes (~10h+), meaning **a
+   single language will likely span 2+ weekly quota windows**. Budget accordingly rather than
+   assuming a language finishes in one sitting.
+5. Once all 5 languages are in: aggregate, write up (mirroring `PHASE1_TRAINING_RESULTS.md`'s
+   existing style), then the pending `development`→`staging` push (item below).
+
+**Open decisions / things to know:**
+- **The `fon` OOM fix (`421608b`) is on `development`, one commit ahead of `staging`, already
+  reviewed clean, waiting on the user's go-ahead to promote** — nothing blocks this except
+  asking; it doesn't need to wait for `fon`'s retry to actually succeed.
+- **T13 (Bambara/Twi better data source) is still on hold**, per the user's explicit "hold off
+  on Bamádába for now" instruction from earlier this week — Codex's `bamadaba.py`,
+  `bam.yaml`, and test changes exist only in worktree
+  `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source` (branch
+  `agent/codex/t11-bam-twi-better-data-source`), NOT merged anywhere. Blocker: Bamádába
+  (github.com/maslinych/bamadaba) has no stated open license. Do not merge until the user
+  explicitly resolves this. Twi separately still has no usable data source candidate found at
+  all (unrelated to the licensing question).
+- `main`/`staging`/`origin` are otherwise all in sync as of this entry — the batch-size fix is
+  the only outstanding local change anywhere in the repo.
+- Scratch folders `C:\Users\ic\OneDrive\Desktop\kaggle_bbj_results\` and
+  `...\kaggle_fon_results\` (both outside the repo) hold the raw pulled JSON/log for this
+  session's two Kaggle runs — `bbj`'s is real data worth keeping (see item 1 above); `fon`'s
+  is just the OOM error dump, safe to delete once the retry succeeds.
+
+---
+
 ## 2026-09-04 (19) — Claude (Claude Code) — merged to development, second review, promoting to staging
 
 **Branch:** `development` (this entry documents the promotion itself, not a feature branch).

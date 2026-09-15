@@ -65,8 +65,47 @@ def load_model_and_tokenizer(
     `sentencepiece` package).
     """
     tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=use_fast)
+    _cache_all_special_ids(tokenizer)
     model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
     return model, tokenizer
+
+
+def _cache_all_special_ids(tokenizer: PreTrainedTokenizerBase) -> None:
+    """Work around a real upstream perf bug (confirmed against
+    `transformers==5.0.0`'s slow/non-Rust tokenizer path, which is what ByT5
+    always uses -- `AutoTokenizer.is_fast` is False for it even with
+    `use_fast=True`, no fast implementation exists).
+
+    `convert_ids_to_tokens` checks `self.all_special_ids` INSIDE its per-token
+    loop (once per byte position, so up to `max_length` times per example),
+    and `all_special_ids` / `added_tokens_encoder` rebuild and sort the
+    *entire* added-tokens dict from scratch on every access -- never cached.
+    Every `batch_decode(..., skip_special_tokens=True)` call in this file
+    goes through this path. Over a real eval set (thousands of examples,
+    sequences up to `DEFAULT_MAX_LENGTH`=512 long) this is a genuine
+    multiplicative blowup: confirmed via `py-spy dump` showing the process
+    stuck for 20+ minutes with two identical stack traces, both inside
+    `added_tokens_encoder`, on a real GPU-server training run -- not merely
+    slow, effectively non-terminating within any practical budget. The set of
+    special ids is fixed once a tokenizer is loaded and never changes
+    afterward, so caching it is a pure optimization, not a behavior change.
+
+    Patches this *instance* only (via a private per-instance subclass), not
+    `type(tokenizer)` -- code review finding, development..feature/t9-server-
+    training: patching the shared class would leak one tokenizer's special
+    ids onto every other instance of the same class in the process (e.g. a
+    second `load_model_and_tokenizer` call for a different `model_name`,
+    such as the ByT5-base ablation this module's docstring says is
+    supported), silently corrupting `skip_special_tokens` decoding for
+    whichever instance loaded first.
+    """
+    special_ids = list(tokenizer.all_special_ids)
+    instance_cls = type(
+        f"_Cached{type(tokenizer).__name__}",
+        (type(tokenizer),),
+        {"all_special_ids": property(lambda self: special_ids)},
+    )
+    tokenizer.__class__ = instance_cls
 
 
 def build_dataset(
@@ -162,6 +201,21 @@ def build_compute_metrics(
             # -- the standard pattern HF's own example scripts (e.g.
             # run_translation.py) use to handle this.
             predictions = predictions[0]
+        # -100 marks positions padded across batches of differing generated
+        # length (Trainer's own cross-batch concat pads predictions with
+        # -100, the same sentinel used for labels) -- not a valid token id,
+        # so both must be swapped back to pad_token_id before decoding.
+        # Confirmed as a real, 100%-reproducible crash on fon's full 1227-
+        # example eval set (real generation lengths vary enough across the
+        # 154 batches to trigger cross-batch -100 padding every time; tiny
+        # smoke-test eval sets never accumulated enough length variance to
+        # hit it): ByT5Tokenizer._convert_id_to_token does
+        # `chr(index - self.offset)`, and chr() rejects negative arguments
+        # with the exact same ValueError as an out-of-range positive one --
+        # this was previously misdiagnosed as generation producing a huge
+        # garbage id, when it was actually a small negative sentinel value
+        # never sanitized for predictions (only ever done for labels, below).
+        predictions = np.where(predictions != -100, predictions, tokenizer.pad_token_id)
         decoded_preds = tokenizer.batch_decode(predictions, skip_special_tokens=True)
         # -100 marks label positions the loss ignores (padding beyond each
         # example's real length) -- not a valid token id, so it must be
@@ -213,9 +267,24 @@ def train_byt5(
         "predict_with_generate": True,
         "logging_steps": 10,
         "seed": config.seed,
-        "fp16": config.use_fp16 and torch.cuda.is_available(),
         "report_to": [],  # no wandb/etc -- keep this dependency-free
     }
+    # bf16 over fp16 when the GPU supports it (Ampere+, e.g. A100 -- not T4,
+    # which is why this wasn't an issue on Kaggle before): fp16's narrow
+    # exponent range is a well-known source of NaN losses in mixed-precision
+    # training, which is exactly what every eval pass on this project's new
+    # GPU-server hardware has shown (`'eval_loss': 'nan'` in every run so
+    # far) -- and NaN logits can make argmax return a nonsensical huge index
+    # during generation, which is what crashed real fon seeds with
+    # `ValueError: chr() arg not in range(0x110000)` (a generated id in the
+    # millions; the real vocab is only 384). bf16 has fp32's exponent range
+    # at the same speed on Ampere+, so this is a real fix for the likely
+    # root cause, not a guess -- and it leaves Kaggle's T4 behavior
+    # unchanged (bf16 unsupported there, falls back to fp16 exactly as
+    # before).
+    use_bf16 = config.use_fp16 and torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    training_args_kwargs["bf16"] = use_bf16
+    training_args_kwargs["fp16"] = config.use_fp16 and torch.cuda.is_available() and not use_bf16
 
     # Only wired in when a non-"loss" metric is requested, so a caller that
     # doesn't opt in gets Seq2SeqTrainingArguments exactly as before (no
@@ -226,6 +295,28 @@ def train_byt5(
         training_args_kwargs["metric_for_best_model"] = config.metric_for_best_model
         training_args_kwargs["greater_is_better"] = False
         compute_metrics_fn = build_compute_metrics(tokenizer, config.metric_for_best_model)
+        # Without this, Seq2SeqTrainer's own eval-time generate() call (the
+        # one compute_metrics above scores) falls back to the model's tiny
+        # default generation length (observed: 21 bytes) instead of
+        # config.max_length. Confirmed to matter for real: fon's first T9
+        # run selected a checkpoint via CER computed on 21-byte-truncated
+        # generations and scored DER=1.0 (zero diacritics restored) despite
+        # train_loss=0.0046 -- a checkpoint-selection failure, not a
+        # training or fon-specific one, since generate_predictions' own
+        # max_length=512 was already correct. bbj's earlier T9 result
+        # happened not to expose this (its targets are short enough to
+        # mostly survive a 21-byte cap by luck).
+        #
+        # Scoped to this branch only (code review finding,
+        # development..feature/t9-server-training): a "loss"-selection
+        # caller's eval-time generate() output is never consumed by
+        # anything (no compute_metrics_fn is built for it), so lengthening
+        # it from 21 to config.max_length would only add real cost (time,
+        # memory -- risking OOM on languages already batch-size-constrained
+        # on Kaggle's T4) for zero benefit, for every existing caller of
+        # this function that doesn't opt into CER/DER selection
+        # (train_all.py, train_smoke.py, the older *_fix.py scripts, etc.).
+        training_args_kwargs["generation_max_length"] = config.max_length
 
     training_args = Seq2SeqTrainingArguments(**training_args_kwargs)
 

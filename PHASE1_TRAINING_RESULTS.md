@@ -1,5 +1,13 @@
 # Phase 1: full-dataset training results
 
+**Superseded as the headline numbers by Phase 1.5 (T9)**: all 5 languages have since been
+re-run 3 times each with real CER-based checkpoint selection — see
+[`results/README.md`](results/README.md) and [`results/train_3seed.json`](results/train_3seed.json)
+for the current, final DER numbers (mean ± std across seeds). This document's own investigation
+trail (the decoding-constraint fix below) is kept as-is — it's the real story of how Phase 1's
+single-seed numbers were arrived at, and T9's 3-seed reruns built directly on top of the fixes
+documented here, not a replacement for them.
+
 All 5 AfriADR languages, full train/val/test splits (no caps), `google/byt5-small`, 5 epochs,
 run on real Kaggle GPU hardware (`scripts/kaggle/train/`). Not a smoke test — see
 `PHASE1_SMOKE_TEST.md` for that. This is the actual Phase 1 deliverable.

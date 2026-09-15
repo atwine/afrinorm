@@ -388,13 +388,30 @@ merges into `development` locally (no GitHub round-trip needed for that part).
   matching a pre-registered risk flag that DER has no standardized formula across the
   literature. New required dependencies: `numpy`, `sentencepiece`. See
   `results/reproduce_ayoola_yad.json`.
-- **3-seed reruns + real-metric checkpoint selection** (T9, code merged, not yet run on Kaggle)
-  — `TrainConfig.metric_for_best_model` (new, defaults to `"loss"`, unchanged for every existing
+- **3-seed reruns + real-metric checkpoint selection, complete** (T9) —
+  `TrainConfig.metric_for_best_model` (new, defaults to `"loss"`, unchanged for every existing
   caller) + `afrinorm.models.byt5.build_compute_metrics` wire real CER-based checkpoint
   selection into `Seq2SeqTrainer`, replacing validation-loss selection. `aggregate_seed_results`
-  computes mean/sample-stdev across seeds. `scripts/kaggle/train_3seed/train_3seed.py` runs each
-  language 3 times (seeds 42/43/44) — the single-seed, loss-selected numbers from Phase 1
-  shouldn't be the ones that go in a paper.
+  computes mean/sample-stdev across seeds. Started on Kaggle (`scripts/kaggle/train_3seed/`),
+  finished on a directly-accessible GPU server (2x A100) after Kaggle's weekly GPU quota
+  repeatedly blocked it — new `scripts/train_3seed_server.py`. **Final DER, mean ± std, all 5
+  languages, best to worst: `ibo` 0.0596 ± 0.0015, `wol` 0.0852 ± 0.0029, `yor` 0.0938 ± 0.0010,
+  `fon` 0.330 ± 0.004, `bbj` 0.389 ± 0.003.** `wol`/`yor` swapped positions vs. the earlier
+  single-seed ranking. `bbj` closely reproduces its original Kaggle number (0.390), confirming
+  it was real, not a fluke; `fon` is a first-ever clean 3-seed result (two prior Kaggle attempts
+  both hit CUDA OOM). Getting a trustworthy result at this scale surfaced 4 real bugs, none
+  visible at smoke-test scale: `Seq2SeqTrainingArguments` never set `generation_max_length`, so
+  CER-based checkpoint selection was silently choosing checkpoints based on ~21-byte-truncated
+  generations (`fon` scored DER 1.0 under this bug before the fix); `fp16` upgraded to `bf16` on
+  GPUs that support it (real NaN losses on this project's new hardware); a
+  `transformers==5.0.0` tokenizer decode path rebuilt its full added-tokens dict on every call,
+  making real eval passes take 20+ minutes; and `compute_metrics` sanitized Trainer's `-100`
+  cross-batch padding sentinel for labels but never for predictions, a 100%-reproducible crash
+  on `fon`'s real eval set. Two more bugs were specific to the new server environment (a
+  `torch==2.14` Triton-JIT crash, a `transformers==5.17` checkpoint-reload weight-loss bug),
+  both fixed by pinning to Kaggle's actual, already-validated versions
+  (`scripts/server_requirements_pin.txt`) rather than floating to whatever's newest on PyPI. See
+  `results/README.md` for the full detail.
 - **Phase 2 groundwork: Ewe, Bambara, Twi data pipeline** (T10, no training yet) —
   `src/afrinorm/data/mafand_mt.py` loads and diacritic-strips real MAFAND-MT translation data
   for 3 new languages, plus their language configs (`diacritic_inventory` independently
@@ -413,3 +430,22 @@ merges into `development` locally (no GitHub round-trip needed for that part).
   Phase 1 language trained fine with an even longer sequence outlier); reducing to batch size 4
   fixed it on retry. See `results/train_ext.json` and `PHASE1_TRAINING_RESULTS.md`'s "Phase 2"
   section for the full write-up.
+- **Ewe training improvement, complete** (T14) — `ewe`-only re-run with CER-based checkpoint
+  selection (T9's mechanism) and 10 epochs (up from 5, justified quantitatively in
+  `scripts/kaggle/train_ext/train_ext.py`'s docstring). The script sat merged but unrun for
+  weeks, queuing behind T9 on Kaggle the whole time; ran on the GPU server (new
+  `scripts/train_ext_server.py`) the moment T9 cleared. **Real, substantial improvement: DER
+  1.0 → 0.634** (37% relative reduction), `cer_improved=True`. Sample predictions confirm
+  genuine diacritic learning (e.g. `atɔ` → `atɔ̃` correctly restored), not just a metric
+  artifact. See `results/train_ext_t14.json`.
+- Code review (medium effort, 8 finder angles) on the server scripts/bug fixes above found and
+  fixed 6 real issues before promotion: a fully-trained checkpoint was deleted even when only
+  the *scoring* step (not training) failed afterward, losing real GPU work with no recovery
+  path (both new server scripts, now via a shared `scripts/_server_run_harness.py`); the new
+  `tokenizer.all_special_ids` caching patched the shared tokenizer *class* rather than the
+  specific instance (6 of 8 independent review angles flagged this same mechanism); the
+  `generation_max_length` fix above was scoped too broadly, silently affecting every
+  `train_byt5` caller instead of just the ones that opt into CER/DER checkpoint selection;
+  resuming from a malformed `--output` JSON crashed the whole run instead of skipping the bad
+  entry; and the predictions-side `-100` fix had no test coverage, unlike the pre-existing
+  label-side test.
