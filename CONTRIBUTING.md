@@ -8,7 +8,7 @@ checked before either gets reviewed.
 Useful issues are specific. A few shapes that are especially welcome:
 
 - **A new language.** Say which language, which script, and where the aligned corpus (text ↔
-  correctly diacritized target) would come from. See [Plugging in](README.md#plugging-in) in
+  correctly diacritized target) would come from. See [Add a language](README.md#add-a-language) in
   the README for what "adding a language" actually involves — it's a config file, not new code.
 - **A metric or eval-harness bug.** Include the exact input that produces the wrong output. If
   you're not sure it's wrong, say what you expected and why.

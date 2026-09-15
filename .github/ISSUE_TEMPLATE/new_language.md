@@ -17,6 +17,6 @@ labels: new-language
 PHASE1_SMOKE_TEST.md — so this shapes what's realistic)
 
 **Are you able to contribute the config yourself?**
-See [Plugging in → Add a new language](../../README.md#plugging-in) in the README — it's a
+See [Add a language](../../README.md#add-a-language) in the README — it's a
 YAML file plus deriving the diacritic inventory from real data, not new code. Happy to help
 if you want to open the PR yourself rather than just requesting it.

@@ -449,3 +449,68 @@ merges into `development` locally (no GitHub round-trip needed for that part).
   resuming from a malformed `--output` JSON crashed the whole run instead of skipping the bad
   entry; and the predictions-side `-100` fix had no test coverage, unlike the pre-existing
   label-side test.
+
+### Added (paper draft)
+
+- `PAPER_OUTLINE.md` — section-by-section outline mapping every planned claim to the committed
+  result file or doc that backs it, with a drafting order (results-first, abstract last).
+- `PAPER_DRAFT.md` — full first draft, all nine sections plus abstract, keywords, and BibTeX
+  references. Every table transcribed from `results/*.json`; every citation checked against a
+  real search result before inclusion, with the one that could not be verified (Malema et al.
+  2022, Northern Sotho) flagged in place rather than guessed at. Title fixed as "AfriNorm: A
+  Reusable, Config-Driven Toolkit for Diacritic Restoration in African Languages".
+- `COMPLEXITY_PROFILE.md` regenerated against T9's final multi-seed DER instead of the original
+  single-seed numbers: every correlation strengthened (DSS +0.60 → +0.80, DTS +0.40 → +0.70,
+  RS/density +0.10 → +0.50). The complexity metrics themselves are unchanged.
+
+### Changed (journal-reviewer audit of the paper — target moved from workshop to journal)
+
+- An independent reviewer-style read of `PAPER_DRAFT.md` against a journal bar (scored 68/100;
+  every table re-verified against the JSON, the harness/model/complexity code read alongside the
+  claims it supports, 168/168 tests passing). Findings and a step-by-step plan are in
+  `handoff/PAPER_REVISION_PLAN.md`; the writing-only fixes were applied the same day:
+  - **A real error in §5.4**: "37% relative improvement over the first pass" was 27%; 37% is
+    against the no-op baseline. Both numbers now stated with the correct reference point, and
+    the 8.7-epoch justification is shown as a formula rather than asserted.
+  - **§5.3 calibration argument did not hold as written**: the CER divergence from Ayoola &
+    Olukanmi (3x) was attributed to "DER has no standard definition", which only explains DER.
+    Retitled "Partial calibration check"; reports the external checkpoint's 0.451 skeleton
+    violation rate (was in the JSON, never in the paper); states the NFC-vs-NFD
+    character-counting hypothesis for the CER gap as *testable and not yet tested*.
+  - **The harness's documented cascade limitation** (`metrics.py` module docstring) and the
+    `skeleton_violation_rate` diagnostic were disclosed in code but not in the paper. Now a
+    paragraph in §4.3; Table 2 gained an SVR column; the non-zero `wol`/`yor` values are
+    explained (the U+2026-vs-`...` reference artifact from `VALIDATION.md`).
+  - **§6 prose defined Rune Surprisal incorrectly** ("entropy of the base letter distribution
+    alone"); the code computes H(rune | base). Corrected to match `complexity.py`. Also added:
+    the retrospective caveat moved to the top of the section; the aggregation-is-our-own-
+    interpretation caveat from the module docstring; exact two-sided permutation p-values
+    (DSS 0.13, DTS 0.23, RS/density 0.45 — none significant at n=5, stated plainly).
+  - **Zero-shot LLM baseline fully specified**: `Meta-Llama-3.3-70B-Instruct-AWQ-INT4` (4-bit),
+    server-default decoding, one zero-shot prompt, no in-context examples. Table 3 gained LLM
+    skeleton-violation-rate and precision columns (Yorùbá stands out at 0.61 precision vs.
+    0.07-0.21 elsewhere). "Directly answering an unsettled question" softened; "zero API cost"
+    removed; BiLSTM-CRF flagged as single-run against a 3-seed main result.
+  - Overclaims trimmed: dropped "normalizes orthographic variation" (nothing evaluates it) and
+    "directly comparable to prior published numbers" (contradicted by §5.3); "every language" →
+    "every African language"; "nine metrics" → nine reported, eight independent.
+- `handoff/PAPER_REVISION_PLAN.md` — the remaining work as ~20 prioritised, self-contained
+  items (P0 blockers → P3 GPU work), each with reviewer rationale, exact files, and a verify
+  step. Tracked as T15 in `handoff/TASKS.md`.
+
+### Changed (README restructured for end users; maintainer notes moved out)
+
+- `README.md` rewritten around what a new user needs, in order: what it is → results → install
+  → train / restore / score → add a language → roadmap → docs → attribution. Centered header
+  with a new logo (`docs/assets/logo.svg`). Fixed four stale claims: the `afrinorm restore` CLI
+  was described as "not yet implemented" (it has been since T5); training was described as
+  running on Kaggle (it runs on the GPU server); the roadmap named the AfricaNLP workshop (now a
+  journal); `evaluate_all`'s output listing omitted precision/recall/F1. Now states up front
+  that there is no published checkpoint yet and a user must train before `restore` produces
+  useful output. Install instructions made cross-platform.
+- `docs/DEVELOPMENT.md` (new) — everything maintainer-facing that used to live in the README:
+  repository layout, how to run tests with the right interpreter, where training runs (server
+  now, Kaggle historically, with every operational lesson preserved), the Kaggle bootstrap-block
+  duplication rationale, baselines, branching, and a one-paragraph project history.
+- `CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/new_language.md` anchors updated
+  (`#plugging-in` → `#add-a-language`).
