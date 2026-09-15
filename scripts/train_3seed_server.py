@@ -9,6 +9,15 @@ under /kaggle/input, which doesn't exist here. This script instead assumes
 it's being run from a clone of this repo, exactly like scripts/train_byt5.py
 already does (sys.path insert -- no install step needed).
 
+Before first use, install the exact torch/transformers/accelerate versions
+bbj's real Kaggle run trained against -- a plain `pip install -e .` alone can
+resolve to whatever's newest on PyPI, which caused two real, silent bugs on a
+fresh server venv (see scripts/server_requirements_pin.txt for the details
+and the pinned versions):
+
+    pip install -e .
+    pip install -r scripts/server_requirements_pin.txt --index-url https://download.pytorch.org/whl/cu128
+
 Typical use, from the repo root, on the idle GPU (check `nvidia-smi` first
 and pick whichever index is actually free):
 

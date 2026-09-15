@@ -1,0 +1,24 @@
+# Exact versions Kaggle's environment used to train bbj (T9's first, real
+# result) -- confirmed via scripts/kaggle/version_check/. pyproject.toml only
+# pins lower bounds, so a fresh `pip install -e .` on any new machine (Kaggle
+# included) can silently resolve to whatever is newest on PyPI that day.
+#
+# On 2026-09-15, that drift caused two real bugs on a fresh GPU-server venv,
+# both absent at these pinned versions: (1) torch 2.14's new `_native` Triton-
+# JIT op registry crashing generate() when the Python.h dev header isn't
+# installed (no fallback -- see github.com/pytorch/pytorch/issues/196977),
+# and (2) transformers 5.17 dropping `encoder.embed_tokens`/
+# `decoder.embed_tokens` weights on checkpoint reload (silently reinitialized
+# -- would have corrupted every scored result without ever raising an error).
+#
+# Install AFTER `pip install -e .` so these versions win over whatever the
+# editable install's own lower-bound resolution picked:
+#   pip install -e .
+#   pip install -r scripts/server_requirements_pin.txt --index-url https://download.pytorch.org/whl/cu128
+#
+# Re-check scripts/kaggle/version_check/ if Kaggle's own image moves on and
+# these start to drift apart again -- the goal is "matches whatever bbj
+# actually trained against", not "these exact numbers forever".
+torch==2.10.0+cu128
+transformers==5.0.0
+accelerate==1.13.0
