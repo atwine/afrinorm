@@ -27,17 +27,33 @@ because it is the ground truth, not a transcription.
 | `reproduce_ayoola_yad.json` | `scripts/kaggle/reproduce_ayoola_yad/reproduce_ayoola_yad.py` (T8c, part of [issue #5](https://github.com/atwine/afrinorm/issues/5)) | Calibration check: does the harness reproduce a published number? Inference-only against the pre-existing `Davlan/mT5_base_yoruba_adr` checkpoint (no training), run locally on CPU. 4/6 metrics (WER, WDER, BLEU, ChrF) land within ±10% of Ayoola & Olukanmi (2026)'s published numbers; CER/DER diverge sharply, matching this task's own pre-registered risk flag that DER has no single standardized formula across the literature — a metric-definition difference, not a harness bug. |
 | `zeroshot_llm/*.json` | `scripts/zeroshot_llm/zeroshot_llm.py` (T8b, part of [issue #5](https://github.com/atwine/afrinorm/issues/5)) | Zero-shot LLM baseline, all 5 languages, Llama 3.3 70B (self-hosted, zero API cost) against AfriNorm's own full test splits. Loses decisively to the fine-tuned ByT5 model on every language (DER 0.39–0.89 vs. ByT5's 0.06–0.39) — the real, direct answer to whether a general-purpose LLM beats this project's specialized model on this benchmark. |
 | `train_ext.json` | `scripts/kaggle/train_ext/` (T10 follow-up) | First real training run on the 3 language-extension languages (Ewe, Bambara, Twi), sourced from MAFAND-MT. Pipeline generalized with zero code changes. Genuine finding: `bam`/`twi`'s real MAFAND-MT text is 86%/99.9% already-undiacritized, leaving almost no training signal — a data-source limitation, not a pipeline bug. `ewe` (only 37% already-undiacritized) shows real, if modest, improvement (DER 1.0 → 0.87). |
-| `train_3seed.json` | `scripts/train_3seed_server.py` (T9, first 2 of 5 languages) | 3-seed reruns with `metric_for_best_model="cer"`, run directly on a GPU server (not Kaggle) after a real infrastructure move. `fon` DER **0.330 ± 0.004**, `bbj` DER **0.389 ± 0.003** — very tight cross-seed variance for both. `bbj` closely reproduces its original Kaggle number (DER 0.390), confirming that result was genuinely stable, not a fluke. `fon` is a first-ever clean 3-seed result for that language (its two prior Kaggle attempts both hit CUDA OOM). Getting here required fixing 4 real bugs surfaced only at full training scale: `generation_max_length` was never set, so CER-based checkpoint selection was silently choosing checkpoints based on generations truncated to ~21 bytes; `fp16` was upgraded to `bf16` on hardware that supports it; a tokenizer decode path (`transformers==5.0.0`, upstream) rebuilt its full added-tokens dict on every call, making real-scale eval passes take 20+ minutes; and `compute_metrics` never sanitized `-100` cross-batch padding in *predictions* (only ever did so for labels), crashing every seed on the real eval set. `ibo`/`wol`/`yor` still pending. |
+| `train_3seed.json` | `scripts/train_3seed_server.py` (T9, all 5 languages) | **T9 complete** — 3-seed reruns with `metric_for_best_model="cer"`, all 5 AfriADR languages, run directly on a GPU server (not Kaggle) after a real infrastructure move. Final DER ranking, best to worst: `ibo` **0.0596 ± 0.0015** < `wol` **0.0852 ± 0.0029** < `yor` **0.0938 ± 0.0010** < `fon` **0.330 ± 0.004** < `bbj` **0.389 ± 0.003** — tight cross-seed variance throughout. `bbj` closely reproduces its original Kaggle number (0.390), confirming that result was genuinely stable, not a fluke. `fon` is a first-ever clean 3-seed result for that language (its two prior Kaggle attempts both hit CUDA OOM). `wol` and `yor` have **swapped positions** relative to this project's earlier historical ranking (`wol` was 0.150, worse than `yor`'s 0.096 pre-T9 — now `wol` at 0.085 is notably better than `yor`'s 0.094), a genuine change under the corrected pipeline, not noise. Getting here required fixing 4 real bugs surfaced only at full training scale: `generation_max_length` was never set, so CER-based checkpoint selection was silently choosing checkpoints based on generations truncated to ~21 bytes; `fp16` was upgraded to `bf16` on hardware that supports it; a tokenizer decode path (`transformers==5.0.0`, upstream) rebuilt its full added-tokens dict on every call, making real-scale eval passes take 20+ minutes; and `compute_metrics` never sanitized `-100` cross-batch padding in *predictions* (only ever did so for labels), crashing every seed on the real eval set. |
 
-## Final corrected ranking (best to worst DER)
+## Final ranking (best to worst DER) — T9's 3-seed mean ± std, `train_3seed.json`
 
-| Language | Train | DER (corrected, final) |
+The authoritative numbers as of T9's completion. Supersedes the single-seed table below.
+
+| Language | Train | DER (3-seed mean ± std) |
 |---|---|---|
-| `ibo` | 6,998 | **0.060** |
-| `yor` | 6,644 | **0.096** |
-| `wol` | 3,360 | **0.150** |
-| `fon` | 2,637 | **0.327** |
-| `bbj` | 2,232 | **0.386** |
+| `ibo` | 6,998 | **0.0596 ± 0.0015** |
+| `wol` | 3,360 | **0.0852 ± 0.0029** |
+| `yor` | 6,644 | **0.0938 ± 0.0010** |
+| `fon` | 2,637 | **0.330 ± 0.004** |
+| `bbj` | 2,232 | **0.389 ± 0.003** |
+
+## Earlier single-seed ranking (pre-T9, historical)
+
+Kept for context — this is what a single training run per language produced, before T9 added
+3-seed reruns and CER-based checkpoint selection. `wol` and `yor` have swapped positions
+between this table and the one above; everything else holds the same relative order.
+
+| Language | Train | DER (single-seed, historical) |
+|---|---|---|
+| `ibo` | 6,998 | 0.060 |
+| `yor` | 6,644 | 0.096 |
+| `wol` | 3,360 | 0.150 |
+| `fon` | 2,637 | 0.327 |
+| `bbj` | 2,232 | 0.386 |
 
 For the narrative version — the investigation trail, the corrected hypotheses,
 and the caveats — see [`../PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md).
