@@ -47,6 +47,7 @@ import json
 import shutil
 import sys
 import time
+import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -186,9 +187,9 @@ def main() -> None:
             except Exception as exc:  # noqa: BLE001 -- one seed's failure must
                 # not lose the other seeds for this language, or any other
                 # language's results.
-                errors[error_key] = f"{type(exc).__name__}: {exc}"
+                errors[error_key] = f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}"
                 print(f"    WARNING: {error_key} failed, continuing with "
-                      f"remaining seeds/languages: {errors[error_key]}")
+                      f"remaining seeds/languages: {type(exc).__name__}: {exc}")
 
             lang_summary = {
                 "lang": lang,
