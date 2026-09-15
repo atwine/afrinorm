@@ -9,6 +9,73 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (23) — Devin — journal-reviewer audit of the paper; writing-only fixes applied; revision plan written
+
+**Branch:** `development` (direct commits, no worktree — paper prose only, no code changes).
+
+**Context:** the user and a colleague decided to target a **journal** rather than the AfricaNLP
+workshop (arXiv preprint still planned). Devin re-audited `PAPER_DRAFT.md` against a journal
+bar — read the full draft, verified every table against `results/*.json`, read
+`metrics.py`/`byt5.py`/`complexity.py`/`zeroshot_llm.py`, ran the tests (168/168 pass in
+`.venv`). Score before fixes: **68/100**. Full findings and the step-by-step plan are in
+**[`PAPER_REVISION_PLAN.md`](PAPER_REVISION_PLAN.md)** — read that next, it is the working
+issues list for the paper from here on.
+
+**What changed (all in `PAPER_DRAFT.md`):**
+- §5.4: fixed the arithmetic error ("37% over the first pass" was actually 27%; 37% is vs. the
+  no-op baseline — now states both correctly), showed the 8.7-epoch derivation as a formula,
+  and stated plainly that the Ewe run changed two things at once (CER selection + 5→10 epochs)
+  so the gain can't be attributed to either alone. Abstract updated to match.
+- §5.3: retitled "Partial calibration check" and rewritten. The old text attributed both the
+  CER and DER divergence from Ayoola & Olukanmi to "DER has no standard definition" — that only
+  explains DER; CER is standardized. Now: separates the two, reports the external checkpoint's
+  0.451 skeleton violation rate (was in the JSON, not the paper), and states the NFC-vs-NFD
+  character-counting hypothesis for the CER gap as *testable and not yet tested* (→ P1.2).
+- §4.3: new paragraph disclosing the harness's known cascade limitation (`metrics.py:25-32`)
+  and the `skeleton_violation_rate` diagnostic. Table 2 gained an SVR column; the non-zero
+  wol/yor values are explained (U+2026 vs `...` reference artifact, `VALIDATION.md:146`).
+  "Nine metrics" → "nine reported, eight independent" (recall ≡ 1−DER).
+- §4.4: notes that selection-CER is computed on *unprojected* validation output while test
+  scores are post-projection (true per `build_compute_metrics`; not a leak, but reproducibility
+  detail).
+- §5.2: LLM baseline now states AWQ-INT4 quantization, server-default decoding, single
+  zero-shot prompt with no in-context examples; Table 3 gained LLM SVR + precision columns
+  (yor stands out: precision 0.61 vs 0.07-0.21 elsewhere); "directly answering an unsettled
+  question" softened; "zero API cost" removed; BiLSTM-CRF flagged as single-run vs 3-seed.
+- §6: retrospective caveat moved to the *top* (per the outline's own instruction); added the
+  `complexity.py:38-47` aggregation-is-our-interpretation caveat; added exact two-sided
+  permutation p-values (DSS 0.13, DTS 0.23, RS/density 0.45 — none significant at n=5, said
+  so). **Also corrected the RS definition**: the prose said "entropy of the base letter
+  distribution alone"; the code computes H(rune | base). Now matches the code.
+- Intro: dropped "normalizes orthographic variation" (nothing in the paper evaluates it) and
+  "directly comparable to prior published numbers" (contradicted by §5.3). Abstract: "every
+  language" → "every African language" (Stankevičius did 12 in one model).
+- §7: added the two cheap follow-up experiments (matched-seed BiLSTM, Ewe cer/5-epoch cell) as
+  named future work so the limitations are actionable, not just listed.
+
+**What's next, in order (all in `PAPER_REVISION_PLAN.md` with per-item verify steps):**
+1. **P0.1 — Malema citation is still `author = {Malema, ???}`** — needs the user's own Scholar
+   lookup, or delete the Northern Sotho sentence. Only remaining hard blocker.
+2. P1.2 (test the NFD hypothesis, CPU), P1.6 (BiLSTM-CRF ×3 seeds, ~6.5 h CPU overnight),
+   P1.7 (hyperparameter appendix, transcription) — no GPU, biggest score gain per hour.
+3. P1.8 (one Ewe run: CER selection, 5 epochs, ~20 min GPU) to un-confound §5.4.
+4. P2.x (error analysis, existing ablations, full-metric table, figures, data/ethics
+   statement, prompt appendix).
+5. P3.x (seeds 45/46, few-shot LLM, optional joint multilingual model, public artifacts).
+
+**Open decisions / things to know:**
+- Branch cleanup audit was done this session too but the user said **leave the branches
+  alone** for now — no deletions made. For the record: 10 branches are fully merged with 0
+  unique commits; `agent/codex/t8c-reproduce-ayoola-yad` has 5 superseded commits;
+  `agent/codex/t11-bam-twi-better-data-source` is T13 (blocked, has an active worktree).
+- `development` is now **~100 commits ahead of `origin/development`** and nothing has been
+  pushed since 2026-09-05. Not pushed this session either (standing rule: ask first).
+- Tests must be run with `.venv/Scripts/python.exe -m pytest` — the package isn't on the
+  system Python's path, and the collection errors that produces look like a real breakage
+  but aren't.
+
+---
+
 ## 2026-09-15 (22) — Claude (Claude Code) — feature/t9-server-training merged all the way to main
 
 **Branch:** `main` (via [PR #13](https://github.com/atwine/afrinorm/pull/13), merged with the

@@ -60,6 +60,16 @@ finite GPU quota, and this project has already made (and documented) real mistak
 | T14 | Improve the `ewe` training result: CER-based checkpoint selection (reuse T9's `metric_for_best_model`) + a justified higher epoch count. **Renumbered from T12 to T14** for the same reason as T13 above -- task brief filename/branch still say "t12" internally. | medium | Devin (script) + Claude (ran it) | (merged, worktree removed) | **done** | **Real run complete, on the GPU server** (`scripts/train_ext_server.py`, 43.8 min) -- the script sat merged-but-never-run for weeks, queuing behind T9 on Kaggle the whole time; ran it the moment T9 cleared. **Substantial, real improvement: DER 1.0 → 0.634** (37% relative reduction), `cer_improved=True`. Sample predictions confirm genuine diacritic learning (`atɔ` → `atɔ̃` correctly restored), not just a metric artifact, alongside real remaining gaps (`démocratique`'s accents still missed) -- honest progress, not saturated. Full result in `results/train_ext_t14.json`. Ewe-only via `LANGUAGE_OVERRIDES`/`_config_for(lang)` in `train_ext.py` (not a fork) — `twi`/`bam` keep their original settings unchanged. Epochs 5→10, justified quantitatively: `ewe`'s ~63%-diacritic-bearing effective signal needs ~8.7 epochs to match `bbj`'s total diacritic-bearing example-epoch exposure at 5 epochs, rounded to 10. 164/164 tests pass, ruff clean. | [tasks/t12-ewe-training-improvement.md](tasks/t12-ewe-training-improvement.md) -- results in `results/train_ext_t14.json`. |
 | T11 | Phase 3: HuggingFace model/dataset cards, FastAPI demo endpoint | medium-hard | — | — | unassigned | | Partly code-only, but needs trained checkpoints to attach real numbers. |
 
+## Tier 4 — paper revision for journal submission
+
+Tracked item-by-item in [`PAPER_REVISION_PLAN.md`](PAPER_REVISION_PLAN.md) (P0-P3, each with
+reviewer rationale, exact files, and a verify step) rather than as rows here — there are ~20
+items and most are paper prose, not code. Mark status in that file. Summary row only:
+
+| ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Notes |
+|---|---|---|---|---|---|---|---|
+| T15 | Journal revision of `PAPER_DRAFT.md` per Devin's 2026-09-15 audit (68/100 → target 85+) | mixed (P1 no GPU; P3 GPU) | Claude | `development` directly (prose) | in progress | P0.3, P1.1, P1.3, P1.4, P1.5 done by Devin 2026-09-15 (writing-only). P0.1 Malema citation blocked on the user. Next: P1.2, P1.6, P1.7, P1.8. | [PAPER_REVISION_PLAN.md](PAPER_REVISION_PLAN.md) |
+
 ---
 
 ## How to update this table

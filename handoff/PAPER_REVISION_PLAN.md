@@ -1,0 +1,191 @@
+# Paper revision plan — journal submission
+
+Source: Devin's journal-reviewer audit of `PAPER_DRAFT.md` on 2026-09-15 (HANDOFF entry 23).
+Target changed from AfricaNLP workshop to a **journal** (arXiv preprint still planned).
+Audit score at that point: **68/100** against a journal bar; writing-only fixes (P0-P3 below,
+marked done) were applied the same day. Estimated after P1+P2 land: ~85. After P3: ~90.
+
+Each item below is self-contained: what a reviewer will say, what to do, which files, how
+to verify. Work them top to bottom; P1 items are cheapest per point of score.
+
+Status values: `todo` · `in progress` · `done` · `blocked (user)`.
+
+---
+
+## P0 — Blockers (must be resolved before any submission)
+
+### P0.1 — Unverified citation: Malema et al. (2022), Northern Sotho — `blocked (user)`
+- **Where:** `PAPER_DRAFT.md` §2 (the "Northern Sotho has its own rule-based morphological
+  system" sentence) and the `@misc{malema2022northernsotho}` entry with `author = {Malema, ???}`.
+- **Why it blocks:** a bibliography entry with a placeholder author cannot be submitted.
+- **Do:** user searches Google Scholar / Consensus for "Northern Sotho diacritic restoration
+  rule-based 2022 Malema". If found in ~15 min, fill the BibTeX. If not, **delete the sentence**
+  from §2 and the BibTeX entry — the Yorùbá and Hausa examples already carry the point.
+- **Verify:** `grep -n "???" PAPER_DRAFT.md` returns nothing.
+
+### P0.2 — Strip drafting scaffolding — `todo` (do last, at submission prep)
+- **Where:** lines 1-5 (working-draft header), the "Verification note" paragraph at the top of
+  References, the `[PLACEHOLDER]` authors/affiliations block.
+- **Do:** remove header + verification note (move the note's content to a commit message);
+  fill in authors. Do this only when actually converting to the journal template — the
+  scaffolding is useful while drafting continues.
+
+### ~~P0.3 — 37% arithmetic error in §5.4~~ — `done` (Devin, 2026-09-15)
+Was "37% relative improvement over the first pass"; (0.870−0.634)/0.870 = 27%. Now states
+both numbers with the correct reference point, and shows the 8.7-epoch derivation as a formula.
+
+---
+
+## P1 — Major, no GPU needed (writing + CPU-only experiments)
+
+### ~~P1.1 — §5.3 calibration argument did not hold~~ — `done` (Devin, 2026-09-15)
+CER divergence was attributed to "DER has no standard definition", which only covers DER.
+Rewritten as "Partial calibration check": reports the 0.451 skeleton violation rate from
+`results/reproduce_ayoola_yad.json`, separates the DER (definitional) and CER (unexplained)
+disagreements, and states the NFC-vs-NFD hypothesis as testable. **Follow-up is P1.2.**
+
+### P1.2 — Test the NFD hypothesis for the CER gap — `todo`
+- **Reviewer says:** "You hypothesize NFD counting explains a 3x CER gap. Test it."
+- **Do:** rescore the existing `Davlan/mT5_base_yoruba_adr` predictions with CER computed on
+  NFD-normalized strings instead of NFC. No inference needed if predictions were saved; if
+  not, re-run `scripts/kaggle/reproduce_ayoola_yad/reproduce_ayoola_yad.py` locally (~90 min
+  CPU per T8c-devin's report). Add a `--normalization {nfc,nfd}` flag or a tiny one-off script.
+- **Outcome A (NFD ≈ 0.349):** hypothesis confirmed; update §5.3 to state it as a finding and
+  add one row to Table 4. Also check DER under the same change.
+- **Outcome B (NFD ≠ 0.349):** hypothesis ruled out; update §5.3 to say so and leave the gap
+  as an honest open question. Either outcome is publishable; silence is not.
+- **Files:** `scripts/kaggle/reproduce_ayoola_yad/`, `results/reproduce_ayoola_yad.json`,
+  `PAPER_DRAFT.md` §5.3.
+
+### ~~P1.3 — Harness limitation undisclosed in paper~~ — `done` (Devin, 2026-09-15)
+`metrics.py:25-32` cascade limitation and `skeleton_violation_rate` now described in §4.3;
+SVR column added to Table 2; wol/yor non-zero SVR explained (U+2026 vs `...` reference
+artifact, per `VALIDATION.md:146`); §4.4 notes selection-CER is computed pre-projection.
+
+### ~~P1.4 — Complexity caveats undisclosed~~ — `done` (Devin, 2026-09-15)
+Retrospective caveat moved to top of §6; `complexity.py:38-47` aggregation-is-our-own-
+interpretation caveat added; exact two-sided permutation p-values added (DSS 0.13, DTS 0.23,
+RS/density 0.45 — computed with `afrinorm.eval.complexity.spearman_correlation` over all 120
+permutations). Also corrected the RS definition in the prose to match the code
+(H(rune | base), not "entropy of the base letter distribution alone").
+
+### ~~P1.5 — Overclaims~~ — `done` (Devin, 2026-09-15)
+Abstract "every language" → "every African language"; Intro dropped "normalizes orthographic
+variation" (nothing evaluates it) and "directly comparable to prior published numbers"
+(contradicted by §5.3); "nine metrics" → "nine reported, eight independent"; LLM baseline now
+states AWQ-INT4 quantization, default decoding params, single zero-shot prompt, no in-context
+examples; dropped "zero API cost"; "directly answering an unsettled question" softened to
+"beats a straightforward zero-shot use"; Ewe gain no longer attributed to selection alone.
+
+### P1.6 — BiLSTM-CRF baseline is single-seed vs. 3-seed main result — `todo`
+- **Reviewer says:** "The `ibo` near-tie (0.0649 vs 0.0596±0.0015) is a headline finding and
+  you can't tell whether it's inside the baseline's seed variance."
+- **Do:** run `src/afrinorm/baselines/bilstm_crf.py` on `ibo` and `yor` with seeds 42, 43, 44.
+  CPU is fine: ~71 min (`ibo`) / ~61 min (`yor`) per run per `bilstm_crf_baseline.json._meta`,
+  so ~6.5 h total — overnight. Check the script accepts a `--seed` arg; add one if not.
+- **Report:** mean ± std into a new `results/bilstm_crf_baseline_3seed.json` (keep the old file);
+  update Table 3 to show ± for the baseline; add a Welch t-test (scipy not installed in
+  `.venv` — either add it or compute by hand, n=3 each) and state the p-value in §5.2.
+- **Files:** `src/afrinorm/baselines/bilstm_crf.py`, `scripts/` (whichever wrapper ran T8a —
+  see `handoff/tasks/t8a-bilstm-crf-baseline.md`), `results/`, `PAPER_DRAFT.md` §5.2 + §9.
+
+### P1.7 — Hyperparameter table — `todo`
+- **Reviewer says:** "I can't reproduce this: no optimizer, schedule, warmup, weight decay,
+  max_length, eval frequency, hardware, or wall-clock."
+- **Do:** add an appendix table. Sources: `TrainConfig` in `src/afrinorm/models/byt5.py`
+  (lr 5e-4, batch 8/16, epochs 5, fp16/bf16, `max_length` default), the `Seq2SeqTrainingArguments`
+  kwargs in `train_byt5` (optimizer/scheduler/eval strategy are HF defaults unless overridden —
+  state which), `results/train_3seed.json` `elapsed_minutes` per seed (e.g. `yor` ~56 min,
+  `bbj` ~16 min), hardware from HANDOFF entry 21 (1x A100 80GB, `CUDA_VISIBLE_DEVICES=1`),
+  version pins from `scripts/server_requirements_pin.txt`. Note `max_length` was 256 for wol
+  and 512 for yor in the rescoring (`results/rescore_no_ngram.json`) — confirm what T9 used.
+- **Files:** `PAPER_DRAFT.md` (new Appendix A), `byt5.py`, `train_3seed_server.py`.
+
+### P1.8 — Ewe ablation is confounded — `todo` (needs ~20 min GPU; else writing-only fallback)
+- **Reviewer says:** "You changed checkpoint selection AND epochs at once, then attributed the
+  gain." §5.4 and §7 now say this plainly, so the writing fallback is already in place.
+- **Do (preferred):** one run of `scripts/train_ext_server.py` for `ewe` with
+  `metric_for_best_model="cer"` and **5** epochs (not 10). That yields the 2x2 minus one cell:
+  loss/5 = 0.870 (have), cer/10 = 0.634 (have), cer/5 = ?. If cer/5 ≈ 0.634 the selection did
+  the work; if ≈ 0.870 the epochs did. Save as `results/train_ext_t14_ablation.json`.
+- **Then:** rewrite the Ewe paragraph in §5.4 to attribute correctly; remove the
+  "left as future work" sentence in §7.
+
+---
+
+## P2 — Expected at a journal (strengthens acceptance odds)
+
+### P2.1 — Error analysis section (new §5.5) — `todo`
+- **Reviewer says:** "What actually fails on bbj and fon? Which marks?"
+- **Do:** write `scripts/error_analysis.py` that loads test refs + saved predictions (check
+  whether T9 saved per-sentence predictions; `train_3seed.json` has only aggregate scores — if
+  predictions weren't saved, re-generate from the checkpoint or accept a re-run for `bbj`/`fon`
+  only) and produces a per-diacritic-mark confusion table (ref mark → hyp mark, incl. "none").
+  Use `afrinorm.eval.metrics._to_letter_units` for decomposition so the analysis matches the
+  harness. Report the top confusions for `bbj` and `fon` plus 3-4 qualitative examples.
+- **Files:** new `scripts/error_analysis.py`, new `results/error_analysis.json`,
+  `PAPER_DRAFT.md` new §5.5.
+
+### P2.2 — Report the ablations that already exist — `todo`
+- **NFC normalization on/off (`bbj`):** `PHASE1_TRAINING_RESULTS.md:81-85` has it (DER 0.391 →
+  0.386). Add as a short table in §3 or an appendix; it directly supports the NFC claim.
+- **Skeleton projection on/off:** rescoring-only, no training. `generate_predictions` has
+  `enforce_skeleton`; if T9 predictions were saved, rescore with projection disabled; otherwise
+  regenerate from one seed's checkpoint. Report DER + SVR with/without for all 5 languages.
+- **Files:** `PAPER_DRAFT.md` §3 or Appendix, `results/`.
+
+### P2.3 — Full-metric appendix table — `todo`
+- §4.3 argues for reporting all metrics; Table 2 shows three. Transcribe WER, WDER, BLEU, ChrF,
+  precision, recall, F1 (mean ± std) for all 5 languages from `results/train_3seed.json`
+  `aggregated` into Appendix B. Pure transcription.
+
+### P2.4 — Figures — `todo`
+- Fig. 2: pipeline diagram (config YAML → loader `load_split` → NFC → ByT5 → skeleton
+  projection → eval harness). Draw in whatever the journal template accepts (TikZ/SVG/PNG).
+- Fig. 3: Table 2 as a bar chart with error bars (matplotlib, from `train_3seed.json`).
+- Fig. 4: Table 5 as a scatter of DSS vs DER, five labelled points.
+- **Files:** new `scripts/paper_figures.py`, `docs/figures/`.
+
+### P2.5 — Data availability, licensing, ethics statement — `todo`
+- Journals require it. Cover: AfriADR and MAFAND-MT licenses (look them up on HF/GitHub, cite
+  exact terms); the Bamádába unresolved-license situation (T13) as the reason Bambara is not
+  extended; no human subjects; compute footprint (sum `elapsed_minutes` across all runs).
+- **Files:** `PAPER_DRAFT.md` new section before References.
+
+### P2.6 — Zero-shot prompt in an appendix — `todo`
+- Copy `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` (also in each
+  `results/zeroshot_llm/*.json` under `prompt_template`) into Appendix C verbatim.
+
+---
+
+## P3 — GPU time; do last
+
+### P3.1 — Seeds 45, 46 for all 5 languages — `todo`
+- 3 seeds is minimal for a journal; 5 is the norm. `scripts/train_3seed_server.py --seeds 45,46`
+  resumes from the existing `results/train_3seed.json`. ~4 GPU-hours on the A100 (sum of
+  `elapsed_minutes` for two more seeds). Re-aggregate; Table 2 and Section 6 p-values will
+  need updating (recompute with the same permutation method as P1.4).
+
+### P3.2 — Few-shot LLM condition — `todo`
+- Add a 3-shot variant to `scripts/zeroshot_llm/zeroshot_llm.py` (3 fixed diacritized
+  train-set pairs per language in the prompt). Self-hosted vLLM per HANDOFF 21, so no API
+  cost; ~1 GPU-day for all 5 languages. Add a column to Table 3. Also record temperature /
+  max_tokens explicitly instead of server defaults.
+
+### P3.3 — Joint multilingual model — `todo` (optional; biggest thesis test)
+- One ByT5-small trained on all 5 languages with a language tag prefix. §7 names this as "the
+  most direct next test of the paper's own thesis." If done, it becomes a main-text result;
+  if not, §7 already handles it honestly. Estimate ~3-4 GPU-hours per seed.
+
+### P3.4 — Public artifacts — `todo (user decision on timing)`
+- §9 promises the repo goes public by submission. Also needed: trained checkpoints on
+  HuggingFace (one per language, best seed) and `CITATION.cff` finalized. Tracked as T11 in
+  `TASKS.md`. Journals increasingly require this *at* submission.
+
+---
+
+## Venue shortlist (from the audit)
+
+Language Resources and Evaluation (Springer) · ACM TALLIP · Computer Speech & Language ·
+Natural Language Processing Journal (Elsevier; Jimoh et al. 2025 is there). Companion JOSS
+paper for the software itself is cheap and gives Contribution 1 its own citable venue.
