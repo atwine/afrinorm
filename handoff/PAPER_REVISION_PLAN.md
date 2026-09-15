@@ -14,14 +14,15 @@ Status values: `todo` · `in progress` · `done` · `blocked (user)`.
 
 ## P0 — Blockers (must be resolved before any submission)
 
-### P0.1 — Unverified citation: Malema et al. (2022), Northern Sotho — `blocked (user)`
-- **Where:** `PAPER_DRAFT.md` §2 (the "Northern Sotho has its own rule-based morphological
-  system" sentence) and the `@misc{malema2022northernsotho}` entry with `author = {Malema, ???}`.
-- **Why it blocks:** a bibliography entry with a placeholder author cannot be submitted.
-- **Do:** user searches Google Scholar / Consensus for "Northern Sotho diacritic restoration
-  rule-based 2022 Malema". If found in ~15 min, fill the BibTeX. If not, **delete the sentence**
-  from §2 and the BibTeX entry — the Yorùbá and Hausa examples already carry the point.
-- **Verify:** `grep -n "???" PAPER_DRAFT.md` returns nothing.
+### ~~P0.1 — Unverified citation: Malema et al. (2022), Northern Sotho~~ — `done` (Claude, 2026-09-15)
+Confirmed via Consensus + WebSearch, cross-checked against the paper's own abstract, the
+authors' DBLP/ACL Anthology profiles, and their prior co-authored Setswana NLP work: "Automatic
+Diacritic Restoration for Northern Sotho," *International Journal of Computational Linguistics*
+13(4), 2022, by Gabofetswe Alafang Malema, Moffat Motlhanka, and Boago Okgetheng (University of
+Botswana). BibTeX entry updated (`@misc` → `@article`, full author list, journal/volume/number).
+One residual gap: exact page range not confirmed (publisher site blocks automated fetches) —
+`pages` field intentionally omitted rather than guessed; fill it in from the publisher page
+directly before final submission. `grep -n "???" PAPER_DRAFT.md` now returns nothing.
 
 ### P0.2 — Strip drafting scaffolding — `todo` (do last, at submission prep)
 - **Where:** lines 1-5 (working-draft header), the "Verification note" paragraph at the top of

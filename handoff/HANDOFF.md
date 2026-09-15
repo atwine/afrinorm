@@ -9,6 +9,35 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (26) — Claude (Claude Code) — P0.1 resolved: Malema et al. (2022) citation confirmed
+
+**Branch:** `development`, direct commit (docs only, no code changes).
+
+**What changed:** the last P0 blocker in `handoff/PAPER_REVISION_PLAN.md` is closed. The
+Northern Sotho citation flagged `author = {Malema, ???}` since the citation-verification pass
+is now real: "Automatic Diacritic Restoration for Northern Sotho," *International Journal of
+Computational Linguistics* 13(4), 2022, authors Gabofetswe Alafang Malema, Moffat Motlhanka,
+Boago Okgetheng (University of Botswana, Dept. of Computer Science). Found via Consensus search
+on the paper's own abstract (which independently matches the rule-based,
+morphological-analyzer-plus-diacritic-dictionary description already in `PAPER_DRAFT.md` §2),
+then cross-checked the author list against DBLP, ACL Anthology author profiles, and the same
+three authors' prior co-authored Setswana POS-tagging work -- three independent points of
+agreement, not a single unverified source. Updated `PAPER_DRAFT.md`'s BibTeX entry (`@misc` ->
+`@article`, full author list, journal/volume/number) and its References "Verification note".
+
+**Known gap:** could not confirm the exact page range -- `cscjournals.org` blocks automated
+fetches (Cloudflare challenge, confirmed via both WebFetch and the browser tool). `pages` field
+is intentionally left out of the BibTeX rather than guessed. Whoever finalizes the reference
+list should open the publisher page directly in a browser and fill it in.
+
+**What's next:** P0 is now fully clear (P0.2, stripping drafting scaffolding, is explicitly
+"do last, at submission prep," not before). Remaining `todo` items are all P1-P3 (GPU time or
+new scripts) per entry (25) above.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+---
+
 ## 2026-09-15 (25) — Claude (Claude Code) — 4 quick-win items from PAPER_REVISION_PLAN.md: appendices A/B/C/D
 
 **Branch:** `development`, direct commit (docs only, no code changes).

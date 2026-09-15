@@ -628,11 +628,17 @@ release-blocking task separate from this submission.
 ## References
 
 **Verification note**: every entry below was checked against a real search result (title,
-authors, venue) before inclusion — none were reconstructed from memory. One citation used
-in-text, Malema et al. (2022) on Northern Sotho, could **not** be independently verified after
-two targeted searches and is flagged rather than guessed at; it needs the user's own
-Google Scholar or Consensus.app lookup before submission, or removal from Section 2 if it
-cannot be confirmed.
+authors, venue) before inclusion — none were reconstructed from memory. Malema et al. (2022) on
+Northern Sotho, previously flagged here as unverified, is now confirmed: "Automatic Diacritic
+Restoration for Northern Sotho," *International Journal of Computational Linguistics* 13(4),
+2022, by Gabofetswe Alafang Malema, Moffat Motlhanka, and Boago Okgetheng (all University of
+Botswana, Dept. of Computer Science) — cross-checked against the paper's own abstract (which
+independently matches the rule-based, morphological-analyzer-plus-diacritic-dictionary
+description already in Section 2), the authors' DBLP and ACL Anthology profiles, and their prior
+co-authored Setswana NLP work. One residual gap: the exact page range could not be confirmed
+because the publisher's site (cscjournals.org) blocks automated access; the BibTeX entry omits
+`pages` rather than guess it, and it should be filled in from the publisher page directly before
+final submission.
 
 ```bibtex
 @article{abubakar2024hausa,
@@ -681,10 +687,13 @@ cannot be confirmed.
   year    = {2025}
 }
 
-@misc{malema2022northernsotho,
-  author = {Malema, ???},
-  title  = {[UNVERIFIED -- title, full author list, and venue not confirmed; do not cite until checked directly against Google Scholar or Consensus.app]},
-  year   = {2022}
+@article{malema2022northernsotho,
+  author  = {Malema, Gabofetswe Alafang and Motlhanka, Moffat and Okgetheng, Boago},
+  title   = {Automatic Diacritic Restoration for Northern Sotho},
+  journal = {International Journal of Computational Linguistics (IJCL)},
+  volume  = {13},
+  number  = {4},
+  year    = {2022}
 }
 
 @misc{malik2026koshur,
