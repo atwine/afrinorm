@@ -74,10 +74,10 @@ these in turn, and Section 7 discusses what the results do and do not establish.
 
 A benchmark for this task already exists. AfriADR, part of Masakhane's AfroBench evaluation
 suite, covers five languages and is built by stripping diacritics from the existing MAFAND-MT
-news-translation corpus (Adelani et al., 2022; Ojo et al., 2025). Its purpose is to score how well large
-language models happen to perform at this task, not to provide a deployable restoration tool,
-and it stops at five languages. We build directly on this benchmark rather than duplicating it:
-all five-language results in this paper are reported against it, and we extend past it in
+news-translation corpus (Adelani et al., 2022; Ojo et al., 2025). Its purpose is to score how well
+large language models happen to perform at this task, not to provide a deployable restoration
+tool, and it stops at five languages. We build directly on this benchmark rather than duplicating
+it: all five-language results in this paper are reported against it, and we extend past it in
 Section 5.4 rather than proposing a competing one. Masakhane's own methodology is explicitly
 participatory, built on inviting outside contributors rather than gatekeeping a shared resource
 (Nekoto et al., 2020), and a stakeholder study of the wider African NLP ecosystem recommends
@@ -89,8 +89,8 @@ Every deployable restoration system that does exist, by contrast, is single-lang
 bespoke. Yorùbá alone has at least four independently engineered systems sharing no codebase: a
 2018 sequence-to-sequence baseline (Orife, 2018) and its 2024 successor, YAD (Olawole et al.,
 2024), built on the same Niger-Volta-LTI lineage; an LSTM-plus-syllable model (Ogheneruemu et
-al., 2023); and a 2026
-systematic comparison against GPT-5.2 and Gemini 3.1 Pro (Ayoola & Olukanmi, 2026). Northern
+al., 2023); and a 2026 systematic comparison against GPT-5.2 and Gemini 3.1 Pro (Ayoola &
+Olukanmi, 2026). Northern
 Sotho has its own rule-based morphological system, architecturally unrelated to any of the
 Yorùbá work (Malema et al., 2022). Hausa has its own diacritic-aware ASR pipeline (Abubakar et
 al., 2024). None of these systems share a training harness, an evaluation protocol, or code
@@ -107,8 +107,7 @@ words, and massively multilingual models perform worse than a targeted byte-leve
 these data constraints. Most directly relevant, the most recent published diacritizer in this
 space, Malik et al.'s (2026) Koshur Diacritizer for Kashmiri, is exactly this recipe —
 byte-level ByT5, released as model, dataset, and code — applied once more to one more unrelated
-language,
-independently and from scratch, with no shared package resulting. The pattern across all three
+language, independently and from scratch, with no shared package resulting. The pattern across all three
 results is consistent: the architecture generalizes across unrelated scripts and data budgets
 every time it has been tried, but each application has been a one-off.
 
@@ -509,8 +508,7 @@ request: Table 1 and Table 2 correspond directly to `results/train_3seed.json`, 
 source (`pip install -e .`) as of this writing; a PyPI release (`pip install afrinorm`) and
 HuggingFace model and dataset cards for each trained checkpoint are planned but not yet
 published. Citation guidance, including a machine-readable `CITATION.cff` file, is tracked as a
-release-blocking task separate from this
-submission.
+release-blocking task separate from this submission.
 
 ---
 
