@@ -5,7 +5,24 @@ This file holds real prose; `PAPER_OUTLINE.md` stays as the structural map and s
 reference. Placeholder sections are marked `[TODO]`.
 
 [TODO] Title
-[TODO] Abstract
+
+## Abstract
+
+Most African-language digital text is written without the diacritics that carry its meaning,
+and every language that has addressed this so far has done so with a one-off, bespoke system:
+Yorùbá alone has at least four independently engineered restoration systems sharing no code
+with one another. We argue the underlying problem is fragmentation, not technical difficulty,
+and present AfriNorm, a reusable, config-driven package that restores diacritics for any
+language given a small configuration and an aligned corpus, rather than a new codebase per
+language. We report multi-seed results on all five languages of the AfriADR benchmark, with
+final diacritic error rates ranging from 0.060 (Igbo) to 0.389 (Ghomálá'), and extend the
+pipeline to a sixth language, Ewe, improving its diacritic error rate from 1.0 to 0.634 through
+the same checkpoint-selection mechanism used for the core benchmark. We apply a published
+complexity framework to explain, rather than merely report, the observed difficulty ranking,
+and describe as a data-availability finding, not a pipeline defect, why two further candidate
+languages did not extend: their available text is already almost entirely undiacritized in
+real-world use. Code, configurations, and every result reported here are released as versioned,
+reproducible artifacts.
 
 ---
 
