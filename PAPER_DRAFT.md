@@ -675,7 +675,9 @@ language and per paper.
 
 ---
 
-## 9. Reproducibility and Availability
+## 9. Reproducibility, Data Availability, and Ethics
+
+### 9.1 Data and code availability
 
 AfriNorm is developed at `github.com/atwine/afrinorm`. The repository is private at the time of
 writing and will be made public no later than submission. Every result reported in this paper
@@ -688,6 +690,55 @@ source (`pip install -e .`) as of this writing; a PyPI release (`pip install afr
 HuggingFace model and dataset cards for each trained checkpoint are planned but not yet
 published. Citation guidance, including a machine-readable `CITATION.cff` file, is tracked as a
 release-blocking task separate from this submission.
+
+The five-language benchmark data are available from the AfriADR dataset repository
+(`huggingface.co/datasets/masakhane/AfriADR`). The Ewe, Bambara, and Twi language-extension
+experiments use MAFAND-MT data from `github.com/masakhane-io/lafand-mt`. AfriNorm does not
+redistribute either source corpus; its loaders retrieve or read the upstream data, and the
+repository records the derived scores and analysis artifacts needed to audit the claims in this
+paper.
+
+### 9.2 Licensing
+
+The AfriADR dataset card identifies the dataset licence as Apache-2.0. The MAFAND-MT repository
+states that its MT dataset is licensed under Creative Commons Attribution-NonCommercial 4.0
+International (CC BY-NC 4.0), while also warning that the French and English news texts from
+which translations were produced have source-specific licences. The same repository contains
+a top-level GPL-3.0 licence file but separately describes its Hugging Face-based implementation
+code as Apache-2.0; because it does not reconcile those statements, we do not infer that either
+software notice overrides the separately stated dataset terms. Users who redistribute or
+repurpose MAFAND-MT-derived material must therefore review both the stated dataset licence and
+any applicable source-text terms. AfriNorm's own code is licensed under Apache-2.0.
+
+Bamádába, a strongly diacritized Bambara dictionary source identified during the extension
+audit, was not incorporated into the released pipeline or any result reported here because its
+repository provides no explicit reuse licence. No suitable consistently diacritized Twi source
+was found. We report these as unresolved data-governance and data-availability constraints,
+respectively, rather than treating accessible text as automatically reusable.
+
+### 9.3 Ethics and community involvement
+
+This study used existing publicly released text datasets and did not recruit participants,
+interact with human subjects, or collect new private or sensitive personal data. No new human
+annotation was conducted for this study. The project materials record no institutional ethics
+review or approval; the authors will confirm with their institution and target journal before
+submission whether a formal exemption or determination is required. The work evaluates
+automatic restoration against corpus references; it does not evaluate how
+speakers judge acceptable variants or how the system performs on naturally occurring user
+text. Language-community members were not newly recruited to design or evaluate AfriNorm.
+Community review and speaker-led evaluation are therefore necessary before treating the system
+as validated for deployment, especially where multiple written variants may be legitimate.
+
+### 9.4 Compute footprint
+
+The committed artifacts that record elapsed time account for 17.3 GPU-hours: 8.8 hours for the
+final three-seed AfriADR runs on one A100 80GB GPU per run, 4.3 hours for the first MAFAND-MT
+extension runs on a Tesla T4, 0.7 hours for the improved Ewe run on an A100 80GB, and 3.5 hours
+for earlier partial Phase 1 training on a Tesla T4. The BiLSTM-CRF baseline records a further
+2.2 CPU-hours. These totals are a lower bound on development compute: complete timings were not
+recorded for all smoke tests, failed or out-of-memory attempts, rescoring jobs, the external
+checkpoint calibration run, or zero-shot LLM inference. Appendix A reports the per-language
+times for the final result.
 
 ---
 

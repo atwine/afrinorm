@@ -154,11 +154,15 @@ figure + caption; delete the blockquote text.
   fitted trendline (p-values 0.13-0.45 — a line would overstate).
 - **Files:** new `scripts/paper_figures.py`, `docs/figures/`.
 
-### P2.5 — Data availability, licensing, ethics statement — `todo`
-- Journals require it. Cover: AfriADR and MAFAND-MT licenses (look them up on HF/GitHub, cite
-  exact terms); the Bamádába unresolved-license situation (T13) as the reason Bambara is not
-  extended; no human subjects; compute footprint (sum `elapsed_minutes` across all runs).
-- **Files:** `PAPER_DRAFT.md` new section before References.
+### ~~P2.5 — Data availability, licensing, ethics statement~~ — `done` (Codex, 2026-09-15)
+Expanded Section 9 with separate data/code availability, licensing, ethics/community
+involvement, and compute-footprint subsections. Verified the current upstream terms rather than
+inferring them: AfriADR identifies Apache-2.0; MAFAND-MT identifies the dataset as CC BY-NC 4.0
+and notes source-specific terms for its French/English news texts. Its repository also contains
+unreconciled GPL-3.0 and Apache-2.0 software notices, which the paper reports without guessing
+their scope. The paper also records why unlicensed Bamádába data were excluded,
+states that no new participants or annotations were involved, discloses the absence of new
+community evaluation, and reports 17.3 recorded GPU-hours plus 2.2 CPU-hours as a lower bound.
 
 ### ~~P2.6 — Zero-shot prompt in an appendix~~ — `done` (Claude, 2026-09-15)
 Copied `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` verbatim into Appendix C.

@@ -68,7 +68,7 @@ items and most are paper prose, not code. Mark status in that file. Summary row 
 
 | ID | Task | Difficulty | Assigned to | Worktree / branch | Status | Report | Notes |
 |---|---|---|---|---|---|---|---|
-| T15 | Journal revision of `PAPER_DRAFT.md` per Devin's 2026-09-15 audit (68/100 → target 85+) | mixed (P1 no GPU; P3 GPU) | Claude | `development` directly (prose) | in progress | P0.3, P1.1, P1.3, P1.4, P1.5 done by Devin 2026-09-15 (writing-only). P0.1 Malema citation blocked on the user. Next: P1.2, P1.6, P1.7, P1.8. | [PAPER_REVISION_PLAN.md](PAPER_REVISION_PLAN.md) |
+| T15 | Journal revision of `PAPER_DRAFT.md` per Devin's 2026-09-15 audit (68/100 → target 85+) | mixed (P1 no GPU; P3 GPU) | Claude | `development` directly (prose) | in progress | P0.1/P0.3, P1.1/P1.3/P1.4/P1.5/P1.7, P2.3/P2.5/P2.6 done. P2.2 is half done (NFC ablation added; skeleton-projection ablation remains). P2.4 figure slots and drawing specs are scaffolded, but the figures are not generated. Next: P1.2, P1.6, P1.8, P2.4. P0.2 is intentionally deferred until submission preparation. | [PAPER_REVISION_PLAN.md](PAPER_REVISION_PLAN.md) |
 
 ---
 

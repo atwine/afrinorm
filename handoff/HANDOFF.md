@@ -9,6 +9,66 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (28) — Codex — P2.5 data, licensing, ethics, and compute statement completed
+
+**Branch:** `development`, uncommitted documentation changes; no code changes.
+
+**What changed:** expanded `PAPER_DRAFT.md` Section 9 into four explicit subsections covering
+data/code availability, licensing, ethics and community involvement, and compute. Upstream
+licences were checked against the current primary repositories: AfriADR declares Apache-2.0;
+MAFAND-MT declares its dataset CC BY-NC 4.0 and warns that underlying French/English news sources
+have differing terms. Its repository also contains a top-level GPL-3.0 licence while the README
+describes its Hugging Face-based code as Apache-2.0; the paper reports that unresolved software-
+licence scope rather than guessing which notice controls. The paper now
+also explains that Bamádába was excluded because no explicit reuse licence was found and that
+no suitable Twi source was identified.
+
+The ethics statement says exactly what this study did and did not do: it used existing public
+text, recruited no participants, collected no new private or sensitive data, conducted no new
+annotation, and did not perform new speaker or community evaluation. The repository records no
+institutional review or approval, so the manuscript flags formal exemption/determination as an
+author confirmation with the institution and eventual target journal. It identifies community
+review as necessary before deployment rather
+than implying that automatic benchmark scores establish acceptability to speakers.
+
+The compute statement sums every committed artifact with an explicit elapsed time: 17.3
+GPU-hours across final and development training runs, plus 2.2 CPU-hours for the BiLSTM-CRF.
+It labels this a lower bound because several smoke, failed/OOM, rescoring, calibration, and LLM
+inference runs lack complete timings. P2.5 is marked done in `PAPER_REVISION_PLAN.md`, and the
+T15 summary row is updated.
+
+**What's next:** P1.2 (NFD calibration test), P1.6 (matched-seed BiLSTM-CRF), P1.8 (Ewe
+ablation), and generation of the P2.4 figures. P0.2 remains intentionally deferred until
+submission preparation.
+
+**Open decisions / things to know:** the target journal has not yet been selected. Its exact
+wording and placement requirements for ethics, data, code, competing-interests, funding, and
+author-contribution statements must be checked when the venue is chosen. The section reports
+facts but does not claim that a journal or institution has formally determined the work exempt.
+
+---
+
+## 2026-09-15 (27) — Claude (Claude Code) — paper figure slots and reproducible drawing specs added
+
+**Branch:** `development`, commit `c6ea758` (docs only, no figures generated yet).
+
+**What changed:** `PAPER_DRAFT.md` now has five explicit figure placeholders with draft
+captions, drawing instructions, and the committed source data for each: the pipeline
+architecture (Figure 2), main three-seed results (Figure 3), optional baseline comparison
+(Figure 4), corpus diacritic coverage (Figure 5), and complexity-versus-DER scatter plots
+(Figure 6). `handoff/PAPER_REVISION_PLAN.md` now records exactly what remains to replace each
+placeholder with a reproducible figure. No result, interpretation, or source artifact changed.
+
+**What's next:** generate Figures 2, 3, 5, and 6 from the supplied specifications and data.
+Figure 4 is optional and is best finalized after P1.6 produces matched three-seed BiLSTM-CRF
+results. Other near-term journal tasks remain P1.2 (NFD calibration test), P1.8 (Ewe ablation),
+and P2.5 (data availability, licensing, ethics, and compute statement).
+
+**Open decisions / things to know:** the placeholders are planning scaffolds, not finished
+figures. Remove each placeholder block only when its real figure and final caption replace it.
+
+---
+
 ## 2026-09-15 (26) — Claude (Claude Code) — P0.1 resolved: Malema et al. (2022) citation confirmed
 
 **Branch:** `development`, direct commit (docs only, no code changes).
