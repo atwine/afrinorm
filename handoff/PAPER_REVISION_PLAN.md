@@ -89,17 +89,14 @@ examples; dropped "zero API cost"; "directly answering an unsettled question" so
 - **Files:** `src/afrinorm/baselines/bilstm_crf.py`, `scripts/` (whichever wrapper ran T8a —
   see `handoff/tasks/t8a-bilstm-crf-baseline.md`), `results/`, `PAPER_DRAFT.md` §5.2 + §9.
 
-### P1.7 — Hyperparameter table — `todo`
-- **Reviewer says:** "I can't reproduce this: no optimizer, schedule, warmup, weight decay,
-  max_length, eval frequency, hardware, or wall-clock."
-- **Do:** add an appendix table. Sources: `TrainConfig` in `src/afrinorm/models/byt5.py`
-  (lr 5e-4, batch 8/16, epochs 5, fp16/bf16, `max_length` default), the `Seq2SeqTrainingArguments`
-  kwargs in `train_byt5` (optimizer/scheduler/eval strategy are HF defaults unless overridden —
-  state which), `results/train_3seed.json` `elapsed_minutes` per seed (e.g. `yor` ~56 min,
-  `bbj` ~16 min), hardware from HANDOFF entry 21 (1x A100 80GB, `CUDA_VISIBLE_DEVICES=1`),
-  version pins from `scripts/server_requirements_pin.txt`. Note `max_length` was 256 for wol
-  and 512 for yor in the rescoring (`results/rescore_no_ngram.json`) — confirm what T9 used.
-- **Files:** `PAPER_DRAFT.md` (new Appendix A), `byt5.py`, `train_3seed_server.py`.
+### ~~P1.7 — Hyperparameter table~~ — `done` (Claude, 2026-09-15)
+Added as Appendix A: model, max_length (512, confirmed un-overridden for every T9 language --
+the 256/512 split only applies to `rescore_no_ngram.json`, a different run), epochs, batch size
+(8/8, confirmed via `train_3seed_server.py` defaults), LR, optimizer/schedule (HF
+`Seq2SeqTrainingArguments` defaults, confirmed un-overridden: `adamw_torch`, linear, no warmup,
+no weight decay), precision, seeds, hardware (2x A100 80GB per HANDOFF entry 21), version pins
+from `scripts/server_requirements_pin.txt`, and per-language wall-clock from
+`train_3seed.json`'s `elapsed_minutes` (`bbj` 15.7 min avg -- `yor` 56.3 min avg).
 
 ### P1.8 — Ewe ablation is confounded — `todo` (needs ~20 min GPU; else writing-only fallback)
 - **Reviewer says:** "You changed checkpoint selection AND epochs at once, then attributed the
@@ -126,18 +123,20 @@ examples; dropped "zero API cost"; "directly answering an unsettled question" so
 - **Files:** new `scripts/error_analysis.py`, new `results/error_analysis.json`,
   `PAPER_DRAFT.md` new §5.5.
 
-### P2.2 — Report the ablations that already exist — `todo`
-- **NFC normalization on/off (`bbj`):** `PHASE1_TRAINING_RESULTS.md:81-85` has it (DER 0.391 →
-  0.386). Add as a short table in §3 or an appendix; it directly supports the NFC claim.
-- **Skeleton projection on/off:** rescoring-only, no training. `generate_predictions` has
-  `enforce_skeleton`; if T9 predictions were saved, rescore with projection disabled; otherwise
-  regenerate from one seed's checkpoint. Report DER + SVR with/without for all 5 languages.
-- **Files:** `PAPER_DRAFT.md` §3 or Appendix, `results/`.
+### P2.2 — Report the ablations that already exist — `in progress` (NFC half done, Claude, 2026-09-15)
+- ~~**NFC normalization on/off (`bbj`):**~~ `done`. Added as Appendix D, referenced from a new
+  sentence in §3; flagged there as predating the multi-seed protocol so its absolute DER isn't
+  confused with Table 2's final `bbj` number.
+- **Skeleton projection on/off:** still `todo` — rescoring-only, no training. `generate_predictions`
+  has `enforce_skeleton`; if T9 predictions were saved, rescore with projection disabled;
+  otherwise regenerate from one seed's checkpoint. Report DER + SVR with/without for all 5
+  languages.
+- **Files:** `PAPER_DRAFT.md` Appendix D (done), `results/` (skeleton-projection half still open).
 
-### P2.3 — Full-metric appendix table — `todo`
-- §4.3 argues for reporting all metrics; Table 2 shows three. Transcribe WER, WDER, BLEU, ChrF,
-  precision, recall, F1 (mean ± std) for all 5 languages from `results/train_3seed.json`
-  `aggregated` into Appendix B. Pure transcription.
+### ~~P2.3 — Full-metric appendix table~~ — `done` (Claude, 2026-09-15)
+Added as Appendix B: WER, WDER, BLEU, ChrF, diacritic precision (mean ± std, 3-seed) for all 5
+languages, transcribed from `results/train_3seed.json`'s `aggregated` block. Recall omitted
+(exactly 1-DER, already in Table 2's DER column); DER/CER/F1/SVR were already in Table 2.
 
 ### P2.4 — Figures — `todo`
 - Fig. 2: pipeline diagram (config YAML → loader `load_split` → NFC → ByT5 → skeleton
@@ -152,9 +151,8 @@ examples; dropped "zero API cost"; "directly answering an unsettled question" so
   extended; no human subjects; compute footprint (sum `elapsed_minutes` across all runs).
 - **Files:** `PAPER_DRAFT.md` new section before References.
 
-### P2.6 — Zero-shot prompt in an appendix — `todo`
-- Copy `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` (also in each
-  `results/zeroshot_llm/*.json` under `prompt_template`) into Appendix C verbatim.
+### ~~P2.6 — Zero-shot prompt in an appendix~~ — `done` (Claude, 2026-09-15)
+Copied `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` verbatim into Appendix C.
 
 ---
 

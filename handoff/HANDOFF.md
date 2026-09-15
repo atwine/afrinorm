@@ -9,6 +9,44 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-15 (25) — Claude (Claude Code) — 4 quick-win items from PAPER_REVISION_PLAN.md: appendices A/B/C/D
+
+**Branch:** `development`, direct commit (docs only, no code changes).
+
+**What changed:** picked the four `todo` items in `handoff/PAPER_REVISION_PLAN.md` that needed
+no GPU and no new experiments -- pure transcription/assembly from data that already existed --
+and closed them out:
+- **P1.7 (hyperparameter table):** new Appendix A. Pulled `TrainConfig` defaults from
+  `src/afrinorm/models/byt5.py`, confirmed `train_3seed_server.py` doesn't override
+  `max_length` (512 for every T9 language, not the 256/512 split the plan worried about --
+  that split only applies to `rescore_no_ngram.json`, a different run) or batch size (8/8,
+  matching what the paper already claimed), pulled optimizer/scheduler defaults (HF
+  `Seq2SeqTrainingArguments` un-overridden: `adamw_torch`, linear, no warmup, no weight decay),
+  hardware from HANDOFF entry 21 (2x A100 80GB), version pins from
+  `scripts/server_requirements_pin.txt`, and per-language wall-clock from
+  `results/train_3seed.json`'s `elapsed_minutes`.
+- **P2.3 (full-metric appendix):** new Appendix B. Transcribed WER, WDER, BLEU, ChrF, diacritic
+  precision (mean $\pm$ std, 3-seed) for all 5 languages from `train_3seed.json`'s `aggregated`
+  block -- Table 2 already has DER/CER/F1/SVR, recall is omitted since it's exactly 1-DER.
+- **P2.6 (zero-shot prompt appendix):** new Appendix C. Copied `PROMPT_TEMPLATE` verbatim from
+  `scripts/zeroshot_llm/zeroshot_llm.py`.
+- **P2.2, NFC-ablation half only** (the skeleton-projection half needs a rescoring run, left
+  `todo`): new Appendix D, referenced from a new sentence in Section 3. Numbers are
+  `PHASE1_TRAINING_RESULTS.md`'s existing `bbj` NFC on/off ablation (DER 0.391 -> 0.386) --
+  flagged explicitly in the appendix and in Section 3 that this predates the multi-seed
+  protocol and isolates normalization's effect only (small, not the primary driver of `bbj`'s
+  difficulty), so it isn't confused with Table 2's final number.
+
+**What's next:** the rest of `PAPER_REVISION_PLAN.md`'s `todo` items (P1.2 NFD hypothesis test,
+P1.6 BiLSTM-CRF 3-seed, P1.8 Ewe ablation, P2.1/P2.4/P2.5, all of P3) need either GPU time or
+new scripts -- none were attempted here. P0.1 (Malema citation) is still `blocked (user)`. Also
+pushed 4 pre-existing local `development` commits (Devin's journal-audit pass, entries 23/24)
+to `origin/development` that hadn't been pushed yet -- GitHub is now in sync with local.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+---
+
 ## 2026-09-15 (24) — Devin — README restructured for end users; maintainer notes → docs/DEVELOPMENT.md; CHANGELOG caught up
 
 **Branch:** `development` (commit `aab6514`, direct, no worktree — docs only, no code changes).

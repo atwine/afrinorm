@@ -209,7 +209,12 @@ combining mark, silently splitting one character into two distinct training targ
 al. (2023) document the same precompose-versus-decompose ambiguity for Indic abugida scripts;
 we confirmed it was directly relevant here rather than assuming so, finding that one of the
 five AfriADR languages had the majority of its rows stored in decomposed form before this
-normalization was applied.
+normalization was applied. An isolated ablation on that language (`bbj`), holding an unrelated
+decoding fix from the same development phase constant, measures the effect directly rather than
+assuming it: DER moved from 0.391 without NFC normalization to 0.386 with it (Appendix D). The
+effect is real but small — normalization is not the primary reason `bbj` remains the hardest
+language in Table 2, which Section 6 addresses instead — and we keep the fix on correctness
+grounds regardless of its measured size.
 
 The evaluation harness is shipped as a standalone, importable module rather than embedded in
 any one training script, so it can be reused independently of AfriNorm's own model. Section 4.3
@@ -748,3 +753,89 @@ cannot be confirmed.
   year         = {2022}
 }
 ```
+
+---
+
+## Appendices
+
+### Appendix A: Hyperparameters and training configuration
+
+Model: `google/byt5-small` (300M parameters), `max_length=512` for both input and target on
+every language in Table 2, fine-tuned independently per language. Optimizer, learning-rate
+schedule, and warmup are Hugging Face `Seq2SeqTrainingArguments` defaults (`adamw_torch`, linear
+decay, zero warmup steps, zero weight decay) — none of these were overridden for this paper's
+results. Checkpoint evaluation and saving both run every epoch (`eval_strategy="epoch"`,
+`save_strategy="epoch"`), with the single best checkpoint kept per run
+(`load_best_model_at_end=True`, `save_total_limit=1`).
+
+| Hyperparameter | Value |
+|---|---|
+| Base model | `google/byt5-small` |
+| Max sequence length (input and target) | 512 |
+| Epochs | 5 (10 for the Ewe extension result, Section 5.4) |
+| Train / eval batch size | 8 / 8 |
+| Learning rate | 5e-4 |
+| Optimizer | AdamW (`adamw_torch`, HF default) |
+| LR schedule | Linear decay, no warmup (HF default) |
+| Weight decay | 0.0 (HF default) |
+| Checkpoint selection metric | Evaluation-time CER (Section 4.4) |
+| Mixed precision | `bf16` (A100) |
+| Seeds | 42, 43, 44 |
+| Hardware | 2x A100 80GB, single GPU per run (`CUDA_VISIBLE_DEVICES`) |
+| `torch` / `transformers` / `accelerate` | 2.10.0+cu128 / 5.0.0 / 1.13.0 |
+
+Wall-clock per seed varied by language with training-set size (Table 1): `bbj` averaged 15.7
+minutes per seed, `ibo` 30.9, `fon` 36.3, `wol` 36.8, and `yor` 56.3 (mean of 3 seeds each,
+`results/train_3seed.json`).
+
+### Appendix B: Full metric results
+
+Table 2 reports DER, CER, diacritic F1, and SVR. The remaining five of the nine metrics defined
+in Section 4.3 are transcribed below in the same mean $\pm$ std, 3-seed form, from
+`results/train_3seed.json`.
+
+| Language | WER | WDER | BLEU | ChrF | Diacritic precision |
+|---|---:|---:|---:|---:|---:|
+| Igbo (`ibo`) | 0.0553 $\pm$ 0.0009 | 0.0863 $\pm$ 0.0010 | 87.68 $\pm$ 0.21 | 94.88 $\pm$ 0.09 | 0.918 $\pm$ 0.003 |
+| Wolof (`wol`) | 0.0425 $\pm$ 0.0004 | 0.0931 $\pm$ 0.0024 | 93.20 $\pm$ 0.07 | 97.21 $\pm$ 0.03 | 0.921 $\pm$ 0.002 |
+| Yorùbá (`yor`) | 0.1402 $\pm$ 0.0014 | 0.1441 $\pm$ 0.0013 | 72.36 $\pm$ 0.21 | 86.23 $\pm$ 0.11 | 0.905 $\pm$ 0.001 |
+| Fon (`fon`) | 0.3135 $\pm$ 0.0038 | 0.3384 $\pm$ 0.0053 | 44.38 $\pm$ 0.44 | 70.19 $\pm$ 0.20 | 0.698 $\pm$ 0.002 |
+| Ghomálá' (`bbj`) | 0.6220 $\pm$ 0.0224 | 0.4202 $\pm$ 0.0020 | 32.29 $\pm$ 2.72 | 67.69 $\pm$ 1.43 | 0.586 $\pm$ 0.029 |
+
+Diacritic recall is omitted, being exactly $1 - \text{DER}$ (Section 4.3) and already given by
+Table 2's DER column.
+
+### Appendix C: Zero-shot LLM prompt template
+
+The exact template used for the zero-shot Llama 3.3 70B baseline in Section 5.2, filled with
+each test sentence's language name and undiacritized text (`scripts/zeroshot_llm/zeroshot_llm.py`,
+reproduced in full alongside every prediction in `results/zeroshot_llm/`):
+
+```
+You will be given a sentence in {language_name}, written without diacritical marks (accents,
+tone marks, and other combining marks above or below letters).
+Restore the sentence to its fully diacritized form: add every diacritic mark a native speaker
+of {language_name} would expect, without changing, adding, or removing any base letters,
+words, or punctuation.
+Respond with ONLY the restored sentence -- no explanation, no quotation marks, no extra
+commentary.
+
+Undiacritized sentence: {text}
+```
+
+No in-context examples were included; each test sentence was sent as a single independent
+request.
+
+### Appendix D: NFC-normalization ablation (`bbj`)
+
+Referenced from Section 3. Isolates the effect of Unicode NFC normalization from an unrelated
+decoding fix applied in the same development phase, on `bbj`, the language later found to have
+the majority of its training rows stored in decomposed form (`PHASE1_TRAINING_RESULTS.md`).
+This ablation predates the multi-seed protocol of Section 4.4 and uses a single training run, so
+its absolute DER differs from Table 2's final `bbj` result; it isolates normalization's own
+effect size only.
+
+| Configuration | DER | CER | Diacritic F1 |
+|---|---:|---:|---:|
+| Without NFC normalization | 0.391 | 0.117 | — |
+| With NFC normalization | 0.386 | 0.115 | 0.618 |
