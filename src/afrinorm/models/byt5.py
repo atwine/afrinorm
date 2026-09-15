@@ -65,8 +65,33 @@ def load_model_and_tokenizer(
     `sentencepiece` package).
     """
     tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=use_fast)
+    _cache_all_special_ids(tokenizer)
     model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
     return model, tokenizer
+
+
+def _cache_all_special_ids(tokenizer: PreTrainedTokenizerBase) -> None:
+    """Work around a real upstream perf bug (confirmed against
+    `transformers==5.0.0`'s slow/non-Rust tokenizer path, which is what ByT5
+    always uses -- `AutoTokenizer.is_fast` is False for it even with
+    `use_fast=True`, no fast implementation exists).
+
+    `convert_ids_to_tokens` checks `self.all_special_ids` INSIDE its per-token
+    loop (once per byte position, so up to `max_length` times per example),
+    and `all_special_ids` / `added_tokens_encoder` rebuild and sort the
+    *entire* added-tokens dict from scratch on every access -- never cached.
+    Every `batch_decode(..., skip_special_tokens=True)` call in this file
+    goes through this path. Over a real eval set (thousands of examples,
+    sequences up to `DEFAULT_MAX_LENGTH`=512 long) this is a genuine
+    multiplicative blowup: confirmed via `py-spy dump` showing the process
+    stuck for 20+ minutes with two identical stack traces, both inside
+    `added_tokens_encoder`, on a real GPU-server training run -- not merely
+    slow, effectively non-terminating within any practical budget. The set of
+    special ids is fixed once a tokenizer is loaded and never changes
+    afterward, so caching it is a pure optimization, not a behavior change.
+    """
+    special_ids = list(tokenizer.all_special_ids)
+    type(tokenizer).all_special_ids = property(lambda self: special_ids)
 
 
 def build_dataset(
