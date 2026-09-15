@@ -6,7 +6,50 @@ reference. Placeholder sections are marked `[TODO]`.
 
 [TODO] Title
 [TODO] Abstract
-[TODO] 1. Introduction
+
+---
+
+## 1. Introduction
+
+Many African languages are written with diacritics — tone marks, underdots, accents — that
+carry meaning rather than decorate it. In Yorùbá, "Sugbon sibesibe, Mama o gbagbo" and its
+correctly diacritized form, "Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́", are different sentences to a
+reader and to any downstream model, even though a keyboard without Yorùbá support produces only
+the first. The same problem holds for Hausa, where dropping diacritics collapses distinct
+homographs into one written form (Abubakar et al., 2024), and for the Igbo, Wolof, Fon, and
+Ghomálá' text this paper evaluates on directly. Because most keyboards and everyday typing
+habits favor the undiacritized form, the majority of African-language digital text in the wild
+is missing exactly the information that translation, search, sentiment analysis, and speech
+synthesis depend on downstream. This is not a minor inconvenience: missing diacritics
+measurably degrade every one of those tasks, which is why diacritic restoration keeps
+reappearing as a named prerequisite in reviews of African NLP rather than a solved side detail
+(Jimoh et al., 2025, name "diacritic dependency" as a persistent structural obstacle for
+Yorùbá NLP specifically).
+
+The deeper problem this paper addresses is fragmentation, not difficulty. Diacritic
+restoration is solved well enough at the level of any single language — the literature is full
+of working models, and Section 2 surveys several. What is missing is anyone treating it as
+shared infrastructure. Yorùbá alone illustrates the pattern starkly: at least four
+independently engineered restoration systems exist for it, sharing no codebase, training
+harness, or evaluation protocol with one another, despite targeting the identical task on the
+identical language. Every other language in this space has, at best, its own single bespoke
+system and, at worst, none. The architecture capable of unifying these efforts — a byte-level
+sequence-to-sequence model, requiring no per-language vocabulary — already has supporting
+evidence in the literature, as does a principled way to decide which languages are worth
+attempting first; Section 2 shows that neither has yet been applied as reusable infrastructure
+rather than a one-off result.
+
+This paper makes three contributions, each intended to stand independently of the others.
+First, a system contribution: an open, reusable, config-driven package that restores
+diacritics and normalizes orthographic variation for any language given a configuration and an
+aligned corpus, rather than a new codebase per language. Second, a coverage contribution: real,
+multi-seed benchmarked results on all five AfriADR languages, directly comparable to prior
+published numbers, together with an extension to a language past AfriADR's five and an honest
+account of why two further candidate languages did not extend. Third, a methodology
+contribution: a corpus-level complexity analysis applied to explain why restoration difficulty
+varies as much as it does across languages, reported with an explicit caveat about how it was
+actually run rather than how it was originally planned. Sections 3 through 6 present each of
+these in turn, and Section 7 discusses what the results do and do not establish.
 
 ---
 
