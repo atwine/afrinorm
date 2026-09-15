@@ -8,7 +8,78 @@ reference. Placeholder sections are marked `[TODO]`.
 [TODO] Abstract
 [TODO] 1. Introduction
 [TODO] 2. Related Work
-[TODO] 3. System Design
+
+---
+
+## 3. System Design
+
+AfriNorm treats diacritic restoration as a byte-level sequence-to-sequence task and fine-tunes
+ByT5-small (300M parameters) independently per language, with ByT5-base available as an
+ablation for higher-resource languages. Byte-level input and output, rather than a subword
+vocabulary, is the single architectural choice that makes the rest of this section possible.
+It requires no language-specific vocabulary or tokenizer: every script this benchmark covers,
+including combining diacritic marks, is representable as UTF-8 bytes with no out-of-vocabulary
+risk, so adding a language never requires extending or retraining a tokenizer. It performs well
+under exactly the data conditions this benchmark presents — a few thousand sentence pairs per
+language rather than billions of tokens — where massively multilingual subword models have been
+shown to underperform (Coto-Solano et al., 2025). It is also the architecture the most recent
+single-language systems in this space have converged on independently (Section 2), evidence
+that this is not an idiosyncratic choice for this benchmark alone.
+
+A language is added to AfriNorm through a small declarative configuration rather than new code.
+Figure 1 shows the configuration for Ghomálá' (`bbj`), one of the five AfriADR languages this
+paper reports on.
+
+```yaml
+language: ghomala
+iso_code: bbj
+script: latin_extended
+diacritic_inventory: ["̀", "́", "̂", "̈", "̌", "̣", "̧", "̩", "᷅", "᷆"]
+source_corpus: afriadr
+skeleton_preserving: true
+eval_metrics: [cer, wer, der, wder, bleu, chrf]
+```
+
+**Figure 1: A real, active language configuration (`configs/languages/bbj.yaml`).**
+
+The configuration declares a language's diacritic inventory, script, and which metrics apply;
+it does not implement anything. The corresponding data loader is the only place language- or
+corpus-specific code exists, and every loader exposes the identical two-argument interface,
+`load_split(language, split)`, returning aligned undiacritized-input and diacritized-target
+pairs. This interface is what lets the training and evaluation pipeline stay entirely
+language-agnostic: the same code trains and scores any language whose loader implements it,
+regardless of what corpus that loader draws from.
+
+We treat this claim as something to demonstrate, not assert. AfriADR's five languages come
+already paired by construction, since the benchmark itself is built by stripping diacritics
+from clean text. The three language-extension results in Section 5.4, by contrast, are sourced
+from MAFAND-MT, a translation corpus never designed for this task, and required a second loader
+that first strips diacritics from real text using the same base-letter/combining-mark
+decomposition the evaluation harness itself uses, then exposes the same `load_split` interface.
+Training and evaluation code required no changes to accommodate this second, structurally
+different data source — the only new code was the loader and the per-language configurations.
+We take this as direct empirical evidence for the paper's first contribution: a language is
+added by supplying a config and a corpus, not by writing a new training pipeline.
+
+Two further constraints are enforced in code rather than left as hoped-for model behavior,
+following a failure mode this literature has documented explicitly. At inference, output is
+constrained to a skeleton-preserving projection: the model's output is aligned to the input on
+base letters, and a diacritic mark is kept only where that alignment holds, so the model may add,
+remove, or change a diacritic mark but can never alter a base letter that was already correct.
+Malik et al. (2026) build the identical constraint into their Kashmiri system under the same
+name, after observing that an unconstrained byte-level model can otherwise silently corrupt
+words that were already correct. Before training, all text is normalized to Unicode's
+composed form (NFC): without this step, a visually identical character can be represented by two
+different byte sequences depending on whether it arrives precomposed or as a base letter plus a
+combining mark, silently splitting one character into two distinct training targets. Reasat et
+al. (2023) document the same precompose-versus-decompose ambiguity for Indic abugida scripts;
+we confirmed it was directly relevant here rather than assuming so, finding that one of the
+five AfriADR languages had the majority of its rows stored in decomposed form before this
+normalization was applied.
+
+The evaluation harness is shipped as a standalone, importable module rather than embedded in
+any one training script, so it can be reused independently of AfriNorm's own model. Section 4.3
+details the eight metrics it computes and the motivation for reporting all of them together.
 
 ---
 
