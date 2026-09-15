@@ -456,6 +456,23 @@ entirely.
 
 ---
 
-[TODO] 8. Conclusion
+## 8. Conclusion
+
+This paper set out to address fragmentation rather than difficulty in African-language
+diacritic restoration, and reported evidence for three contributions toward that end. The
+system contribution is demonstrated, not asserted: a second, structurally different data
+source integrated with no change to training or evaluation code. The coverage contribution is
+a full, multi-seed benchmark on all five AfriADR languages, an extension to a sixth language,
+and an honest account of two further languages that did not extend, reported as a real finding
+about data availability rather than omitted. The methodology contribution applies a published
+complexity framework to explain, not merely report, why restoration difficulty varies as much
+as it does across languages, with the retrospective nature of that analysis stated plainly
+rather than dressed up as a prediction it was not. Taken together, we take these results as
+evidence that the recipe underlying this line of work — byte-level sequence-to-sequence
+restoration — is ready to be treated as shared infrastructure rather than re-derived per
+language and per paper.
+
+---
+
 [TODO] 9. Reproducibility / Availability
 [TODO] References (BibTeX)
