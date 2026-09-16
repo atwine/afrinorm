@@ -9,6 +9,43 @@ agent needs to know before touching the repo (open decisions, things mid-flight,
 
 ---
 
+## 2026-09-16 (29) — Claude (Claude Code) — filed GitHub issues for every remaining PAPER_REVISION_PLAN.md item
+
+**Branch:** `development` (issue tracker only, no file changes to `PAPER_DRAFT.md` itself beyond
+adding issue links to `handoff/PAPER_REVISION_PLAN.md`).
+
+**What changed:** every remaining `todo`/`in progress` item in `handoff/PAPER_REVISION_PLAN.md`
+now has its own detailed GitHub issue, so the next work session can start directly from the
+tracker instead of re-reading the whole plan file:
+
+- [#16](https://github.com/atwine/afrinorm/issues/16) P0.2 — strip drafting scaffolding
+- [#17](https://github.com/atwine/afrinorm/issues/17) P1.2 — NFD-vs-NFC CER gap hypothesis test
+- [#18](https://github.com/atwine/afrinorm/issues/18) P1.6 — matched 3-seed BiLSTM-CRF (`ibo`/`yor`)
+- [#19](https://github.com/atwine/afrinorm/issues/19) P1.8 — Ewe ablation (selection vs. epochs)
+- [#20](https://github.com/atwine/afrinorm/issues/20) P2.1 — per-mark error analysis, new §5.5
+- [#21](https://github.com/atwine/afrinorm/issues/21) P2.2 remainder — skeleton-projection ablation
+- [#22](https://github.com/atwine/afrinorm/issues/22) P2.4 — generate the 5 scaffolded figures
+- [#23](https://github.com/atwine/afrinorm/issues/23) P3.1 — seeds 45/46 for all 5 languages
+- [#24](https://github.com/atwine/afrinorm/issues/24) P3.2 — 3-shot LLM condition
+- [#25](https://github.com/atwine/afrinorm/issues/25) P3.3 — joint multilingual model
+- [#26](https://github.com/atwine/afrinorm/issues/26) P3.4 — public artifacts at submission
+- [#27](https://github.com/atwine/afrinorm/issues/27) — target journal decision (was only a
+  "shortlist" note in the plan, not previously tracked as an actionable item)
+
+Each issue has Why/Scope/Files sections, exact file paths and commands where applicable, and
+cross-references to related open issues (#18 vs. #15's different BiLSTM-CRF scope; #26 vs. #14's
+broader polish scope). `handoff/PAPER_REVISION_PLAN.md` now links each item to its issue number.
+P0.1 and P0.3 (already `done`) and P2.3/P2.5/P2.6 (already `done`) were not filed, since there's
+nothing left to track for them.
+
+**What's next:** pick up from the issue tracker. Highest-value next items per the plan's own
+"P1 items are cheapest per point of score" ordering: #17 (P1.2), #18 (P1.6), #19 (P1.8) — all
+either CPU-only or a small amount of GPU time — before the larger P2/P3 GPU work.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+---
+
 ## 2026-09-15 (28) — Codex — P2.5 data, licensing, ethics, and compute statement completed
 
 **Branch:** `development`, uncommitted documentation changes; no code changes.

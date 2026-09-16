@@ -24,7 +24,7 @@ One residual gap: exact page range not confirmed (publisher site blocks automate
 `pages` field intentionally omitted rather than guessed; fill it in from the publisher page
 directly before final submission. `grep -n "???" PAPER_DRAFT.md` now returns nothing.
 
-### P0.2 — Strip drafting scaffolding — `todo` (do last, at submission prep)
+### P0.2 — Strip drafting scaffolding — `todo` (do last, at submission prep) — [Issue #16](https://github.com/atwine/afrinorm/issues/16)
 - **Where:** lines 1-5 (working-draft header), the "Verification note" paragraph at the top of
   References, the `[PLACEHOLDER]` authors/affiliations block.
 - **Do:** remove header + verification note (move the note's content to a commit message);
@@ -45,7 +45,7 @@ Rewritten as "Partial calibration check": reports the 0.451 skeleton violation r
 `results/reproduce_ayoola_yad.json`, separates the DER (definitional) and CER (unexplained)
 disagreements, and states the NFC-vs-NFD hypothesis as testable. **Follow-up is P1.2.**
 
-### P1.2 — Test the NFD hypothesis for the CER gap — `todo`
+### P1.2 — Test the NFD hypothesis for the CER gap — `todo` — [Issue #17](https://github.com/atwine/afrinorm/issues/17)
 - **Reviewer says:** "You hypothesize NFD counting explains a 3x CER gap. Test it."
 - **Do:** rescore the existing `Davlan/mT5_base_yoruba_adr` predictions with CER computed on
   NFD-normalized strings instead of NFC. No inference needed if predictions were saved; if
@@ -78,7 +78,7 @@ states AWQ-INT4 quantization, default decoding params, single zero-shot prompt, 
 examples; dropped "zero API cost"; "directly answering an unsettled question" softened to
 "beats a straightforward zero-shot use"; Ewe gain no longer attributed to selection alone.
 
-### P1.6 — BiLSTM-CRF baseline is single-seed vs. 3-seed main result — `todo`
+### P1.6 — BiLSTM-CRF baseline is single-seed vs. 3-seed main result — `todo` — [Issue #18](https://github.com/atwine/afrinorm/issues/18)
 - **Reviewer says:** "The `ibo` near-tie (0.0649 vs 0.0596±0.0015) is a headline finding and
   you can't tell whether it's inside the baseline's seed variance."
 - **Do:** run `src/afrinorm/baselines/bilstm_crf.py` on `ibo` and `yor` with seeds 42, 43, 44.
@@ -99,7 +99,7 @@ no weight decay), precision, seeds, hardware (2x A100 80GB per HANDOFF entry 21)
 from `scripts/server_requirements_pin.txt`, and per-language wall-clock from
 `train_3seed.json`'s `elapsed_minutes` (`bbj` 15.7 min avg -- `yor` 56.3 min avg).
 
-### P1.8 — Ewe ablation is confounded — `todo` (needs ~20 min GPU; else writing-only fallback)
+### P1.8 — Ewe ablation is confounded — `todo` (needs ~20 min GPU; else writing-only fallback) — [Issue #19](https://github.com/atwine/afrinorm/issues/19)
 - **Reviewer says:** "You changed checkpoint selection AND epochs at once, then attributed the
   gain." §5.4 and §7 now say this plainly, so the writing fallback is already in place.
 - **Do (preferred):** one run of `scripts/train_ext_server.py` for `ewe` with
@@ -113,7 +113,7 @@ from `scripts/server_requirements_pin.txt`, and per-language wall-clock from
 
 ## P2 — Expected at a journal (strengthens acceptance odds)
 
-### P2.1 — Error analysis section (new §5.5) — `todo`
+### P2.1 — Error analysis section (new §5.5) — `todo` — [Issue #20](https://github.com/atwine/afrinorm/issues/20)
 - **Reviewer says:** "What actually fails on bbj and fon? Which marks?"
 - **Do:** write `scripts/error_analysis.py` that loads test refs + saved predictions (check
   whether T9 saved per-sentence predictions; `train_3seed.json` has only aggregate scores — if
@@ -128,7 +128,7 @@ from `scripts/server_requirements_pin.txt`, and per-language wall-clock from
 - ~~**NFC normalization on/off (`bbj`):**~~ `done`. Added as Appendix D, referenced from a new
   sentence in §3; flagged there as predating the multi-seed protocol so its absolute DER isn't
   confused with Table 2's final `bbj` number.
-- **Skeleton projection on/off:** still `todo` — rescoring-only, no training. `generate_predictions`
+- **Skeleton projection on/off:** still `todo` ([Issue #21](https://github.com/atwine/afrinorm/issues/21)) — rescoring-only, no training. `generate_predictions`
   has `enforce_skeleton`; if T9 predictions were saved, rescore with projection disabled;
   otherwise regenerate from one seed's checkpoint. Report DER + SVR with/without for all 5
   languages.
@@ -139,7 +139,7 @@ Added as Appendix B: WER, WDER, BLEU, ChrF, diacritic precision (mean ± std, 3-
 languages, transcribed from `results/train_3seed.json`'s `aggregated` block. Recall omitted
 (exactly 1-DER, already in Table 2's DER column); DER/CER/F1/SVR were already in Table 2.
 
-### P2.4 — Figures — `todo` (placeholders scaffolded in `PAPER_DRAFT.md`, 2026-09-15)
+### P2.4 — Figures — `todo` (placeholders scaffolded in `PAPER_DRAFT.md`, 2026-09-15) — [Issue #22](https://github.com/atwine/afrinorm/issues/22)
 Six figure slots now exist as `[FIGURE PLACEHOLDER — Figure N]` blockquotes in the draft, each
 with a drawing spec, data source, and caption draft. Replace each blockquote with the real
 figure + caption; delete the blockquote text.
@@ -171,31 +171,31 @@ Copied `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` verbatim in
 
 ## P3 — GPU time; do last
 
-### P3.1 — Seeds 45, 46 for all 5 languages — `todo`
+### P3.1 — Seeds 45, 46 for all 5 languages — `todo` — [Issue #23](https://github.com/atwine/afrinorm/issues/23)
 - 3 seeds is minimal for a journal; 5 is the norm. `scripts/train_3seed_server.py --seeds 45,46`
   resumes from the existing `results/train_3seed.json`. ~4 GPU-hours on the A100 (sum of
   `elapsed_minutes` for two more seeds). Re-aggregate; Table 2 and Section 6 p-values will
   need updating (recompute with the same permutation method as P1.4).
 
-### P3.2 — Few-shot LLM condition — `todo`
+### P3.2 — Few-shot LLM condition — `todo` — [Issue #24](https://github.com/atwine/afrinorm/issues/24)
 - Add a 3-shot variant to `scripts/zeroshot_llm/zeroshot_llm.py` (3 fixed diacritized
   train-set pairs per language in the prompt). Self-hosted vLLM per HANDOFF 21, so no API
   cost; ~1 GPU-day for all 5 languages. Add a column to Table 3. Also record temperature /
   max_tokens explicitly instead of server defaults.
 
-### P3.3 — Joint multilingual model — `todo` (optional; biggest thesis test)
+### P3.3 — Joint multilingual model — `todo` (optional; biggest thesis test) — [Issue #25](https://github.com/atwine/afrinorm/issues/25)
 - One ByT5-small trained on all 5 languages with a language tag prefix. §7 names this as "the
   most direct next test of the paper's own thesis." If done, it becomes a main-text result;
   if not, §7 already handles it honestly. Estimate ~3-4 GPU-hours per seed.
 
-### P3.4 — Public artifacts — `todo (user decision on timing)`
+### P3.4 — Public artifacts — `todo (user decision on timing)` — [Issue #26](https://github.com/atwine/afrinorm/issues/26)
 - §9 promises the repo goes public by submission. Also needed: trained checkpoints on
   HuggingFace (one per language, best seed) and `CITATION.cff` finalized. Tracked as T11 in
   `TASKS.md`. Journals increasingly require this *at* submission.
 
 ---
 
-## Venue shortlist (from the audit)
+## Venue shortlist (from the audit) — [Issue #27](https://github.com/atwine/afrinorm/issues/27)
 
 Language Resources and Evaluation (Springer) · ACM TALLIP · Computer Speech & Language ·
 Natural Language Processing Journal (Elsevier; Jimoh et al. 2025 is there). Companion JOSS
