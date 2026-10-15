@@ -13,6 +13,39 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-15 (31) — Claude (Claude Code) — security scanners set up and run once; nothing pushed
+
+**Branch:** `development`, direct commit. The user asked for the scans but **no push** yet.
+
+**What changed:** ran the `security-scans` skill. Added `.pre-commit-config.yaml` (gitleaks on
+every commit, hook installed) and `.github/workflows/security-scans.yml` (gitleaks over full
+history, pip-audit, Semgrep on every push; npm job dropped, no JavaScript). Since CI cannot run
+without a push, every scanner was run locally instead:
+- gitleaks: current files and the whole history across all branches are clean. The hook
+  refused a test commit carrying a fake GitHub token.
+- Semgrep (same Docker image as CI): one false alarm in `src/afrinorm/data/mafand_mt.py`
+  (`urlretrieve` with a URL built from a fixed host plus allowlisted values), suppressed with
+  `# nosemgrep` and a reason. Now exits 0 with `--error`.
+- pip-audit: 49 holes in `requirements-kaggle.txt` (old minimum pins, never what actually ran),
+  7 distinct holes in `scripts/server_requirements_pin.txt` (torch 2.10, transformers 5.0,
+  accelerate 1.13). All serious ones need an attacker-supplied model or checkpoint; the project
+  only loads `google/byt5-small`, its own checkpoints and one Masakhane model. Real exposure is
+  `afrinorm restore --checkpoint <untrusted repo>` on transformers below 5.3.
+- Local `.venv` only (not tracked): upgraded urllib3, multidict and setuptools to their fixed
+  versions; `pip check` clean, 168 tests pass. accelerate 1.14.0 has no fix released yet.
+
+Full triage: `handoff/SECURITY_SCANS_2026-10-15.md`. `START_HERE.md` updated to match.
+
+**Waiting on the user (not decided here):** whether to upgrade the pinned torch/transformers
+(September showed newer versions break generation, so this needs GPU re-testing); how to stop
+the CI `python-deps` job failing on every push (the `+cu128` pins are not on PyPI, and the
+Kaggle pins carry 49 holes; options listed in the triage file); and the parked T13 worktree,
+where commits are now refused until its branch gets `.pre-commit-config.yaml`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (30) — Claude (Claude Code) — handoff snapshot: START_HERE.md, untracked review committed
 
 **Branch:** `development`, direct commits (docs plus one lint fix; no behaviour change).

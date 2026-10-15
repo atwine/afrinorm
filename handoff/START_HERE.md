@@ -56,12 +56,13 @@ Bambara and Twi did not extend because their MAFAND-MT text is 86% and 99.9% und
   `agent/codex/t11-bam-twi-better-data-source`. This is task T13 (a better Bambara/Twi data
   source), parked on purpose because the Bamádába source has no explicit reuse licence. Do not
   delete it or merge it without the user.
-- **Pushing is blocked until security scanners exist.** The user's global hook
-  (`~/.claude/hooks/security_scans_gate.py`) refuses `git push` until both
-  `.pre-commit-config.yaml` and `.github/workflows/security-scans.yml` are committed and the
-  pre-commit hook is installed. Neither file exists in this repo yet. Run the `security-scans`
-  skill first, or ask the user for a committed `.security-scans-optout`. Ask before pushing
-  either way.
+- **Security scanners are set up (2026-10-15), but nothing has been pushed.** gitleaks runs on
+  every commit; gitleaks, pip-audit and Semgrep run in CI on every push. The user asked for no
+  push yet, so `development` is several commits ahead of `origin`; ask before pushing. First
+  results and open decisions: `handoff/SECURITY_SCANS_2026-10-15.md`. Two things to know
+  before the first push: the CI `python-deps` job will fail as configured (see that file,
+  "Waiting on the user", item 2), and commits in the parked T13 worktree are now refused by the
+  shared pre-commit hook until its branch picks up `.pre-commit-config.yaml`.
 
 ## 4. Where things live
 
@@ -70,6 +71,7 @@ Bambara and Twi did not extend because their MAFAND-MT text is 86% and 99.9% und
 | `PAPER_DRAFT.md` | The paper: title, abstract, sections 1 to 9, references, appendices A to D, 5 figure placeholders | **The source of truth for the paper** |
 | `handoff/PAPER_REVISION_PLAN.md` | Prioritised revision items P0 to P3, each linked to a GitHub issue | Current plan |
 | `handoff/WRITING_REVIEW_2026-10-01.md` | 14 findings from an independent writing review, plus 3 questions for the user | Not yet triaged (see section 6) |
+| `handoff/SECURITY_SCANS_2026-10-15.md` | What the security scanners check, their first results, and 3 decisions for the user | Security baseline |
 | `handoff/HANDOFF.md` | Session-by-session log, newest entry first | History |
 | `handoff/TASKS.md` | Task board for Devin/Codex hand-offs (T1 to T15) | Task status |
 | `handoff/AGENT_PROTOCOL.md`, `handoff/TIER3_PROTOCOL.md` | Text to paste into Devin/Codex when handing them a task | Multi-agent rules |
@@ -128,7 +130,9 @@ One of its findings was re-checked and is **confirmed**:
 - **Extra wrinkle the review did not raise:** a DER of exactly 0.0 is surprising when 14% of
   Bambara test sentences do carry diacritics. Find out why (for example, whether Bambara's
   marked letters are combining marks the harness counts, or precomposed letters like `ɛ`/`ɔ`
-  it does not) before rewriting the sentence, so the fix states the real reason.
+  it does not) before rewriting the sentence, so the fix states the real reason. A lead: the
+  `strip_diacritics` docstring in `src/afrinorm/data/mafand_mt.py` says letters such as `ɛ`,
+  `ɔ`, `ɲ` and `ŋ` are treated as base letters and kept, so they never count toward DER.
 
 The other 13 items are unverified claims or reference-list gaps (for example, "the majority of
 African-language digital text" has no source, several BibTeX entries use "and others", Malema
@@ -146,7 +150,9 @@ The user decides the order. A reasonable proposal to put to them:
 3. Triage the other 13 review items: file issues for real ones, apply small factual fixes.
 4. Run the cheap experiments: #17 and #18 (CPU), #19 (about 20 min GPU).
 5. Generate the figures (#22).
-6. Before the first push: security-scans setup (section 3).
+6. Before the first push: settle the security decisions in
+   `handoff/SECURITY_SCANS_2026-10-15.md` (pin upgrades, the CI `python-deps` job), then ask
+   the user before pushing.
 
 ## 8. Rules for working in this repo
 
@@ -194,6 +200,8 @@ These come from the user's global instructions and from decisions made in past s
   Install with `scripts/server_requirements_pin.txt`; newer torch/transformers releases broke
   generation and checkpoint reloading in September.
 - Kaggle (T4, weekly quota) is the fallback only.
+- Every `git commit` runs gitleaks through pre-commit. If it refuses a commit, read the finding;
+  do not bypass it with `--no-verify`. A false alarm goes in `.gitleaksignore` with a reason.
 - Some JSON results files contain non-ASCII text. Open them with `encoding='utf-8'` or Windows
   will fail to decode them.
 
@@ -203,5 +211,6 @@ These come from the user's global instructions and from decisions made in past s
 2. `git status`, `git log --oneline -5`, `git log origin/development..development`.
 3. `gh issue list --state open`.
 4. Run the tests and lint (section 9).
-5. Read `handoff/PAPER_REVISION_PLAN.md` and `handoff/WRITING_REVIEW_2026-10-01.md`.
+5. Read `handoff/PAPER_REVISION_PLAN.md`, `handoff/WRITING_REVIEW_2026-10-01.md`, and the
+   "Waiting on the user" section of `handoff/SECURITY_SCANS_2026-10-15.md`.
 6. Ask the user which item to start with.
