@@ -2,7 +2,7 @@
 
 Snapshot taken 2026-10-15 by Claude (Claude Code). Read this file first in any new session. It
 tells you what the project is, where it stands, what is open, and the rules for working here.
-The full history lives in `handoff/HANDOFF.md` (31 entries, newest at the top); you do not need
+The full history lives in `handoff/HANDOFF.md` (newest entry at the top); you do not need
 to read all of it to start.
 
 Everything in this file was checked against the repository on the snapshot date, not recalled.
