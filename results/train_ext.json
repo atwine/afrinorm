@@ -1,7 +1,8 @@
 {
   "_meta": {
     "run_environment": "Kaggle T4 GPU (two pushes: ewe succeeded in the first push at batch_size=8; twi/bam hit CUDA OutOfMemoryError in that same push and were retried alone at batch_size=4, which succeeded)",
-    "note": "See PHASE1_TRAINING_RESULTS.md's 'Phase 2: first language-extension training run' section for the full write-up. Key finding: bam/twi test sets are 86%/99.9% already-undiacritized in the raw MAFAND-MT source text, so there was almost no diacritic-restoration signal to train on for those two languages -- not a pipeline failure. ewe (37% already-undiacritized, i.e. 63% carry real diacritics) shows genuine, if modest, improvement."
+    "note": "See PHASE1_TRAINING_RESULTS.md's 'Phase 2: first language-extension training run' section for the full write-up. Key finding: bam/twi test sets are 86%/99.9% already-undiacritized in the raw MAFAND-MT source text, so there was almost no diacritic-restoration signal to train on for those two languages -- not a pipeline failure. ewe (37% already-undiacritized, i.e. 63% carry real diacritics) shows genuine, if modest, improvement.",
+    "correction_2026_10_15": "fraction_test_examples_with_zero_diacritics is mislabelled: it is the fraction of test sentences whose stripped input equals the reference, not the fraction without diacritic marks. For bam the 14% that differ do so only through non-breaking spaces; the bam test split has no combining marks at all, so its DER of 0.0 is the harness's empty-denominator default, not a perfect score. The twi test split has a single marked letter. Correct coverage counts: results/mafand_diacritic_coverage.json (scripts/mafand_diacritic_coverage.py). The run's recorded scores above are unchanged."
   },
   "summary": {
     "ewe": {

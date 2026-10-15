@@ -1,0 +1,178 @@
+{
+  "_meta": {
+    "script": "scripts/mafand_diacritic_coverage.py",
+    "source": "https://raw.githubusercontent.com/masakhane-io/lafand-mt/main/data/json_files/<pair>/<split>.json, loaded via afrinorm.data.mafand_mt.load_split",
+    "definition": "A marked letter is a letter unit carrying at least one combining mark after NFD decomposition, exactly as DER counts it. Precomposed letters with no decomposition (e.g. ɛ, ɔ, ɲ, ŋ) are base letters, listed under non_ascii_base_letters."
+  },
+  "summary": {
+    "twi": {
+      "train": {
+        "n_sentences": 3337,
+        "n_sentences_with_marks": 103,
+        "fraction_sentences_with_marks": 0.03086604734791729,
+        "n_marked_letters": 118,
+        "marks": {
+          "COMBINING ACUTE ACCENT": 71,
+          "COMBINING TILDE": 45,
+          "COMBINING GRAVE ACCENT": 2
+        },
+        "n_sentences_input_differs_from_target": 103,
+        "n_sentences_differing_only_in_whitespace": 0,
+        "non_space_whitespace": {},
+        "non_ascii_base_letters": {
+          "ɛ": 18250,
+          "ɔ": 11575,
+          "ɑ": 1297,
+          "Ɔ": 465,
+          "Ɛ": 281,
+          "Ƹ": 54,
+          "ȼ": 11
+        }
+      },
+      "test": {
+        "n_sentences": 1500,
+        "n_sentences_with_marks": 1,
+        "fraction_sentences_with_marks": 0.0006666666666666666,
+        "n_marked_letters": 1,
+        "marks": {
+          "COMBINING ACUTE ACCENT": 1
+        },
+        "n_sentences_input_differs_from_target": 1,
+        "n_sentences_differing_only_in_whitespace": 0,
+        "non_space_whitespace": {},
+        "non_ascii_base_letters": {
+          "ɔ": 10774,
+          "ɛ": 9419,
+          "Ɔ": 5,
+          "Ɛ": 2
+        }
+      }
+    },
+    "bam": {
+      "train": {
+        "n_sentences": 3013,
+        "n_sentences_with_marks": 5,
+        "fraction_sentences_with_marks": 0.001659475605708596,
+        "n_marked_letters": 5,
+        "marks": {
+          "COMBINING ACUTE ACCENT": 5
+        },
+        "n_sentences_input_differs_from_target": 299,
+        "n_sentences_differing_only_in_whitespace": 294,
+        "non_space_whitespace": {
+          "U+00A0": 444
+        },
+        "non_ascii_base_letters": {
+          "ɛ": 15893,
+          "ɔ": 12668,
+          "ɲ": 2373,
+          "Ɛ": 422,
+          "Ɲ": 130,
+          "ŋ": 91,
+          "Ɔ": 32,
+          "Ŋ": 1
+        }
+      },
+      "test": {
+        "n_sentences": 1500,
+        "n_sentences_with_marks": 0,
+        "fraction_sentences_with_marks": 0.0,
+        "n_marked_letters": 0,
+        "marks": {},
+        "n_sentences_input_differs_from_target": 210,
+        "n_sentences_differing_only_in_whitespace": 210,
+        "non_space_whitespace": {
+          "U+00A0": 344
+        },
+        "non_ascii_base_letters": {
+          "ɛ": 8318,
+          "ɔ": 6684,
+          "ɲ": 1332,
+          "Ɛ": 196,
+          "Ɲ": 56,
+          "ŋ": 54,
+          "Ɔ": 28,
+          "ℇ": 8,
+          "Ŋ": 2
+        }
+      }
+    },
+    "ewe": {
+      "train": {
+        "n_sentences": 2026,
+        "n_sentences_with_marks": 1035,
+        "fraction_sentences_with_marks": 0.5108588351431392,
+        "n_marked_letters": 1555,
+        "marks": {
+          "COMBINING TILDE": 1123,
+          "COMBINING ACUTE ACCENT": 231,
+          "COMBINING GRAVE ACCENT": 179,
+          "COMBINING CIRCUMFLEX ACCENT": 15,
+          "COMBINING CARON": 5,
+          "COMBINING DIAERESIS": 2,
+          "COMBINING CEDILLA": 1
+        },
+        "n_sentences_input_differs_from_target": 1043,
+        "n_sentences_differing_only_in_whitespace": 8,
+        "non_space_whitespace": {
+          "U+00A0": 39
+        },
+        "non_ascii_base_letters": {
+          "ɔ": 5200,
+          "ɖ": 2470,
+          "ƒ": 1304,
+          "ŋ": 882,
+          "ʋ": 340,
+          "ɣ": 157,
+          "ɛ": 104,
+          "Ɖ": 34,
+          "Ʋ": 15,
+          "Ŋ": 11,
+          "Ƒ": 8,
+          "Ɣ": 6,
+          "ʊ": 5,
+          "ɑ": 5,
+          "ɩ": 4,
+          "Ɛ": 3,
+          "ɓ": 2
+        }
+      },
+      "test": {
+        "n_sentences": 1563,
+        "n_sentences_with_marks": 982,
+        "fraction_sentences_with_marks": 0.6282789507357646,
+        "n_marked_letters": 1650,
+        "marks": {
+          "COMBINING TILDE": 913,
+          "COMBINING ACUTE ACCENT": 465,
+          "COMBINING CIRCUMFLEX ACCENT": 124,
+          "COMBINING GRAVE ACCENT": 120,
+          "COMBINING DIAERESIS": 24,
+          "COMBINING CEDILLA": 4
+        },
+        "n_sentences_input_differs_from_target": 982,
+        "n_sentences_differing_only_in_whitespace": 0,
+        "non_space_whitespace": {},
+        "non_ascii_base_letters": {
+          "ɔ": 5508,
+          "ɖ": 2816,
+          "ƒ": 1909,
+          "ŋ": 719,
+          "ʋ": 442,
+          "ɣ": 140,
+          "ɛ": 100,
+          "Ƒ": 24,
+          "Ŋ": 17,
+          "Ɣ": 9,
+          "Ɖ": 5,
+          "ƴ": 3,
+          "ʊ": 2,
+          "ɑ": 2,
+          "ɩ": 1,
+          "Ɛ": 1,
+          "Ʋ": 1
+        }
+      }
+    }
+  }
+}

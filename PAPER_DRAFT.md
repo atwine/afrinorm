@@ -37,8 +37,8 @@ the same checkpoint-selection mechanism as the core benchmark together with a lo
 pre-justified training budget. We apply a published
 complexity framework to explain, rather than merely report, the observed difficulty ranking,
 and describe as a data-availability finding, not a pipeline defect, why two further candidate
-languages did not extend: their available text is already almost entirely undiacritized in
-real-world use. Code, configurations, and every result reported here are released as versioned,
+languages did not extend: the MAFAND-MT text available for them carries almost no diacritic
+marks. Code, configurations, and every result reported here are released as versioned,
 reproducible artifacts.
 
 ---
@@ -490,34 +490,38 @@ together, this single run cannot attribute the gain between checkpoint selection
 longer budget; isolating them is a one-run ablation left as future work (Section 7). The Ewe
 result is also a single seed, unlike Table 2, and should be read with that in mind.
 
-**Bambara and Twi.** Training on these two languages did not improve on the no-op baseline
-(DER remained at or near 1.0 for both). Investigating why surfaced a genuine data-availability
-finding rather than a pipeline defect: measuring what fraction of each language's real
-MAFAND-MT test text carries any diacritic mark at all shows 86.0% of Bambara examples and 99.9%
-of Twi examples are **already fully undiacritized** in this corpus — informal, real-world
-written text, unlike AfriADR's Masakhane-curated, always-fully-diacritized benchmark text. With
-almost no diacritic-bearing training signal in the source data, no amount of additional training
-can be expected to produce a meaningfully different result. We report this as a real finding
-about the field's actual data landscape — a corpus that is nominally diacritic-capable does not
-guarantee usable training signal — and return to it in Section 7 as direct evidence for this
-paper's central fragmentation argument: even a promising-looking existing resource can silently
-fail to deliver what a naive pipeline assumes of it, and auditing that assumption before
-training is itself a small, reusable contribution of this work.
+**Bambara and Twi.** Neither language produced a usable DER, and an audit of the test data
+explains why. The harness counts a diacritic only where a combining mark attaches to a base
+letter. Letters such as ɛ, ɔ, ɲ and ŋ are base letters in their own right, so they are neither
+stripped from the input nor scored. By this definition the Bambara test split contains no
+diacritic marks, and its training split contains five across 3,013 sentences. With no marked
+positions to score, DER is undefined; the harness reports it as 0.0 both before and after
+training. The stripped input still differs from the reference in 14% of Bambara test sentences,
+but only because non-breaking spaces become plain spaces. Twi is nearly as sparse. Its test
+split contains one marked letter across 1,500 sentences, so its DER of 1.0 before and after
+training records a single missed mark. Its training split contains 118 marked letters across
+3,337 sentences. Neither language therefore tests diacritic restoration on this corpus. We
+report this as a finding about the data available to the field: a corpus that is nominally
+diacritic-capable does not guarantee usable training signal. Section 7 returns to it as
+evidence for this paper's fragmentation argument, and auditing this assumption before training
+is itself a small, reusable contribution of this work.
 
 > **[FIGURE PLACEHOLDER — Figure 5: diacritic coverage by corpus]**
 > **What to draw:** A single bar chart — "fraction of test examples carrying at least one
 > diacritic mark" — with bars for all eight languages evaluated: the five AfriADR languages
 > (~1.0 by construction; showing this explicitly is the point — it exposes the benchmark's
-> synthetic assumption) plus `ewe`, `bam`, `twi` from MAFAND-MT. The `bam` (0.14) and `twi`
-> (0.001) bars against a row of 1.0s tells the whole Section 5.4 story in one image.
+> synthetic assumption) plus `ewe`, `bam`, `twi` from MAFAND-MT. The `bam` (0.0) and `twi`
+> (0.0007) bars against a row of 1.0s tells the whole Section 5.4 story in one image.
 > **Data:** AfriADR: always-diacritized by construction (Table 1 text). MAFAND-MT fractions:
-> `bam` 0.140 and `twi` 0.001 as stated above; recompute `ewe` (and re-derive `bam`/`twi` for
-> consistency) by applying `diacritic_marks_in_use` (`src/afrinorm/eval/metrics.py:141`) over
-> each language's MAFAND-MT test split via `afrinorm.data.mafand_mt.load_split`, so all three
-> bars come from one method.
+> `fraction_sentences_with_marks` for each test split in
+> `results/mafand_diacritic_coverage.json` (`ewe` 0.628, `bam` 0.0, `twi` 0.0007), written by
+> `scripts/mafand_diacritic_coverage.py` with the same letter-unit decomposition DER uses. Do
+> not use `fraction_test_examples_with_zero_diacritics` from `results/train_ext.json`: it
+> measures whether the stripped input equals the reference, which for `bam` differs only
+> through whitespace.
 > **Caption draft:** "Fraction of held-out examples containing at least one diacritic mark.
-> AfriADR is fully diacritized by construction; real MAFAND-MT text is mostly not — the data
-> finding behind the Bambara and Twi results."
+> AfriADR is fully diacritized by construction. The MAFAND-MT text for Bambara and Twi carries
+> almost no marks, the data finding behind the Bambara and Twi results."
 
 ---
 
@@ -626,7 +630,7 @@ Several limitations bound what the results in Section 5 and Section 6 establish.
 numbers are automatic-metric scores against a synthetic benchmark: AfriADR's undiacritized
 inputs are produced by mechanically stripping diacritics from already-clean text, not collected
 as naturally occurring undiacritized writing. Section 5.4's Bambara and Twi finding is direct
-evidence that real, informally written text can behave very differently from this synthetic
+evidence that real text not built for this task can behave very differently from this synthetic
 condition, and the AfriADR numbers in Section 5.1 have not been separately validated against
 real user text of that kind. Section 5.3 shows that DER itself has no single standardized
 definition across this literature; our numbers are internally consistent and calibrated against
@@ -685,7 +689,8 @@ is a committed, versioned artifact in that repository rather than a number avail
 request: Table 1 and Table 2 correspond directly to `results/train_3seed.json`, Table 3 to
 `results/bilstm_crf_baseline.json` and `results/zeroshot_llm/`, Table 4 to
 `results/reproduce_ayoola_yad.json`, the Ewe result in Section 5.4 to
-`results/train_ext_t14.json`, and Table 5 to `COMPLEXITY_PROFILE.md`. The package installs from
+`results/train_ext_t14.json`, the Bambara and Twi results there to `results/train_ext.json` and
+`results/mafand_diacritic_coverage.json`, and Table 5 to `COMPLEXITY_PROFILE.md`. The package installs from
 source (`pip install -e .`) as of this writing; a PyPI release (`pip install afrinorm`) and
 HuggingFace model and dataset cards for each trained checkpoint are planned but not yet
 published. Citation guidance, including a machine-readable `CITATION.cff` file, is tracked as a

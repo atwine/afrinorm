@@ -109,6 +109,8 @@ by rescoring (`PHASE1_TRAINING_RESULTS.md`). Phase 1.5 added skeleton-preserving
 NFC normalisation at the data layer, diacritic precision/recall/F1, three comparison
 baselines, and finally 3-seed reruns with CER-based checkpoint selection on the GPU server —
 the current headline numbers. Phase 2 extended the data pipeline to Ewe/Bambara/Twi from
-MAFAND-MT; Ewe trained, Bambara/Twi turned out to be 86%/99.9% undiacritized in that corpus.
+MAFAND-MT; Ewe trained, Bambara/Twi turned out to carry almost no diacritic marks in that
+corpus (none in the Bambara test split, one in the Twi test split; see
+`results/mafand_diacritic_coverage.json`).
 The paper (`PAPER_DRAFT.md`) is drafted and under revision for a journal
 (`handoff/PAPER_REVISION_PLAN.md`). `CHANGELOG.md` has the detailed version.

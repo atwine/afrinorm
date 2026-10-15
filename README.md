@@ -45,11 +45,13 @@ benchmark, mean ± std across 3 seeds, fine-tuned ByT5-small:
 
 A sixth language, Ewe, extended from [MAFAND-MT](https://github.com/masakhane-io/lafand-mt)
 with no pipeline changes: DER 1.0 → 0.634 (single seed). Two more candidates, Bambara and Twi,
-did not extend — their MAFAND-MT text is 86% / 99.9% already undiacritized, so there was
-nothing to learn from; a real finding about data availability, not a bug.
+did not extend — their MAFAND-MT text carries almost no diacritic marks (none in the Bambara
+test set, one in the Twi test set), so there was nothing to learn or score; a real finding
+about data availability, not a bug.
 
 Every number above is a committed artifact: [`results/train_3seed.json`](results/train_3seed.json),
-[`results/train_ext_t14.json`](results/train_ext_t14.json), with baselines and a
+[`results/train_ext_t14.json`](results/train_ext_t14.json),
+[`results/mafand_diacritic_coverage.json`](results/mafand_diacritic_coverage.json), with baselines and a
 published-number calibration check in [`results/`](results/README.md). Why the languages rank
 the way they do: [`COMPLEXITY_PROFILE.md`](COMPLEXITY_PROFILE.md).
 

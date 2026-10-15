@@ -13,6 +13,36 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-15 (32) — Claude (Claude Code) — Bambara DER error found and fixed in the paper
+
+**Branch:** `development`, direct commit. Not pushed (the user asked for no push).
+
+**What changed:** fixed writing-review item 1. Bambara's DER of 0.0 in `results/train_ext.json`
+is not a perfect score: the MAFAND-MT Bambara test split has no combining marks (`ɛ`, `ɔ`, `ɲ`,
+`ŋ` are base letters), so DER has an empty denominator and `metrics.py` returns 0.0 by default.
+The "86% undiacritized" figure came from the mislabelled `fraction_test_examples_with_zero_diacritics`
+field, which measures input == reference; the other 14% of Bambara sentences differ only by
+non-breaking spaces. Twi's test split has a single marked letter, so its DER of 1.0 is one
+missed mark.
+- New `scripts/mafand_diacritic_coverage.py` writes `results/mafand_diacritic_coverage.json`
+  (marked sentences and letters per language and split); 2 new tests.
+- `PAPER_DRAFT.md`: Section 5.4 paragraph rewritten; abstract, Figure 5 spec and caption, and
+  Section 7 wording ("informally written" was wrong, MAFAND-MT is translated news) corrected;
+  Section 9.1 maps the new results file.
+- `results/train_ext.json`: added `_meta.correction_2026_10_15`; recorded scores untouched.
+- Corrected the 86% figure in `README.md`, `docs/DEVELOPMENT.md`, the `train_ext.py` docstring
+  and `START_HERE.md`. Left as historical records: `CHANGELOG.md`, `PHASE1_TRAINING_RESULTS.md`,
+  `PAPER_OUTLINE.md`, `TASKS.md`, task briefs, and `WRITING_REVIEW_2026-10-01.md`.
+
+170 tests pass, ruff clean.
+
+**What's next:** the user picks. Open from `START_HERE.md` section 7: journal choice (#27) and
+the review's 3 questions, triage of review items 2 to 14, then #17/#18/#19.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (31) — Claude (Claude Code) — security scanners set up and run once; nothing pushed
 
 **Branch:** `development`, direct commit. The user asked for the scans but **no push** yet.

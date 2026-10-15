@@ -37,7 +37,8 @@ New relative to train_all.py:
 T12 (ewe-only re-run, on top of the first Phase 2 run above): `ewe` is the
 only one of these 3 languages with real diacritic signal worth a second,
 stronger attempt (63% of its test sentences carry real diacritics, vs.
-bam/twi's data source being 86%/99.9% already-undiacritized in the wild --
+bam/twi's data source carrying almost no diacritic marks: none in bam's test
+split, one in twi's, per results/mafand_diacritic_coverage.json --
 a data problem T11 is chasing separately, not something more epochs or a
 better selection metric can fix). Two levers, both `ewe`-specific via
 LANGUAGE_OVERRIDES below -- twi/bam keep their original, already-final

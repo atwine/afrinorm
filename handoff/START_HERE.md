@@ -41,7 +41,8 @@ Headline results already in the paper (3 seeds each, `results/train_3seed.json`)
 | Ghomálá' (`bbj`) | 0.389 ± 0.003 |
 
 Ewe (extension language, single seed): DER 1.0 to 0.634 (`results/train_ext_t14.json`).
-Bambara and Twi did not extend because their MAFAND-MT text is 86% and 99.9% undiacritized.
+Bambara and Twi did not extend because their MAFAND-MT text carries almost no diacritic marks:
+none in the Bambara test split, one in the Twi test split (`results/mafand_diacritic_coverage.json`).
 
 ## 3. State of the repository at this snapshot
 
@@ -50,7 +51,7 @@ Bambara and Twi did not extend because their MAFAND-MT text is 86% and 99.9% und
 - **Promotion gap:** `development` is about 26 commits ahead of `main` and 34 ahead of
   `staging`. All paper and handoff work since 2026-09-15 exists only on `development`.
   `main` and `staging` hold the T9/T14 code merged on 2026-09-15 (PR #13).
-- **Checks:** `pytest` passes (168 tests, about 85 s on CPU). `ruff check .` is clean (one
+- **Checks:** `pytest` passes (170 tests, about 110 s on CPU). `ruff check .` is clean (one
   import-order fix was committed at this snapshot).
 - **Other worktree:** `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source` on branch
   `agent/codex/t11-bam-twi-better-data-source`. This is task T13 (a better Bambara/Twi data
@@ -119,20 +120,17 @@ complexity prediction for a new language; #14 final repo polish (logo, README, o
 
 `handoff/WRITING_REVIEW_2026-10-01.md` was sitting untracked in the repo. It came from two tests
 of a paper-writing skill that used this repo as a test bed. It lists 14 items; none has a
-GitHub issue yet and none has been applied to the paper. Committed at this snapshot so it is no
-longer at risk of being lost.
+GitHub issue yet. Committed at this snapshot so it is no longer at risk of being lost.
 
-One of its findings was re-checked and is **confirmed**:
-
-- **Bambara DER is misreported.** `PAPER_DRAFT.md` lines 493 to 494 say DER "remained at or
-  near 1.0" for Bambara and Twi. `results/train_ext.json` records Bambara DER as **0.0** before
-  and after training; Twi is 1.0. The sentence is wrong.
-- **Extra wrinkle the review did not raise:** a DER of exactly 0.0 is surprising when 14% of
-  Bambara test sentences do carry diacritics. Find out why (for example, whether Bambara's
-  marked letters are combining marks the harness counts, or precomposed letters like `ɛ`/`ɔ`
-  it does not) before rewriting the sentence, so the fix states the real reason. A lead: the
-  `strip_diacritics` docstring in `src/afrinorm/data/mafand_mt.py` says letters such as `ɛ`,
-  `ɔ`, `ɲ` and `ŋ` are treated as base letters and kept, so they never count toward DER.
+**Item 1 (Bambara DER) is fixed (2026-10-15).** The Bambara MAFAND-MT test split contains no
+combining marks at all (`ɛ`, `ɔ`, `ɲ`, `ŋ` are base letters, not marks), so DER has an empty
+denominator and the harness reports 0.0 by default. The old "86% undiacritized" figure came
+from `train_ext.json`'s mislabelled `fraction_test_examples_with_zero_diacritics`, which measures
+input == reference; for Bambara the other 14% differ only by non-breaking spaces. Twi's test
+split has a single marked letter. Section 5.4, the abstract, the Figure 5 spec and Section 7 now
+say this, backed by `scripts/mafand_diacritic_coverage.py` and
+`results/mafand_diacritic_coverage.json`. The review's own explanation of item 1 is wrong and
+was left as written.
 
 The other 13 items are unverified claims or reference-list gaps (for example, "the majority of
 African-language digital text" has no source, several BibTeX entries use "and others", Malema
@@ -146,7 +144,7 @@ availability while the repo is private.
 The user decides the order. A reasonable proposal to put to them:
 
 1. Get the user's answers on journal choice (#27) and the three review questions in section 6.
-2. Fix the confirmed Bambara error, after finding out why its DER is exactly 0.0.
+2. ~~Fix the confirmed Bambara error~~ (done 2026-10-15, see section 6).
 3. Triage the other 13 review items: file issues for real ones, apply small factual fixes.
 4. Run the cheap experiments: #17 and #18 (CPU), #19 (about 20 min GPU).
 5. Generate the figures (#22).

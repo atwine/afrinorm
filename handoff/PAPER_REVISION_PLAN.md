@@ -198,9 +198,10 @@ Copied `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` verbatim in
 ## Not yet triaged: 2026-10-01 writing review
 
 `handoff/WRITING_REVIEW_2026-10-01.md` lists 14 further findings about the draft (unsupported
-claims, reference-list gaps) and 3 questions for the user. None has an issue yet. One is
-confirmed (2026-10-15): the Bambara DER sentence in Section 5.4 is wrong; `results/train_ext.json`
-records 0.0, not "at or near 1.0". Triage the rest into issues or direct fixes.
+claims, reference-list gaps) and 3 questions for the user. None has an issue yet. Item 1 is
+fixed (2026-10-15): Section 5.4 now explains that Bambara's DER of 0.0 is an empty-denominator
+default because its test split has no combining marks (`results/mafand_diacritic_coverage.json`).
+Triage the rest into issues or direct fixes.
 
 ---
 
