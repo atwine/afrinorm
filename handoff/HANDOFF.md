@@ -7,6 +7,41 @@ progress, add a new entry at the top before ending the session — don't wait to
 Each entry: date, agent, branch worked on, what changed, what's next, anything the other
 agent needs to know before touching the repo (open decisions, things mid-flight, gotchas).
 
+**New to this project, or starting a fresh session? Read [`START_HERE.md`](START_HERE.md)
+first.** It is a one-page snapshot of the project, its current state, open work, and the rules
+for working here. This log is the detailed history behind it.
+
+---
+
+## 2026-10-15 (30) — Claude (Claude Code) — handoff snapshot: START_HERE.md, untracked review committed
+
+**Branch:** `development`, direct commits (docs plus one lint fix; no behaviour change).
+
+**What changed:** first session in about a month. Audited the repo before the user starts a
+fresh session on a different model:
+- Added `handoff/START_HERE.md`, a one-page entry point (project, objective, state, file map,
+  open issues, rules, environment, first steps). This log was 31 entries and about 100 KB with
+  no single overview.
+- Committed `handoff/WRITING_REVIEW_2026-10-01.md`, which had been sitting untracked since
+  2026-10-01. It holds 14 findings about `PAPER_DRAFT.md` from an independent writing review,
+  plus 3 questions for the user. None is in the issue tracker yet.
+- Re-checked the review's biggest claim and confirmed it: `PAPER_DRAFT.md` lines 493 to 494 say
+  Bambara DER stayed "at or near 1.0", but `results/train_ext.json` records 0.0 before and after
+  training. Also noted that an exact 0.0 is odd when 14% of Bambara test sentences carry
+  diacritics; worth explaining before the sentence is rewritten.
+- Fixed the only ruff finding (import order in `scripts/kaggle/version_check/version_check.py`).
+  `pytest`: 168 passed. `ruff check .`: clean.
+
+**Not pushed.** The user's global push hook needs `.pre-commit-config.yaml` and
+`.github/workflows/security-scans.yml`, and this repo has neither. Run the `security-scans`
+skill (or get the user's opt-out) and ask before pushing.
+
+**What's next:** user decisions first (journal #27, the review's 3 questions), then the
+confirmed Bambara fix, triage of the other 13 review items, and the cheap experiments
+#17/#18/#19. Full list in `START_HERE.md` section 7.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ---
 
 ## 2026-09-16 (29) — Claude (Claude Code) — filed GitHub issues for every remaining PAPER_REVISION_PLAN.md item

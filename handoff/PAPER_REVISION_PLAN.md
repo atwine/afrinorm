@@ -195,6 +195,15 @@ Copied `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` verbatim in
 
 ---
 
+## Not yet triaged: 2026-10-01 writing review
+
+`handoff/WRITING_REVIEW_2026-10-01.md` lists 14 further findings about the draft (unsupported
+claims, reference-list gaps) and 3 questions for the user. None has an issue yet. One is
+confirmed (2026-10-15): the Bambara DER sentence in Section 5.4 is wrong; `results/train_ext.json`
+records 0.0, not "at or near 1.0". Triage the rest into issues or direct fixes.
+
+---
+
 ## Venue shortlist (from the audit) — [Issue #27](https://github.com/atwine/afrinorm/issues/27)
 
 Language Resources and Evaluation (Springer) · ACM TALLIP · Computer Speech & Language ·
