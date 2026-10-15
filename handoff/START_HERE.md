@@ -51,7 +51,7 @@ none in the Bambara test split, one in the Twi test split (`results/mafand_diacr
 - **Promotion gap:** `development` is about 26 commits ahead of `main` and 34 ahead of
   `staging`. All paper and handoff work since 2026-09-15 exists only on `development`.
   `main` and `staging` hold the T9/T14 code merged on 2026-09-15 (PR #13).
-- **Checks:** `pytest` passes (170 tests, about 110 s on CPU). `ruff check .` is clean (one
+- **Checks:** `pytest` passes (173 tests, about 110 s on CPU). `ruff check .` is clean (one
   import-order fix was committed at this snapshot).
 - **Other worktree:** `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source` on branch
   `agent/codex/t11-bam-twi-better-data-source`. This is task T13 (a better Bambara/Twi data
@@ -91,8 +91,6 @@ All open as of this snapshot. Issue numbers match `PAPER_REVISION_PLAN.md`.
 |---|---|---|
 | #17 | P1.2: test whether NFD vs NFC counting explains the 3x CER/DER gap in Table 4 | Rescore saved predictions, or about 90 min CPU rerun |
 | #18 | P1.6: BiLSTM-CRF with 3 matched seeds on `ibo`/`yor` | About 6.5 h CPU, can run overnight |
-| #20 | P2.1: per-diacritic-mark error analysis for `bbj`/`fon`, new Section 5.5 | May need predictions regenerated |
-| #21 | P2.2 remainder: skeleton-projection on/off ablation, all 5 languages | Rescoring only |
 | #22 | P2.4: generate the 5 figures from the placeholders in `PAPER_DRAFT.md` | Figure 4 best after #18 |
 | #16 | P0.2: strip drafting scaffolding (header, verification note, placeholder authors) | Do last, at submission |
 
@@ -101,6 +99,8 @@ All open as of this snapshot. Issue numbers match `PAPER_REVISION_PLAN.md`.
 | Issue | Item | Estimate |
 |---|---|---|
 | #19 | P1.8: one Ewe run, CER selection at 5 epochs, to separate selection from epoch budget | About 20 min |
+| #20 | P2.1: per-diacritic-mark error analysis for `bbj`/`fon`, new Section 5.5 | Retrain first: no predictions or checkpoints were kept (section 6) |
+| #21 | P2.2 remainder: skeleton-projection on/off ablation, all 5 languages | Retrain first, one seed per language (section 6) |
 | #23 | P3.1: seeds 45 and 46 for all 5 languages | About 4 GPU-hours |
 | #24 | P3.2: 3-shot LLM condition | About 1 GPU-day |
 | #25 | P3.3: one joint multilingual model (the paper's strongest thesis test; optional) | 3 to 4 GPU-hours per seed |
@@ -110,7 +110,7 @@ All open as of this snapshot. Issue numbers match `PAPER_REVISION_PLAN.md`.
 | Issue | Item |
 |---|---|
 | #27 | Choose the target journal (shortlist: Language Resources and Evaluation, ACM TALLIP, Computer Speech & Language, Natural Language Processing Journal; optional companion JOSS paper) |
-| #26 | When to make the repo public, publish HuggingFace checkpoints, and finalise `CITATION.cff` |
+| #26 | When to make the repo public, publish HuggingFace checkpoints, and finalise `CITATION.cff`. The checkpoints no longer exist (section 6), so publishing them means retraining |
 
 **Older open issues** (lower priority, filed before the revision plan): #12 pre-registered
 complexity prediction for a new language; #14 final repo polish (logo, README, onboarding);
@@ -139,14 +139,40 @@ also asks the user three questions: keep or soften "most African-language digita
 "to our knowledge" or run a literature search first; and how the abstract should describe code
 availability while the repo is private.
 
+**Readiness audit (2026-10-15, HANDOFF entry 33).** A full read of the draft against `results/`
+found every table number correct, and three problems nobody had flagged:
+
+- **No trained model or per-sentence prediction survives.** `scripts/_server_run_harness.py`
+  deletes each checkpoint after scoring, and only aggregate scores were saved (the zero-shot LLM
+  files hold scores and the prompt, no predictions). So #20 and #21 need retraining, and so does
+  publishing checkpoints (#26). Not yet confirmed on the GPU server.
+- **Ewe epoch reasoning used the test split's 63%;** the training split is 51%. Fixed in
+  Section 5.4 and the abstract.
+- **Appendix C claimed the LLM predictions were saved.** Fixed.
+
+Still open from the audit (not in the tracker): unsourced claims (lines citing "most African
+text", "measurably degrade", "translation, search… depend on", Yorùbá web-data share); the
+"sharing no code" contradiction with YAD's Orife lineage; absence claims needing a literature
+search (Cohen & Pinter not applied to African languages; "no prior work packages this recipe",
+the core novelty claim); abstract availability wording; references (7 "and others", no DOIs on
+the 11 journal/conference entries, an Ayoola first-name mismatch between the bib and
+`reproduce_ayoola_yad.json`, cited content never checked against the papers); no figures made;
+optional Figure 4 is not referenced in the text; author list, acknowledgements, funding,
+competing interests and author contributions missing; ethics determination pending (Section
+9.3).
+
 ## 7. Suggested first moves (confirm with the user before starting)
 
 The user decides the order. A reasonable proposal to put to them:
 
-1. Get the user's answers on journal choice (#27) and the three review questions in section 6.
+1. Get the user's answers on the three review questions in section 6. The journal (#27) is
+   deferred by the user until the paper is closer.
 2. ~~Fix the confirmed Bambara error~~ (done 2026-10-15, see section 6).
-3. Triage the other 13 review items: file issues for real ones, apply small factual fixes.
-4. Run the cheap experiments: #17 and #18 (CPU), #19 (about 20 min GPU).
+3. Full reference audit, including the literature search the absence claims need; then the
+   remaining review items.
+4. Run the cheap experiments: #17 and #18 (CPU), #19 (about 20 min GPU). Decide whether one GPU
+   session (script changed to keep predictions and the best checkpoint) should cover #20, #21,
+   #23 and the HuggingFace checkpoints together.
 5. Generate the figures (#22).
 6. Before the first push: settle the security decisions in
    `handoff/SECURITY_SCANS_2026-10-15.md` (pin upgrades, the CI `python-deps` job), then ask

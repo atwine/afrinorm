@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "script": "scripts/ngram_constraint_audit.py",
+    "definition": "Fraction of AfriADR test references (NFC, as loaded by afrinorm.data.afriadr.load_split) whose UTF-8 bytes repeat at least one 3-byte window, so a byte-level no_repeat_ngram_size=3 decoder cannot produce them exactly."
+  },
+  "summary": {
+    "bbj": {
+      "n_test": 1430,
+      "n_with_repeated_byte_trigram": 1385,
+      "fraction_with_repeated_byte_trigram": 0.9685314685314685
+    },
+    "fon": {
+      "n_test": 1579,
+      "n_with_repeated_byte_trigram": 1554,
+      "fraction_with_repeated_byte_trigram": 0.9841671944268524
+    },
+    "ibo": {
+      "n_test": 1500,
+      "n_with_repeated_byte_trigram": 1331,
+      "fraction_with_repeated_byte_trigram": 0.8873333333333333
+    },
+    "wol": {
+      "n_test": 1500,
+      "n_with_repeated_byte_trigram": 1375,
+      "fraction_with_repeated_byte_trigram": 0.9166666666666666
+    },
+    "yor": {
+      "n_test": 1558,
+      "n_with_repeated_byte_trigram": 1523,
+      "fraction_with_repeated_byte_trigram": 0.9775353016688062
+    }
+  }
+}

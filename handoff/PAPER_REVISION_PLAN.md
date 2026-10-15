@@ -10,6 +10,11 @@ to verify. Work them top to bottom; P1 items are cheapest per point of score.
 
 Status values: `todo` · `in progress` · `done` · `blocked (user)`.
 
+**2026-10-15 correction:** no T9 checkpoint or per-sentence prediction was kept
+(`scripts/_server_run_harness.py` deletes each checkpoint after scoring). P2.1 and the
+skeleton-projection half of P2.2 therefore need retraining, not rescoring, and P3.4's
+HuggingFace checkpoints need retraining too. See `START_HERE.md` section 6.
+
 ---
 
 ## P0 — Blockers (must be resolved before any submission)

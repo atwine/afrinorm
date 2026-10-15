@@ -33,8 +33,8 @@ language given a small configuration and an aligned corpus, rather than a new co
 language. We report multi-seed results on all five languages of the AfriADR benchmark, with
 final diacritic error rates ranging from 0.060 (Igbo) to 0.389 (Ghomálá'), and extend the
 pipeline to a sixth language, Ewe, improving its diacritic error rate from 1.0 to 0.634 using
-the same checkpoint-selection mechanism as the core benchmark together with a longer,
-pre-justified training budget. We apply a published
+the same checkpoint-selection mechanism as the core benchmark together with a longer training
+budget fixed before the run. We apply a published
 complexity framework to explain, rather than merely report, the observed difficulty ranking,
 and describe as a data-availability finding, not a pipeline defect, why two further candidate
 languages did not extend: the MAFAND-MT text available for them carries almost no diacritic
@@ -220,6 +220,8 @@ The evaluation harness is shipped as a standalone, importable module rather than
 any one training script, so it can be reused independently of AfriNorm's own model. Section 4.3
 details the metrics it computes, the motivation for reporting all of them together, and one
 known limitation of its alignment step that every score it produces must be read alongside.
+Figure 2 summarizes the full pipeline, separating the per-language configuration and loader from
+the stages every language shares.
 
 > **[FIGURE PLACEHOLDER — Figure 2: pipeline architecture diagram]**
 > **What to draw:** A left-to-right flow diagram with five stages, each drawn once with the
@@ -304,8 +306,8 @@ character-level edit-distance alignment would remove this limitation and is futu
 
 ### 4.4 Multi-seed protocol and checkpoint selection
 
-Single-seed results are the norm in this literature (Section 2), which conflates genuine
-cross-language difficulty with random-initialization noise. We train each language with three
+A single training seed conflates genuine cross-language difficulty with random-initialization
+noise. We train each language with three
 seeds (42, 43, 44) and report the mean and sample standard deviation across seeds. Within each
 seed, we select the best checkpoint by evaluation-time CER rather than validation loss:
 on an imbalanced byte-level vocabulary, where the large majority of bytes (base letters) are
@@ -325,7 +327,8 @@ but they are not identical by construction.
 ### 5.1 Main result: five-language benchmark
 
 Table 2 reports the final result: mean DER $\pm$ sample standard deviation across three seeds,
-for all five AfriADR languages.
+for all five AfriADR languages. Appendix B gives the remaining five metrics of Section 4.3 in the
+same form.
 
 **Table 2: Final DER, mean $\pm$ std across 3 seeds, best to worst. SVR = skeleton violation
 rate (Section 4.3), identical across seeds.**
@@ -344,7 +347,7 @@ encoding artifact in AfriADR itself: in a fixed subset of those two languages' t
 undiacritized input writes an ellipsis as three periods while the diacritized reference uses the
 single ellipsis character, so input and reference skeletons differ before any model is involved.
 The rates are identical across all three seeds and for the BiLSTM-CRF baseline, as expected of a
-data artifact. Cross-seed variance is small relative to the gap between languages (e.g. `ibo`'s std of 0.0015
+data artifact. Cross-seed variance is small relative to the gap between languages (Figure 3; e.g. `ibo`'s std of 0.0015
 against a `bbj`-`ibo` gap of 0.33), indicating the ranking reflects genuine cross-language
 difficulty rather than seed noise. Two of the five languages — Wolof and Yorùbá — swap
 positions relative to this project's own earlier, single-seed results (where Wolof scored 0.150
@@ -372,9 +375,8 @@ for 8 epochs on CPU, available for `ibo`/`yor` only and — unlike Table 2 — a
 language rather than three seeds. The second is zero-shot prompting of Llama 3.3 70B Instruct
 in a 4-bit AWQ quantization (`Meta-Llama-3.3-70B-Instruct-AWQ-INT4`), served locally through an
 OpenAI-compatible endpoint with the server's default decoding parameters, one sentence per
-request, using a single fixed instruction prompt (reproduced in full in the released
-`results/zeroshot_llm/` artifacts) that names the language and asks for the restored sentence
-only, with no in-context examples.
+request, using a single fixed instruction prompt (Appendix C) that names the language and asks
+for the restored sentence only, with no in-context examples.
 
 **Table 3: DER by approach. SVR = skeleton violation rate (Section 4.3).**
 
@@ -479,11 +481,15 @@ interface, which we take as the direct empirical test of this paper's first cont
 then-default validation-loss checkpoint selection, produced a modest improvement (DER
 1.0 $\to$ 0.870). A second pass changed two things at once: it applied the CER-based checkpoint
 selection introduced in Section 4.4, and it increased the epoch budget from 5 to 10. The epoch
-increase was fixed before the run, not tuned: only 63% of Ewe's MAFAND-MT sentences carry any
-diacritic, so at 5 epochs Ewe's diacritic-bearing exposure ($2{,}026 \times 0.63 \times 5 \approx
-6{,}400$ example-epochs) is well short of the smallest AfriADR language's ($2{,}232 \times 5 =
-11{,}160$ for `bbj`, whose text is fully diacritized); matching `bbj`'s exposure requires
-$11{,}160 / (2{,}026 \times 0.63) \approx 8.7$ epochs, rounded up to 10. This second pass produced a
+increase was fixed before the run, not tuned. Its aim was to give Ewe at least the
+diacritic-bearing exposure of the smallest AfriADR language, `bbj`, whose text is fully
+diacritized: $2{,}232 \times 5 = 11{,}160$ example-epochs. The estimate behind it took the share
+of sentences carrying a diacritic from the Ewe test split (63%), giving
+$11{,}160 / (2{,}026 \times 0.63) \approx 8.7$ epochs, rounded up to 10. The training split,
+measured afterwards, has a lower share: 1,035 of its 2,026 sentences (51%) carry a diacritic.
+Ten epochs therefore gave Ewe $1{,}035 \times 10 = 10{,}350$ diacritic-bearing example-epochs,
+about 93% of `bbj`'s rather than slightly more; full parity would have needed about 10.8 epochs.
+This second pass produced a
 substantially stronger result: DER 1.0 $\to$ **0.634**, a 27% relative improvement over the
 first pass and a 37% reduction from the no-op baseline. Because the two changes were applied
 together, this single run cannot attribute the gain between checkpoint selection and the
@@ -500,7 +506,8 @@ training. The stripped input still differs from the reference in 14% of Bambara 
 but only because non-breaking spaces become plain spaces. Twi is nearly as sparse. Its test
 split contains one marked letter across 1,500 sentences, so its DER of 1.0 before and after
 training records a single missed mark. Its training split contains 118 marked letters across
-3,337 sentences. Neither language therefore tests diacritic restoration on this corpus. We
+3,337 sentences. Figure 5 compares the share of test sentences carrying a diacritic across all
+eight languages. Neither language therefore tests diacritic restoration on this corpus. We
 report this as a finding about the data available to the field: a corpus that is nominally
 diacritic-capable does not guarantee usable training signal. Section 7 returns to it as
 evidence for this paper's fragmentation argument, and auditing this assumption before training
@@ -556,7 +563,7 @@ mark rather than per whole form, so that stacked marks contribute separately; Di
 Structural Surprisal (DSS), a frequency-independent variant of DTS counting the number of
 distinct diacritized forms a base letter can structurally take; and diacritic density, the
 fraction of letters that carry a mark at all. Table 5 reports all four metrics alongside each
-language's final DER from Section 5.1.
+language's final DER from Section 5.1, and Figure 6 plots them against DER.
 
 **Table 5: Complexity metrics and final DER**
 
@@ -568,17 +575,15 @@ language's final DER from Section 5.1.
 | `fon` | 0.330 | 0.772 | 0.326 | 2.506 | 0.265 |
 | `bbj` | 0.389 | 0.743 | 0.334 | 2.340 | 0.229 |
 
-We compute Spearman rank correlation between each metric and final DER, using the multi-seed
-result from Table 2 rather than the single-seed number reported in an earlier version of this
-analysis, so that this section stays consistent with the paper's own headline result. DSS
+We compute Spearman rank correlation between each metric and the multi-seed DER from Table 2. DSS
 correlates most strongly with DER ($\rho = 0.8$), followed by DTS ($\rho = 0.7$), with RS and
 density tied at $\rho = 0.5$. With five languages, none of these reaches conventional
 significance: the exact two-sided permutation $p$-values are 0.13 (DSS), 0.23 (DTS), and 0.45
 (RS, density). The *ordering* of the four correlations nonetheless matches Cohen & Pinter's own
 finding that structural surprisal is the strongest predictor for multi-diacritic scripts, and
-every correlation is stronger against the multi-seed result than it was against the earlier
-single-seed one, consistent with Section 5.1's argument that the multi-seed result is the more
-reliable signal to explain.
+every correlation is stronger against the multi-seed DERs than against the earlier single-seed
+results mentioned in Section 5.1, consistent with that section's argument that the multi-seed
+result is the more reliable signal to explain.
 
 Two languages illustrate a plausible mechanism behind this correlation. `bbj` has both the
 highest DSS of the five languages and the smallest training set (Table 1), suggesting that its
@@ -939,8 +944,8 @@ Table 2's DER column.
 ### Appendix C: Zero-shot LLM prompt template
 
 The exact template used for the zero-shot Llama 3.3 70B baseline in Section 5.2, filled with
-each test sentence's language name and undiacritized text (`scripts/zeroshot_llm/zeroshot_llm.py`,
-reproduced in full alongside every prediction in `results/zeroshot_llm/`):
+each test sentence's language name and undiacritized text (`scripts/zeroshot_llm/zeroshot_llm.py`;
+the same template is stored with each language's scores in `results/zeroshot_llm/`):
 
 ```
 You will be given a sentence in {language_name}, written without diacritical marks (accents,

@@ -13,6 +13,42 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-15 (33) — Claude (Claude Code) — readiness audit; four wording fixes
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**Audit:** the user asked whether the paper is near submission. It is not. Every number in
+Tables 1 to 5 and Appendices A, B and D was recomputed from `results/` and matches; the §6
+Spearman values and permutation p-values were rechecked by hand (closes review item 10). Three
+new problems: no checkpoint or per-sentence prediction survives (the server harness deletes
+checkpoints after scoring), so #20, #21 and HuggingFace publishing need retraining; the Ewe
+epoch reasoning used the test split's 63% where the training split is 51%; Appendix C claimed
+the LLM predictions were saved. The full list of what remains is in `START_HERE.md` section 6.
+
+**What changed (user-approved scope, no decisions needed from the user):**
+- Section 5.4 and abstract: Ewe exposure now uses the training split (1,035 of 2,026 sentences,
+  51%); 10 epochs gave about 93% of `bbj`'s exposure, parity needed about 10.8.
+- Section 5.2 now points to Appendix C for the prompt; Appendix C no longer claims predictions
+  are stored in `results/zeroshot_llm/`.
+- Dangling references: §4.4 no longer cites Section 2 for "single-seed results are the norm"
+  (Section 2 never said it; the claim was dropped rather than sourced); §6 no longer mentions
+  "an earlier version of this analysis" and anchors the single-seed comparison to §5.1
+  (values in `COMPLEXITY_PROFILE.md`); §5.1 now points to Appendix B; Figures 2, 3, 5 and 6 are
+  referenced in the text. Optional Figure 4 left unreferenced until the user decides to keep it.
+- The "89–98%" in §4.2 now has a source: new `scripts/ngram_constraint_audit.py` writes
+  `results/ngram_constraint_audit.json` (88.7% `ibo` to 98.4% `fon`); 3 new tests.
+- `START_HERE.md` and `PAPER_REVISION_PLAN.md` updated to match.
+
+173 tests pass, ruff clean.
+
+**What's next:** the user picks. Likely: full reference audit plus the literature search for the
+absence claims; the three review questions; #17/#18 on CPU; a decision on one combined GPU
+session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (32) — Claude (Claude Code) — Bambara DER error found and fixed in the paper
 
 **Branch:** `development`, direct commit. Not pushed (the user asked for no push).
