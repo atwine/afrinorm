@@ -13,6 +13,31 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-15 (35) — Claude (Claude Code) — paper edits paused; run plan written
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**Decision (user):** pause changes to `PAPER_DRAFT.md` until the remaining experiments have run,
+because their results may change what the paper says. Paper work resumes only where it unblocks
+or follows a run.
+
+**What changed:**
+- `handoff/PENDING_PAPER_EDITS.md`: everything drafted or found but not applied. It holds the
+  §5.1 and §6 corrections for the confounded Wolof/Yorùbá claim (full text), the
+  `COMPLEXITY_PROFILE.md` fix, the reference-audit fixes, content gaps, and a table of which
+  sections each planned run will change.
+- `handoff/RUN_PLAN.md`: what is left to run, local CPU versus GPU server, prep needed, and time
+  estimates from recorded timings. Key facts: only GPU 1 on `kla-ac-gpu-02` is ours, and the
+  server pulls code from GitHub, so new script changes need a push first.
+
+**What's next:** the user decides on the push, on seeds 45/46 (#23) and on the optional runs;
+then prep the scripts (local runner for BiLSTM-CRF, local paths for the calibration rerun,
+prediction saving in `train_3seed_server.py`, Ewe epoch override) and start the runs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (34) — Claude (Claude Code) — reference audit, literature search, novelty restated
 
 **Branch:** `development`, direct commit. Not pushed.

@@ -181,6 +181,10 @@ Still open:
 
 ## 7. Suggested first moves (confirm with the user before starting)
 
+**Current focus (user decision, 2026-10-15): run the remaining experiments before editing the
+paper further.** The plan, with local versus GPU and time estimates, is `handoff/RUN_PLAN.md`;
+paper edits waiting on those results are in `handoff/PENDING_PAPER_EDITS.md`.
+
 The user decides the order. A reasonable proposal to put to them:
 
 1. Get the user's answer on review question 3 (code availability in the abstract); questions 1
