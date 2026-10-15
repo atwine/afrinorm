@@ -78,9 +78,11 @@ line-by-line here. Two concrete, documented sources of possible divergence:
   metrics and the lowest-risk legs of this comparison.
 """
 
+import argparse
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 # The pre-existing, publicly released checkpoint Ayoola & Olukanmi (2026)
@@ -232,20 +234,34 @@ def compare_to_published(afrinorm_scores: dict) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Calibration check on the YAD test set.")
+    parser.add_argument(
+        "--work-dir", default="/kaggle/working",
+        help="Where the per-sentence checkpoint and results JSON go (default: Kaggle's).",
+    )
+    parser.add_argument("--max-test-samples", type=int, default=None, help="Smoke tests only.")
+    args = parser.parse_args()
+    work_dir = Path(args.work_dir)
+    start = time.time()
+
     print("=" * 60)
     print("AfriNorm: calibration check against Ayoola & Olukanmi (2026)'s")
     print("published mT5_base_yoruba_adr number on YAD")
     print("=" * 60)
 
-    print("\nLocating and installing afrinorm from the attached code dataset ...")
     input_root = Path("/kaggle/input")
-    candidates = [p for p in input_root.rglob("pyproject.toml") if p.parent.name != "src"]
-    if not candidates:
-        print("FAIL: afrinorm-code dataset not found under /kaggle/input.")
-        sys.exit(1)
-    dataset_dir = candidates[0].parent
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", str(dataset_dir)], check=True)
-    print("OK: package installed.")
+    if input_root.exists():
+        print("\nLocating and installing afrinorm from the attached code dataset ...")
+        candidates = [p for p in input_root.rglob("pyproject.toml") if p.parent.name != "src"]
+        if not candidates:
+            print("FAIL: afrinorm-code dataset not found under /kaggle/input.")
+            sys.exit(1)
+        dataset_dir = candidates[0].parent
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", str(dataset_dir)], check=True)
+        print("OK: package installed.")
+    else:
+        print("\nNot on Kaggle: using this checkout's src/.")
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
     from afrinorm.data.yad import load_split
     from afrinorm.eval.metrics import compute_truncation_rate, evaluate_all
@@ -264,7 +280,7 @@ def main() -> None:
         model = model.to("cuda")
 
     print(f"\nLoading YAD test split, diacritic_condition={DIACRITIC_CONDITION!r} ...")
-    test_examples = load_split("test", diacritic_condition=DIACRITIC_CONDITION)
+    test_examples = load_split("test", diacritic_condition=DIACRITIC_CONDITION)[: args.max_test_samples]
     print(f"  n_test={len(test_examples)} (paper's Table 2 reports 3,330 for the YAD test split)")
     refs = [ex.target for ex in test_examples]
     texts = [ex.text for ex in test_examples]
@@ -280,7 +296,7 @@ def main() -> None:
     # default) is kept as-is: there's no evidence Ayoola & Olukanmi applied
     # any n-gram repetition constraint, so the unconstrained default is the
     # closer match to a plausible plain `model.generate()` call.
-    checkpoint_path = Path("/kaggle/working/reproduce_ayoola_yad_checkpoint.jsonl")
+    checkpoint_path = work_dir / "reproduce_ayoola_yad_checkpoint.jsonl"
     hyps = generate_predictions_checkpointed(
         model, tokenizer, texts, checkpoint_path, max_length=MAX_LENGTH,
     )
@@ -315,6 +331,7 @@ def main() -> None:
         "split": "test",
         "diacritic_condition": DIACRITIC_CONDITION,
         "n_test": len(test_examples),
+        "elapsed_minutes": (time.time() - start) / 60,
         "max_length": MAX_LENGTH,
         "enforce_skeleton": False,
         "no_repeat_ngram_size": 0,
@@ -354,9 +371,8 @@ def main() -> None:
         ],
     }
 
-    working_dir = Path("/kaggle/working")
-    working_dir.mkdir(parents=True, exist_ok=True)
-    results_path = working_dir / "reproduce_ayoola_yad_results.json"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    results_path = work_dir / "reproduce_ayoola_yad_results.json"
     results_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nWrote {results_path}")
 

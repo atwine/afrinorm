@@ -13,6 +13,35 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-15 (36) — Claude (Claude Code) — local run scripts; overnight CPU batch started
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**What changed:**
+- `scripts/train_bilstm_crf_local.py` (new): multi-seed BiLSTM-CRF on the local CPU, any
+  languages and seeds, resumable, records git commit per run, keeps per-sentence predictions
+  outside the repo.
+- `scripts/kaggle/reproduce_ayoola_yad/reproduce_ayoola_yad.py`: `--work-dir` (default still
+  `/kaggle/working`), skips the Kaggle install when not on Kaggle, `--max-test-samples` for smoke
+  tests, records elapsed time.
+- `scripts/rescore_yad_nfd.py` (new): CER/WER under NFC and NFD for issue #17, plus a
+  rerun-versus-committed comparison.
+- `tests/test_local_run_scripts.py` (new, 4 tests).
+
+**Running now (started 2026-10-15 14:17, on the user's laptop):**
+`C:\Users\ic\afrinorm_local_runs\run_batch.ps1`, steps in order: #17 calibration rerun and NFD
+rescoring, #18 `ibo`/`yor` seeds 43-44, #15 `bbj`/`fon`/`wol` seeds 42-44, then `ibo`/`yor`
+seed 42 rerun (reproducibility check). Expected to finish about 02:15. Progress:
+`C:\Users\ic\afrinorm_local_runs\logs\progress.log`. Outputs: `results/reproduce_ayoola_yad_nfd.json`
+and `results/bilstm_crf_baseline_3seed.json` (uncommitted until the user has seen them);
+predictions stay in `C:\Users\ic\afrinorm_local_runs\`. Rerunning the script resumes.
+
+**What's next:** review the results, commit them, then the GPU decisions in `handoff/RUN_PLAN.md`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (35) — Claude (Claude Code) — paper edits paused; run plan written
 
 **Branch:** `development`, direct commit. Not pushed.
