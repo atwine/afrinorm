@@ -150,26 +150,45 @@ found every table number correct, and three problems nobody had flagged:
   Section 5.4 and the abstract.
 - **Appendix C claimed the LLM predictions were saved.** Fixed.
 
-Still open from the audit (not in the tracker): unsourced claims (lines citing "most African
-text", "measurably degrade", "translation, search… depend on", Yorùbá web-data share); the
-"sharing no code" contradiction with YAD's Orife lineage; absence claims needing a literature
-search (Cohen & Pinter not applied to African languages; "no prior work packages this recipe",
-the core novelty claim); abstract availability wording; references (7 "and others", no DOIs on
-the 11 journal/conference entries, an Ayoola first-name mismatch between the bib and
-`reproduce_ayoola_yad.json`, cited content never checked against the papers); no figures made;
-optional Figure 4 is not referenced in the text; author list, acknowledgements, funding,
-competing interests and author contributions missing; ethics determination pending (Section
-9.3).
+**Novelty restated (2026-10-15, HANDOFF entry 34).** A reference audit and literature search
+(FastTrack connector plus Consensus) found earlier multi-language work the draft ignored: De Pauw
+et al. 2007 (one method, seven African languages), Scannell 2011 (an open-source package, more
+than 100 languages), Chen et al. 2024 (36 African languages, complexity metrics, no released
+implementation) and Yo-ByT5 (Gali and Muhammad, October 2026, ByT5-small for Yorùbá). The user
+chose to frame AfriNorm as the neural-era successor to the statistical multi-language tools, with
+the evaluation protocol as the second contribution. The abstract, Sections 1, 2 and 8 were
+rewritten with the `paper-writing-coach` skill; 7 references were added. This also settled review
+questions 1 (narrowed and cited to Scannell) and 2 ("to our knowledge" kept once, on the narrowed
+claim). Question 3 (code availability) is still open: the abstract has no availability sentence.
+
+Still open:
+- **§5.1 Wolof/Yorùbá "swap" is confounded.** The earlier single-seed Wolof DER (0.150) came from
+  `max_length=256` and loss-based selection (`results/rescore_no_ngram.json`); in all three final
+  seeds Wolof beats Yorùbá. The swap reflects protocol changes, not seed noise. §5.1 and the
+  matching §6 sentence need correcting. The new abstract and introduction do not rely on it.
+- **Reference fixes from the audit:** Ayoola's given name (record: Joshua I.); Reasat 2023 is
+  first-authored by Ansary and published at LREC-COLING 2024; Siminyu's co-author Túbọ̀sún
+  misspelled; Stankevičius 2022 has 5 authors and a published Applied Sciences version; Adelani
+  2022 published at NAACL; DOIs and full author lists for the older entries; Malema byline and
+  journal details unconfirmed; Cohen & Pinter "pre-registered prediction" claim in §6 not in their
+  abstract.
+- §5.2 should discuss the LLM debate (Toyin et al. 2026 found LLMs ahead; Ayoola and Olukanmi
+  2026 found the fine-tuned model ahead). §3 could cite the ÌròyìnSpeech corpus (Túbọ̀sún et al.,
+  arXiv 2610.05366) for Yorùbá Unicode normalisation failures.
+- Not started: figures; Yorùbá web-data claim in §5.2 is unsourced; author list,
+  acknowledgements, funding, competing interests and author contributions; ethics determination
+  (Section 9.3).
 
 ## 7. Suggested first moves (confirm with the user before starting)
 
 The user decides the order. A reasonable proposal to put to them:
 
-1. Get the user's answers on the three review questions in section 6. The journal (#27) is
-   deferred by the user until the paper is closer.
+1. Get the user's answer on review question 3 (code availability in the abstract); questions 1
+   and 2 were settled with the novelty rewrite. The journal (#27) is deferred by the user until
+   the paper is closer.
 2. ~~Fix the confirmed Bambara error~~ (done 2026-10-15, see section 6).
-3. Full reference audit, including the literature search the absence claims need; then the
-   remaining review items.
+3. ~~Full reference audit and literature search~~ (done 2026-10-15); apply its reference fixes
+   and correct the confounded §5.1 Wolof/Yorùbá claim (section 6).
 4. Run the cheap experiments: #17 and #18 (CPU), #19 (about 20 min GPU). Decide whether one GPU
    session (script changed to keep predictions and the best checkpoint) should cover #20, #21,
    #23 and the HuggingFace checkpoints together.

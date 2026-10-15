@@ -13,6 +13,42 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-15 (34) — Claude (Claude Code) — reference audit, literature search, novelty restated
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**Reference audit** (`fasttrack-reference-audit` skill, FastTrack connector): all 16 references
+exist; 4 have errors (Ayoola given name, Reasat first author, Siminyu co-author spelling,
+Stankevičius author count); 7 need a human to open the paper. Details in `START_HERE.md`
+section 6. Those fixes are **not** applied yet.
+
+**Literature search** (Consensus plus FastTrack duplication test, gap saturation and topic
+debate): the old "every African language … one-off" and "no prior work packages this recipe"
+claims did not hold (De Pauw 2007, Scannell 2011, Chen et al. 2024; Náplava 2018/2021 for
+non-African languages). Chen et al. 2024 also found MT quality unaffected by removing diacritics,
+which contradicted "measurably degrade every one of those tasks". The user chose the
+"neural-era successor" framing with the evaluation protocol as the second contribution.
+
+**What changed:**
+- `PAPER_DRAFT.md`: abstract, Section 1, Section 2 and Section 8 rewritten with the
+  `paper-writing-coach` skill (mean sentence length 14–19 words, was 29–41). Contributions are
+  named (system, evaluation, analysis), so "first contribution" in §3, §5.4, §7 and the Figure 2
+  spec now say "system contribution".
+- 7 references added, each confirmed against Crossref/OpenAlex: De Pauw et al. 2007, Scannell
+  2011, Chen et al. 2024, Gali and Muhammad 2026 (Yo-ByT5), Toyin et al. 2026, Náplava et al. 2018
+  and 2021. Náplava 2018's twelve languages were read from the paper (none African).
+- No availability sentence in the abstract until the user answers review question 3.
+
+**Found, not fixed:** the §5.1 claim that a single seed swapped Wolof and Yorùbá is confounded
+(different `max_length` and checkpoint selection). See `START_HERE.md` section 6.
+
+**What's next:** the user picks: §5.1 correction, the audit's reference fixes, §5.2 LLM-debate
+paragraph, CPU experiments (#17, #18).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (33) — Claude (Claude Code) — readiness audit; four wording fixes
 
 **Branch:** `development`, direct commit. Not pushed.

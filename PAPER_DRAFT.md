@@ -24,123 +24,130 @@ models, ByT5, config-driven infrastructure, AfriADR, multi-seed evaluation, comp
 
 ## Abstract
 
-Most African-language digital text is written without the diacritics that carry its meaning,
-and every African language that has addressed this so far has done so with a one-off, bespoke system:
-Yorùbá alone has at least four independently engineered restoration systems sharing no code
-with one another. We argue the underlying problem is fragmentation, not technical difficulty,
-and present AfriNorm, a reusable, config-driven package that restores diacritics for any
-language given a small configuration and an aligned corpus, rather than a new codebase per
-language. We report multi-seed results on all five languages of the AfriADR benchmark, with
-final diacritic error rates ranging from 0.060 (Igbo) to 0.389 (Ghomálá'), and extend the
-pipeline to a sixth language, Ewe, improving its diacritic error rate from 1.0 to 0.634 using
-the same checkpoint-selection mechanism as the core benchmark together with a longer training
-budget fixed before the run. We apply a published
-complexity framework to explain, rather than merely report, the observed difficulty ranking,
-and describe as a data-availability finding, not a pipeline defect, why two further candidate
-languages did not extend: the MAFAND-MT text available for them carries almost no diacritic
-marks. Code, configurations, and every result reported here are released as versioned,
-reproducible artifacts.
+Many African languages mark tone and vowel quality with diacritics, yet most digital text in many
+of these languages is written without them. Earlier statistical tools restored diacritics for
+many African languages with a single method. The neural systems developed since then each target
+one language, and their published scores rest on different test sets and metric definitions. We
+present AfriNorm, a configuration-driven package that fine-tunes the byte-level model ByT5-small
+separately for each language. A language is added through a configuration file and a data loader,
+without changes to training or evaluation code. We evaluated AfriNorm on the five AfriADR
+languages under one protocol: three seeds, nine metrics and calibration against a published
+evaluation. Final diacritic error rates ranged from 0.060 for Igbo to 0.389 for Ghomálá', and no
+seed standard deviation exceeded 0.004. The calibration agreed within 10% on word-level metrics
+but differed by a factor of about three on character-level ones. The unchanged code extended to
+Ewe, where the error rate fell from 1.0 to 0.634 in a single seed. It did not extend to Bambara
+and Twi, whose source text carried almost no diacritic marks. A retrospective complexity analysis
+was consistent with the ranking but not statistically significant across five languages. All
+scores were obtained on mechanically stripped input, not on naturally undiacritized text.
 
 ---
 
 ## 1. Introduction
 
-Many African languages are written with diacritics — tone marks, underdots, accents — that
-carry meaning rather than decorate it. In Yorùbá, "Sugbon sibesibe, Mama o gbagbo" and its
-correctly diacritized form, "Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́", are different sentences to a
-reader and to any downstream model, even though a keyboard without Yorùbá support produces only
-the first. The same problem holds for Hausa, where dropping diacritics collapses distinct
-homographs into one written form (Abubakar et al., 2024), and for the Igbo, Wolof, Fon, and
-Ghomálá' text this paper evaluates on directly. Because most keyboards and everyday typing
-habits favor the undiacritized form, the majority of African-language digital text in the wild
-is missing exactly the information that translation, search, sentiment analysis, and speech
-synthesis depend on downstream. This is not a minor inconvenience: missing diacritics
-measurably degrade every one of those tasks, which is why diacritic restoration keeps
-reappearing as a named prerequisite in reviews of African NLP rather than a solved side detail
-(Jimoh et al., 2025, name "diacritic dependency" as a persistent structural obstacle for
-Yorùbá NLP specifically).
+Many African languages are written with diacritics, such as tone marks, underdots and accents,
+that carry meaning. In Yorùbá, "Sugbon sibesibe, Mama o gbagbo" and its diacritized form,
+"Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́", are different sentences to a reader and to a model. A
+keyboard without Yorùbá support produces only the first. In Hausa, removing diacritics increases
+the number of homographs (Abubakar et al., 2024). The marks are nonetheless often absent: input
+methods for them are hard to reach or cumbersome, and most electronic text in many African
+languages is written in plain ASCII (Scannell, 2011). For Yorùbá, diacritics are omitted from
+almost all electronic text, although they are vital for speech and language processing (Orife,
+2018). A systematic review of Yorùbá NLP names diacritic dependency as a significant obstacle
+(Jimoh et al., 2025). The cost for downstream tasks is less settled. In a controlled study on
+Bible text, translation into English from 36 African languages was largely unaffected when source
+diacritics were removed (Chen et al., 2024).
 
-The deeper problem this paper addresses is fragmentation, not difficulty. Diacritic
-restoration is solved well enough at the level of any single language — the literature is full
-of working models, and Section 2 surveys several. What is missing is anyone treating it as
-shared infrastructure. Yorùbá alone illustrates the pattern starkly: at least four
-independently engineered restoration systems exist for it, sharing no codebase, training
-harness, or evaluation protocol with one another, despite targeting the identical task on the
-identical language. Every other language in this space has, at best, its own single bespoke
-system and, at worst, none. The architecture capable of unifying these efforts — a byte-level
-sequence-to-sequence model, requiring no per-language vocabulary — already has supporting
-evidence in the literature, as does a principled way to decide which languages are worth
-attempting first; Section 2 shows that neither has yet been applied as reusable infrastructure
-rather than a one-off result.
+Diacritic restoration is a well-studied task, and several of its components already work. Before
+neural methods, De Pauw et al. (2007) applied one machine-learning method to seven African
+languages. Scannell (2011) built an open-source package on that approach and trained models for
+more than 100 languages. Neural methods followed. Byte-level sequence-to-sequence models, which
+need no language-specific vocabulary, have since performed well across unrelated languages and
+small corpora (Stankevičius et al., 2022; Coto-Solano et al., 2026). A shared test set also
+exists: the AfriADR benchmark covers five African languages (Ojo et al., 2025).
 
-This paper makes three contributions, each intended to stand independently of the others.
-First, a system contribution: an open, reusable, config-driven package that restores
-diacritics for any language given a configuration and an aligned corpus, rather than a new
-codebase per language. Second, a coverage contribution: real, multi-seed benchmarked results
-on all five AfriADR languages, reported on the same public benchmark as prior work, together
-with an extension to a language past AfriADR's five and an honest
-account of why two further candidate languages did not extend. Third, a methodology
-contribution: a corpus-level complexity analysis applied to explain why restoration difficulty
-varies as much as it does across languages, reported with an explicit caveat about how it was
-actually run rather than how it was originally planned. Sections 3 through 6 present each of
-these in turn, and Section 7 discusses what the results do and do not establish.
+Neural restoration for African languages has nevertheless been rebuilt one language at a time.
+For Yorùbá alone, a sequence-to-sequence model (Orife, 2018), a syllable-based LSTM (Ogheneruemu
+et al., 2023), a T5 model (Olawole et al., 2024) and a ByT5 model (Gali and Muhammad, 2026) were
+each reported as a separate system. The most recent of these was compared against five publicly
+released Yorùbá models. The same byte-level recipe was also reapplied to Kashmiri (Malik et al.,
+2026). The one multilingual neural study of African languages that we found examined restoration
+alongside translation and reports no released implementation (Chen et al., 2024). Evaluation is
+fragmented in the same way. Published systems are scored on different test sets and with
+different metric definitions, so their numbers are not directly comparable (Section 5.3). What is
+missing for African languages is a reusable neural implementation to which a language can be
+added without new code, together with one evaluation protocol applied to every language.
+
+This paper presents AfriNorm, a package that fine-tunes ByT5-small separately for each language
+from a configuration file and a data loader. The system contribution is the package itself. Its
+training and evaluation code stayed unchanged when a second corpus, MAFAND-MT, was added for
+three further languages. The evaluation contribution is one protocol applied to all five AfriADR
+languages. It uses three seeds and nine metrics, reports a skeleton violation rate with every
+score, and calibrates the harness against a published evaluation. The analysis contribution
+applies the diacritic complexity measures of Cohen and Pinter (2026) to the five languages, after
+training, to test whether they are consistent with the observed difficulty ranking. Sections 3 to
+6 present these in turn, and Section 7 discusses what the results do and do not establish.
 
 ---
 
 ## 2. Related Work
 
 A benchmark for this task already exists. AfriADR, part of Masakhane's AfroBench evaluation
-suite, covers five languages and is built by stripping diacritics from the existing MAFAND-MT
-news-translation corpus (Adelani et al., 2022; Ojo et al., 2025). Its purpose is to score how well
-large language models happen to perform at this task, not to provide a deployable restoration
-tool, and it stops at five languages. We build directly on this benchmark rather than duplicating
-it: all five-language results in this paper are reported against it, and we extend past it in
-Section 5.4 rather than proposing a competing one. Masakhane's own methodology is explicitly
-participatory, built on inviting outside contributors rather than gatekeeping a shared resource
-(Nekoto et al., 2020), and a stakeholder study of the wider African NLP ecosystem recommends
-coordinated, non-duplicative effort given the field's existing resource asymmetries (Siminyu et
-al., 2023); we follow that recommendation by citing AfriADR and MAFAND-MT as the foundation
-this work extends, not a target it replaces.
+suite, covers five languages and was built by stripping diacritics from the MAFAND-MT
+news-translation corpus (Adelani et al., 2022; Ojo et al., 2025). AfroBench was designed to
+measure how large language models perform on African languages, not to provide a restoration
+tool. All five-language results in this paper are reported on AfriADR, and Section 5.4 extends
+past it. Masakhane frames its work as participatory research (Nekoto et al., 2020). A stakeholder
+study of African language technology calls for shared goals across organisations, given existing
+power asymmetries (Siminyu et al., 2023). This paper therefore builds on AfriADR and MAFAND-MT
+instead of proposing a competing benchmark.
 
-Every deployable restoration system that does exist, by contrast, is single-language and
-bespoke. Yorùbá alone has at least four independently engineered systems sharing no codebase: a
-2018 sequence-to-sequence baseline (Orife, 2018) and its 2024 successor, YAD (Olawole et al.,
-2024), built on the same Niger-Volta-LTI lineage; an LSTM-plus-syllable model (Ogheneruemu et
-al., 2023); and a 2026 systematic comparison against GPT-5.2 and Gemini 3.1 Pro (Ayoola &
-Olukanmi, 2026). Northern
-Sotho has its own rule-based morphological system, architecturally unrelated to any of the
-Yorùbá work (Malema et al., 2022). Hausa has its own diacritic-aware ASR pipeline (Abubakar et
-al., 2024). None of these systems share a training harness, an evaluation protocol, or code
-with any of the others, even where the underlying task and script family overlap substantially.
+Restoration for African languages began with methods that covered many languages at once. De Pauw
+et al. (2007) restored diacritics from local graphemic context and applied the same method to
+Ciluba, Gikuyu, Kikamba, Maa, Sesotho sa Leboa, Tshivenda and Yorùbá. Scannell (2011) implemented
+a variant of that algorithm as an open-source package and trained models for more than 100
+languages from web data. Scannell's task is wider than the one studied here. It also restores
+modified letters such as ɛ and ɔ, which AfriNorm treats as base letters (Section 5.4). Rule-based
+systems have also been built for single languages, such as Northern Sotho (Malema et al., 2022).
 
-The architecture this paper adopts already has evidence behind it, though not yet applied at
-this scale to African languages specifically. Stankevičius et al. (2022) show that a single
-byte-level ByT5 model restores diacritics across twelve unrelated languages simultaneously,
-with no language-specific components and over 76% accuracy on words never seen in training.
-Coto-Solano et al. (2026) confirm the same pattern under more extreme data scarcity, on two
-unrelated extremely low-resource languages, Bribri and Cook Islands Māori: a fine-tuned
-byte-level model wins, reliable performance emerges once a corpus crosses roughly ten thousand
-words, and massively multilingual models perform worse than a targeted byte-level one under
-these data constraints. Most directly relevant, the most recent published diacritizer in this
-space, Malik et al.'s (2026) Koshur Diacritizer for Kashmiri, is exactly this recipe —
-byte-level ByT5, released as model, dataset, and code — applied once more to one more unrelated
-language, independently and from scratch, with no shared package resulting. The pattern across all three
-results is consistent: the architecture generalizes across unrelated scripts and data budgets
-every time it has been tried, but each application has been a one-off.
+Neural restoration for African languages has instead advanced one language at a time. Yorùbá
+alone has a sequence-to-sequence model (Orife, 2018), a syllable-based LSTM (Ogheneruemu et al.,
+2023), the YAD benchmark with a Yorùbá T5 model (Olawole et al., 2024) and a ByT5 model (Gali and
+Muhammad, 2026). Gali and Muhammad compared their model with five publicly released Yorùbá models
+on the YAD benchmark. Ayoola and Olukanmi (2026) compared two Yorùbá-specific models with GPT-5.2
+and Gemini 3.1 Pro on the same test set, and the fine-tuned mT5 model scored slightly ahead.
+Toyin et al. (2026), by contrast, found that many off-the-shelf language models outperformed
+specialised diacritization models for Arabic and Yorùbá. For Hausa, diacritics have been
+addressed inside speech recognition instead (Abubakar et al., 2024). The one multilingual neural
+study that we found covers 36 African and 19 European languages (Chen et al., 2024). It examines
+how restoration and translation affect each other and reports no released implementation.
 
-Even the question of which languages are worth attempting first already has a published answer
-nobody has applied here. Cohen & Pinter (2026) propose a corpus-level, information-theoretic
-framework for quantifying how strongly a writing system depends on its diacritics, and show
-that the resulting metrics predict restoration difficulty across fifteen languages. No prior
-work has applied this framework to decide which African languages are worth prioritizing, or
-with what expected ceiling — a gap we begin to close, with an explicit caveat, in Section 6.
+The architecture adopted here has prior evidence beyond African languages. Stankevičius et al.
+(2022) fine-tuned ByT5, which needs no language-specific model structures, on benchmark data for
+12 languages plus Lithuanian. Their models restored diacritics in words unseen during training
+with over 76% accuracy. Language-independent neural tools with released code also exist for other
+languages. Náplava et al. (2018) combined a character-level recurrent network with a language
+model and built restoration datasets for twelve languages, none of them African. Náplava et al.
+(2021) evaluated a BERT-based model on twelve languages. Coto-Solano et al. (2026) found
+fine-tuned character-level models best for Bribri and Cook Islands Māori, with reliable
+performance from about 10,000 words of data. Massively multilingual models performed worse under
+the same data constraints. Malik et al. (2026) applied ByT5-small with skeleton-preserving
+inference to Kashmiri and released the model, data and code.
 
-None of the individual pieces this paper assembles is itself novel: diacritic restoration is a
-solved-enough problem at the level of any single language, ByT5 is an existing architecture,
-and AfriADR is an existing benchmark. The gap this paper addresses is narrower and, we argue,
-more consequential in practice: no prior work packages this recipe as reusable infrastructure
-that a new language can be added to by supplying a configuration and a corpus, rather than by
-writing a new paper.
+Which languages are hardest to restore has also been studied. Cohen and Pinter (2026) proposed
+corpus-level, information-theoretic measures of how strongly a writing system relies on
+diacritics. Across 15 languages, higher values were associated with lower restoration accuracy,
+and structural measures were strongest for scripts that combine several marks. Chen et al. (2024)
+proposed six language-agnostic complexity metrics and found them correlated with restoration
+error across their 36 African and 19 European languages. Section 6 applies the measures of Cohen
+and Pinter to the five AfriADR languages.
+
+These strands leave one combination unaddressed. Statistical packages covered many African
+languages but predate neural models. Neural systems for African languages each target a single
+language. Language-independent neural tools exist, but the twelve-language dataset built for them
+includes no African language. The multilingual neural study reports no released implementation.
+To our knowledge, no existing implementation lets a new African language be added to a byte-level
+model through configuration alone and scores every language under one protocol. AfriNorm
+addresses that combination, although none of its individual components is new.
 
 ---
 
@@ -192,7 +199,7 @@ that first strips diacritics from real text using the same base-letter/combining
 decomposition the evaluation harness itself uses, then exposes the same `load_split` interface.
 Training and evaluation code required no changes to accommodate this second, structurally
 different data source — the only new code was the loader and the per-language configurations.
-We take this as direct empirical evidence for the paper's first contribution: a language is
+We take this as direct empirical evidence for the paper's system contribution: a language is
 added by supplying a config and a corpus, not by writing a new training pipeline.
 
 Two further constraints are enforced in code rather than left as hoped-for model behavior,
@@ -231,7 +238,7 @@ the stages every language shares.
 > `afriadr` (paired by construction) and `mafand_mt` (strip-then-pair). (3) *Preprocessing* —
 > NFC normalization. (4) *ByT5 fine-tune + skeleton-preserving projection* — one box, annotation
 > "base letters immutable". (5) *Eval harness* — outputs the metric set of Section 4.3.
-> **Purpose:** makes Contribution 1 (config + loader, no pipeline code) visual — the diagram
+> **Purpose:** makes the system contribution (config + loader, no pipeline code) visual — the diagram
 > should read as "swap the config and loader, everything else is identical".
 > **How to produce:** hand-drawn (TikZ/draw.io/matplotlib patches), not generated from data.
 > Aim for a single-column figure.
@@ -475,7 +482,7 @@ Beyond AfriADR's five languages, we test the pipeline's config-driven extensibil
 on three further languages sourced from MAFAND-MT: Ewe, Bambara, and Twi. Extending to a new
 data source required no changes to the training or evaluation pipeline itself — only a new
 per-language config and a data loader matching the existing `load_split(lang, split)`
-interface, which we take as the direct empirical test of this paper's first contribution.
+interface, which we take as the direct empirical test of this paper's system contribution.
 
 **Ewe.** A first training pass, using the same protocol as Section 4.2 but with the project's
 then-default validation-loss checkpoint selection, produced a modest improvement (DER
@@ -617,7 +624,7 @@ is left as future work.
 
 ## 7. Discussion
 
-Section 3 demonstrates the paper's first contribution empirically rather than by assertion: the
+Section 3 demonstrates the paper's system contribution empirically rather than by assertion: the
 AfriADR-to-MAFAND-MT swap in Section 5.4 required no change to training or evaluation code,
 only a new loader and per-language configurations. A second, less visible piece of evidence
 points the same direction. Producing a trustworthy multi-seed result at the scale Section 4.4
@@ -668,19 +675,18 @@ entirely.
 
 ## 8. Conclusion
 
-This paper set out to address fragmentation rather than difficulty in African-language
-diacritic restoration, and reported evidence for three contributions toward that end. The
-system contribution is demonstrated, not asserted: a second, structurally different data
-source integrated with no change to training or evaluation code. The coverage contribution is
-a full, multi-seed benchmark on all five AfriADR languages, an extension to a sixth language,
-and an honest account of two further languages that did not extend, reported as a real finding
-about data availability rather than omitted. The methodology contribution applies a published
-complexity framework to explain, not merely report, why restoration difficulty varies as much
-as it does across languages, with the retrospective nature of that analysis stated plainly
-rather than dressed up as a prediction it was not. Taken together, we take these results as
-evidence that the recipe underlying this line of work — byte-level sequence-to-sequence
-restoration — is ready to be treated as shared infrastructure rather than re-derived per
-language and per paper.
+Diacritic restoration for African languages once had statistical tools that covered many
+languages, but neural work has rebuilt it one language at a time. AfriNorm returns byte-level
+restoration to a shared implementation. A second corpus and three further languages were added
+without changes to the training or evaluation code. Under one protocol, final diacritic error
+rates on the five AfriADR languages ranged from 0.060 to 0.389, with seed standard deviations of
+0.004 or less. Calibration against one published evaluation agreed within 10% on word-level
+metrics but differed by a factor of about three on character-level ones. Ewe improved from an
+error rate of 1.0 to 0.634 in a single seed. Bambara and Twi text in MAFAND-MT carried almost no
+diacritic marks, so neither language could be evaluated. A complexity analysis run after training
+was consistent with the observed ranking but, with five languages, not statistically significant.
+These results support treating byte-level restoration as shared infrastructure for African
+languages, while its performance on naturally undiacritized text remains untested.
 
 ---
 
@@ -792,6 +798,15 @@ final submission.
   year    = {2026}
 }
 
+@inproceedings{chen2024interplay,
+  author    = {Chen, Wei-Rui and Adebara, Ife and Abdul-Mageed, Muhammad},
+  title     = {Interplay of Machine Translation, Diacritics, and Diacritization},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages     = {7559--7601},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.naacl-long.420}
+}
+
 @inproceedings{cohen2026degree,
   author    = {Cohen, Adi and Pinter, Yuval},
   title     = {The Degree of Language Diacriticity and Its Effect on Tasks},
@@ -805,6 +820,25 @@ final submission.
   booktitle = {Proceedings of the Fifteenth Language Resources and Evaluation Conference (LREC 2026)},
   address   = {Palma de Mallorca, Spain},
   year      = {2026}
+}
+
+@inproceedings{depauw2007automatic,
+  author    = {De Pauw, Guy and Wagacha, Peter W. and de Schryver, Gilles-Maurice},
+  title     = {Automatic Diacritic Restoration for Resource-Scarce Languages},
+  booktitle = {Text, Speech and Dialogue (TSD 2007)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {170--179},
+  year      = {2007},
+  doi       = {10.1007/978-3-540-74628-7_24}
+}
+
+@misc{gali2026yobyt5,
+  author       = {Gali, Ahmad Samuel and Muhammad, Shamsuddeen Hassan},
+  title        = {Yo-ByT5: Efficient and High-Fidelity Diacritic Restoration for Yor{\`u}b{\'a}},
+  howpublished = {arXiv:2610.01634},
+  year         = {2026},
+  doi          = {10.48550/arXiv.2610.01634}
 }
 
 @article{jimoh2025bridging,
@@ -828,6 +862,25 @@ final submission.
   title        = {Koshur Diacritizer: A Byte-Level Sequence-to-Sequence Model for Kashmiri Diacritic Restoration},
   howpublished = {arXiv:2606.15883},
   year         = {2026}
+}
+
+@inproceedings{naplava2018diacritics,
+  author    = {N{\'a}plava, Jakub and Straka, Milan and Stra{\v{n}}{\'a}k, Pavel and Haji{\v{c}}, Jan},
+  title     = {Diacritics Restoration Using Neural Networks},
+  booktitle = {Proceedings of the Language Resources and Evaluation Conference (LREC 2018)},
+  year      = {2018},
+  doi       = {10.63317/4nbymfmstb9a}
+}
+
+@article{naplava2021bert,
+  author  = {N{\'a}plava, Jakub and Straka, Milan and Strakov{\'a}, Jana},
+  title   = {Diacritics Restoration using {BERT} with Analysis on {Czech} language},
+  journal = {Prague Bulletin of Mathematical Linguistics},
+  volume  = {116},
+  number  = {1},
+  pages   = {27--42},
+  year    = {2021},
+  doi     = {10.14712/00326585.013}
 }
 
 @inproceedings{nekoto2020participatory,
@@ -875,6 +928,17 @@ final submission.
   year         = {2023}
 }
 
+@article{scannell2011statistical,
+  author  = {Scannell, Kevin P.},
+  title   = {Statistical unicodification of {African} languages},
+  journal = {Language Resources and Evaluation},
+  volume  = {45},
+  number  = {3},
+  pages   = {375--386},
+  year    = {2011},
+  doi     = {10.1007/s10579-011-9150-3}
+}
+
 @article{siminyu2023consultative,
   author  = {Siminyu, Kathleen and Abbott, Jade and T{\'u}b{\`o}s{\`u}n, K{\d{o}}l{\'a} and Anuoluwapo, Aremu and Sibanda, Blessing K. and Yeboah, Kofi and Adelani, David and Mokgesi-Selinga, Masabata and Apina, Frederick R. and Mthembu, Angela Thandizwe and Ramkilowan, Arshath and Oladimeji, Babatunde},
   title   = {Consultative engagement of stakeholders toward a roadmap for African language technologies},
@@ -887,6 +951,15 @@ final submission.
   title        = {Correcting Diacritics and Typos with a ByT5 Transformer Model},
   howpublished = {arXiv:2201.13242},
   year         = {2022}
+}
+
+@inproceedings{toyin2026llms,
+  author    = {Toyin, Hawau Olamide and Magdy, Samar Mohamed and Aldarmaki, Hanan},
+  title     = {Are {LLMs} Good Text Diacritizers? An {Arabic} and {Yoruba} Case Study},
+  booktitle = {Proceedings of the Language Resources and Evaluation Conference (LREC 2026)},
+  pages     = {580--589},
+  year      = {2026},
+  doi       = {10.63317/5cm5exvnmd9r}
 }
 ```
 
