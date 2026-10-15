@@ -5,9 +5,9 @@ scripts/kaggle/train_3seed/train_3seed.py actually trained bbj against
 (that script only pip-installs afrinorm itself, which has no upper-bound
 pins, so it inherited whatever Kaggle's image already had).
 """
+import accelerate
 import torch
 import transformers
-import accelerate
 
 print(f"torch=={torch.__version__}")
 print(f"transformers=={transformers.__version__}")
