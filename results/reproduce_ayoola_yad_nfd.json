@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "script": "scripts/rescore_yad_nfd.py",
+    "question": "Does counting characters in NFD instead of NFC explain the Table 4 CER gap?",
+    "predictions": "Rerun of the calibration (Davlan/mT5_base_yoruba_adr, YAD test, no_diac).",
+    "n_test": 3330
+  },
+  "published": {
+    "cer": 0.3485,
+    "wer": 0.1834
+  },
+  "by_normalization_form": {
+    "NFC": {
+      "cer": 0.11124413501208393,
+      "wer": 0.2001462732959814,
+      "der": 0.14236715299156738
+    },
+    "NFD": {
+      "cer": 0.09573313597441492,
+      "wer": 0.2001462732959814,
+      "der": 0.14236715299156738
+    }
+  },
+  "relative_diff_to_published_cer": {
+    "NFC": -0.6807915781575784,
+    "NFD": -0.7252994663574895
+  },
+  "rerun_minus_committed_scores": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "der": 0.0,
+    "wder": 0.0,
+    "bleu": 0.0,
+    "chrf": 0.0,
+    "skeleton_violation_rate": 0.0,
+    "diacritic_precision": 0.0,
+    "diacritic_recall": 0.0,
+    "diacritic_f1": 0.0
+  }
+}

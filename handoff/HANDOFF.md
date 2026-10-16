@@ -13,6 +13,47 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-16 (37) — Claude (Claude Code) — overnight CPU batch finished (#17, #18, #15)
+
+**Branch:** `development`. Not pushed.
+
+**What ran:** the batch from entry 36, all against commit `abfefdd` with a clean tree. The laptop
+restarted overnight during `fon` seed 44; `C:\Users\ic\afrinorm_local_runs\run_batch_resume.ps1`
+reran only the unfinished steps (finished seeds were skipped). Batch done 2026-10-16 11:18.
+
+**#17, `results/reproduce_ayoola_yad_nfd.json`:** the calibration rerun reproduces
+`results/reproduce_ayoola_yad.json` exactly (all differences 0.0; 141 min on CPU). NFD does not
+explain the Table 4 CER gap: CER is 0.111 under NFC and 0.096 under NFD, against the published
+0.3485. §5.3 must report the hypothesis as tested and ruled out (see `PENDING_PAPER_EDITS.md`).
+
+**#18 and #15, `results/bilstm_crf_baseline_3seed.json`:** BiLSTM-CRF, 8 epochs, seeds 42-44,
+all five languages. DER mean ± sample std, with ByT5 from `results/train_3seed.json`:
+
+| lang | BiLSTM-CRF | ByT5 |
+|---|---|---|
+| ibo | 0.079 ± 0.022 | 0.060 ± 0.002 |
+| wol | 0.124 ± 0.006 | 0.085 ± 0.003 |
+| yor | 0.148 ± 0.006 | 0.094 ± 0.001 |
+| fon | 0.305 ± 0.003 | 0.330 ± 0.004 |
+| bbj | 0.422 ± 0.052 | 0.389 ± 0.003 |
+
+- The `ibo`/`yor` seed-42 rerun matches `results/bilstm_crf_baseline.json` exactly (DER, CER, WER).
+- `ibo` and `bbj` are seed-sensitive in DER only (CER spread ≤0.002); seed 42 was the best seed
+  for both. The single-seed `ibo` "nearly ties ByT5" note in `bilstm_crf_baseline.json` does not
+  hold over three seeds.
+- `fon`: BiLSTM-CRF beats ByT5 on every seed.
+- Wall-clock times are not usable as a cost measure: identical work took 33-104 min (`ibo`) and
+  18-60 min (`wol`) depending on what else the laptop was doing.
+
+**What's next:** the paper edits these results require are parked in section 1A of
+`handoff/PENDING_PAPER_EDITS.md`; the user plans to resume paper work later on 2026-10-16 or the
+following week. No GPU runs on 2026-10-16 (user); the GPU decisions remain in
+`handoff/RUN_PLAN.md`. GitHub issues #15, #17 and #18 are still open on GitHub.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
 ## 2026-10-15 (36) — Claude (Claude Code) — local run scripts; overnight CPU batch started
 
 **Branch:** `development`, direct commit. Not pushed.

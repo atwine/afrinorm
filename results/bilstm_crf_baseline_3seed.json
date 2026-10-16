@@ -1,0 +1,591 @@
+{
+  "runs": {
+    "ibo": {
+      "43": {
+        "seed": 43,
+        "n_train": 6998,
+        "n_test": 1500,
+        "wall_clock_seconds": 6259.599744796753,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.01713232773397326,
+          "wer": 0.0712431630666543,
+          "der": 0.06714122506371385,
+          "wder": 0.10247867803837953,
+          "bleu": 84.37660501067992,
+          "chrf": 93.62466845475572,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.894874388804586,
+          "diacritic_recall": 0.9328587749362861,
+          "diacritic_f1": 0.9134718815885718
+        }
+      },
+      "44": {
+        "seed": 44,
+        "n_train": 6998,
+        "n_test": 1500,
+        "wall_clock_seconds": 6199.323768615723,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.01799794309221803,
+          "wer": 0.07587837211458237,
+          "der": 0.10466649090429739,
+          "wder": 0.1409914712153518,
+          "bleu": 83.50662190641656,
+          "chrf": 93.27713977395075,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.91725938597281,
+          "diacritic_recall": 0.8953335090957026,
+          "diacritic_f1": 0.9061638352752824
+        }
+      },
+      "42": {
+        "seed": 42,
+        "n_train": 6998,
+        "n_test": 1500,
+        "wall_clock_seconds": 1960.54247713089,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.017072334590332534,
+          "wer": 0.07156762770000927,
+          "der": 0.06485631426311626,
+          "wder": 0.1023454157782516,
+          "bleu": 84.33401419274429,
+          "chrf": 93.6169766617139,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.8936759889140842,
+          "diacritic_recall": 0.9351436857368838,
+          "diacritic_f1": 0.9139397062612729
+        }
+      }
+    },
+    "yor": {
+      "43": {
+        "seed": 43,
+        "n_train": 6644,
+        "n_test": 1558,
+        "wall_clock_seconds": 7194.667259693146,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.07724257840170004,
+          "wer": 0.2403074295473954,
+          "der": 0.15394538474689545,
+          "wder": 0.23974324843967226,
+          "bleu": 54.882971319125495,
+          "chrf": 77.40638824454847,
+          "skeleton_violation_rate": 0.0025673940949935813,
+          "diacritic_precision": 0.8451220269514997,
+          "diacritic_recall": 0.8460546152531045,
+          "diacritic_f1": 0.8455880639674416
+        }
+      },
+      "44": {
+        "seed": 44,
+        "n_train": 6644,
+        "n_test": 1558,
+        "wall_clock_seconds": 7137.099675416946,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.07875127641371443,
+          "wer": 0.24418689764548004,
+          "der": 0.14654730265305171,
+          "wder": 0.24213920194042654,
+          "bleu": 54.03479090413119,
+          "chrf": 77.18717921677842,
+          "skeleton_violation_rate": 0.0025673940949935813,
+          "diacritic_precision": 0.8331108144192256,
+          "diacritic_recall": 0.8534526973469483,
+          "diacritic_f1": 0.8431590827082677
+        }
+      },
+      "42": {
+        "seed": 42,
+        "n_train": 6644,
+        "n_test": 1558,
+        "wall_clock_seconds": 3487.77711892128,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.07498413107273948,
+          "wer": 0.23286568256679274,
+          "der": 0.14292597255249376,
+          "wder": 0.23048481083799213,
+          "bleu": 56.18679827816826,
+          "chrf": 78.16729235185433,
+          "skeleton_violation_rate": 0.0025673940949935813,
+          "diacritic_precision": 0.8439829198487886,
+          "diacritic_recall": 0.8570740274475063,
+          "diacritic_f1": 0.8504780999383096
+        }
+      }
+    },
+    "bbj": {
+      "42": {
+        "seed": 42,
+        "n_train": 2232,
+        "n_test": 1430,
+        "wall_clock_seconds": 1193.5745565891266,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.13199200478900963,
+          "wer": 0.6269891788669637,
+          "der": 0.3621478289691747,
+          "wder": 0.4001648928196672,
+          "bleu": 31.150167255718827,
+          "chrf": 67.77240663134918,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.5946847960444994,
+          "diacritic_recall": 0.6378521710308254,
+          "diacritic_f1": 0.6155125539740924
+        }
+      },
+      "43": {
+        "seed": 43,
+        "n_train": 2232,
+        "n_test": 1430,
+        "wall_clock_seconds": 1181.8309597969055,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.13266165444048741,
+          "wer": 0.6332388171980788,
+          "der": 0.4486576068942658,
+          "wder": 0.4760905411482536,
+          "bleu": 31.22733508364934,
+          "chrf": 67.04989094245292,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.6125800986963247,
+          "diacritic_recall": 0.5513423931057342,
+          "diacritic_f1": 0.580350289582025
+        }
+      },
+      "44": {
+        "seed": 44,
+        "n_train": 2232,
+        "n_test": 1430,
+        "wall_clock_seconds": 1172.9810571670532,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.13034831928083687,
+          "wer": 0.624558763960419,
+          "der": 0.45555187272124625,
+          "wder": 0.48171188727327235,
+          "bleu": 32.08823818720242,
+          "chrf": 67.66948770889061,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.6336213547292084,
+          "diacritic_recall": 0.5444481272787538,
+          "diacritic_f1": 0.5856597853602882
+        }
+      }
+    },
+    "fon": {
+      "42": {
+        "seed": 42,
+        "n_train": 2637,
+        "n_test": 1579,
+        "wall_clock_seconds": 2813.6717948913574,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.08708088279180383,
+          "wer": 0.32653187794591915,
+          "der": 0.30506039482786146,
+          "wder": 0.3218054505407804,
+          "bleu": 40.68538318720144,
+          "chrf": 69.16747156072543,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.6760709201501229,
+          "diacritic_recall": 0.6949396051721386,
+          "diacritic_f1": 0.6853754214717729
+        }
+      },
+      "43": {
+        "seed": 43,
+        "n_train": 2637,
+        "n_test": 1579,
+        "wall_clock_seconds": 2797.8489973545074,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.08626824419560257,
+          "wer": 0.3255809145786819,
+          "der": 0.3015750545415846,
+          "wder": 0.3203918603504389,
+          "bleu": 41.20837460835334,
+          "chrf": 69.57481157705747,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.6724990393236838,
+          "diacritic_recall": 0.6984249454584154,
+          "diacritic_f1": 0.685216846556427
+        }
+      },
+      "44": {
+        "seed": 44,
+        "n_train": 2637,
+        "n_test": 1579,
+        "wall_clock_seconds": 2926.0918958187103,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.0859698175924778,
+          "wer": 0.3236583147275283,
+          "der": 0.30838610120789656,
+          "wder": 0.32601334692133205,
+          "bleu": 41.61885224711188,
+          "chrf": 69.53131041267046,
+          "skeleton_violation_rate": 0.0,
+          "diacritic_precision": 0.6789865482564973,
+          "diacritic_recall": 0.6916138987921034,
+          "diacritic_f1": 0.685242055594364
+        }
+      }
+    },
+    "wol": {
+      "42": {
+        "seed": 42,
+        "n_train": 3360,
+        "n_test": 1500,
+        "wall_clock_seconds": 3600.464165210724,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.010812659360996978,
+          "wer": 0.05530190324731955,
+          "der": 0.12740021574973032,
+          "wder": 0.1404617253948967,
+          "bleu": 90.32794345803644,
+          "chrf": 96.1869453436784,
+          "skeleton_violation_rate": 0.018,
+          "diacritic_precision": 0.9042029957522916,
+          "diacritic_recall": 0.8725997842502697,
+          "diacritic_f1": 0.8881203337725079
+        }
+      },
+      "43": {
+        "seed": 43,
+        "n_train": 3360,
+        "n_test": 1500,
+        "wall_clock_seconds": 1847.1828770637512,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.011189845152659663,
+          "wer": 0.05655876468475863,
+          "der": 0.1268608414239482,
+          "wder": 0.1385176184690158,
+          "bleu": 90.01036277140099,
+          "chrf": 96.03961507702294,
+          "skeleton_violation_rate": 0.018,
+          "diacritic_precision": 0.8827571163703785,
+          "diacritic_recall": 0.8731391585760517,
+          "diacritic_f1": 0.8779217961928522
+        }
+      },
+      "44": {
+        "seed": 44,
+        "n_train": 3360,
+        "n_test": 1500,
+        "wall_clock_seconds": 1084.9986312389374,
+        "git_commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+        "git_dirty": false,
+        "scores": {
+          "cer": 0.010933358814329037,
+          "wer": 0.05571230698199354,
+          "der": 0.11725997842502697,
+          "wder": 0.13086269744835966,
+          "bleu": 90.26473203649302,
+          "chrf": 96.12924718449263,
+          "skeleton_violation_rate": 0.018,
+          "diacritic_precision": 0.8835978835978836,
+          "diacritic_recall": 0.882740021574973,
+          "diacritic_f1": 0.8831687442663644
+        }
+      }
+    }
+  },
+  "_meta": {
+    "script": "scripts/train_bilstm_crf_local.py",
+    "run_environment": "local CPU (Intel64 Family 6 Model 154 Stepping 3, GenuineIntel)",
+    "torch": "2.7.1+cpu",
+    "torch_threads": 10,
+    "epochs": 8,
+    "split_scored": "test",
+    "max_train_samples": null,
+    "max_test_samples": null,
+    "git": {
+      "commit": "abfefdd801d5430ca874d3215a74ba36789aef9f",
+      "dirty": false
+    },
+    "note": "Per-sentence predictions are kept outside the repository; see --predictions-dir."
+  },
+  "aggregated": {
+    "ibo": {
+      "cer": {
+        "mean": 0.01740086847217461,
+        "std": 0.0005179511277581815,
+        "n_seeds": 3
+      },
+      "wer": {
+        "mean": 0.07289638762708198,
+        "std": 0.002587565059538458,
+        "n_seeds": 3
+      },
+      "der": {
+        "mean": 0.0788880100770425,
+        "std": 0.022354032290898496,
+        "n_seeds": 3
+      },
+      "wder": {
+        "mean": 0.11527185501066098,
+        "std": 0.022273940670544577,
+        "n_seeds": 3
+      },
+      "bleu": {
+        "mean": 84.07241370328026,
+        "std": 0.490452609832794,
+        "n_seeds": 3
+      },
+      "chrf": {
+        "mean": 93.50626163014013,
+        "std": 0.1984626152649362,
+        "n_seeds": 3
+      },
+      "skeleton_violation_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "diacritic_precision": {
+        "mean": 0.90193658789716,
+        "std": 0.013283453851493007,
+        "n_seeds": 3
+      },
+      "diacritic_recall": {
+        "mean": 0.9211119899229575,
+        "std": 0.022354032290898482,
+        "n_seeds": 3
+      },
+      "diacritic_f1": {
+        "mean": 0.9111918077083757,
+        "std": 0.004360630123279936,
+        "n_seeds": 3
+      }
+    },
+    "yor": {
+      "cer": {
+        "mean": 0.07699266196271798,
+        "std": 0.001895966686116197,
+        "n_seeds": 3
+      },
+      "wer": {
+        "mean": 0.23912000325322272,
+        "std": 0.0057532567835569155,
+        "n_seeds": 3
+      },
+      "der": {
+        "mean": 0.14780621998414697,
+        "std": 0.0056165394962050435,
+        "n_seeds": 3
+      },
+      "wder": {
+        "mean": 0.23745575373936365,
+        "std": 0.006154728425778069,
+        "n_seeds": 3
+      },
+      "bleu": {
+        "mean": 55.03485350047498,
+        "std": 1.0840134142325406,
+        "n_seeds": 3
+      },
+      "chrf": {
+        "mean": 77.58695327106041,
+        "std": 0.5144008514636471,
+        "n_seeds": 3
+      },
+      "skeleton_violation_rate": {
+        "mean": 0.0025673940949935813,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "diacritic_precision": {
+        "mean": 0.8407385870731713,
+        "std": 0.006630352780438835,
+        "n_seeds": 3
+      },
+      "diacritic_recall": {
+        "mean": 0.852193780015853,
+        "std": 0.005616539496205056,
+        "n_seeds": 3
+      },
+      "diacritic_f1": {
+        "mean": 0.8464084155380063,
+        "std": 0.003727832591186007,
+        "n_seeds": 3
+      }
+    },
+    "bbj": {
+      "cer": {
+        "mean": 0.13166732617011132,
+        "std": 0.0011903537475877258,
+        "n_seeds": 3
+      },
+      "wer": {
+        "mean": 0.6282622533418205,
+        "std": 0.004477875614178144,
+        "n_seeds": 3
+      },
+      "der": {
+        "mean": 0.42211910286156223,
+        "std": 0.05205091732649956,
+        "n_seeds": 3
+      },
+      "wder": {
+        "mean": 0.4526557737470644,
+        "std": 0.045545244740422215,
+        "n_seeds": 3
+      },
+      "bleu": {
+        "mean": 31.48858017552353,
+        "std": 0.5207504360486793,
+        "n_seeds": 3
+      },
+      "chrf": {
+        "mean": 67.49726176089757,
+        "std": 0.39083700316997594,
+        "n_seeds": 3
+      },
+      "skeleton_violation_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "diacritic_precision": {
+        "mean": 0.6136287498233441,
+        "std": 0.019489449772674364,
+        "n_seeds": 3
+      },
+      "diacritic_recall": {
+        "mean": 0.5778808971384378,
+        "std": 0.05205091732649957,
+        "n_seeds": 3
+      },
+      "diacritic_f1": {
+        "mean": 0.5938408763054686,
+        "std": 0.018955049355894545,
+        "n_seeds": 3
+      }
+    },
+    "fon": {
+      "cer": {
+        "mean": 0.08643964819329474,
+        "std": 0.0005750225796496911,
+        "n_seeds": 3
+      },
+      "wer": {
+        "mean": 0.3252570357507098,
+        "std": 0.0014639038608899833,
+        "n_seeds": 3
+      },
+      "der": {
+        "mean": 0.3050071835257809,
+        "std": 0.00340583510385802,
+        "n_seeds": 3
+      },
+      "wder": {
+        "mean": 0.3227368859375171,
+        "std": 0.002924201898023393,
+        "n_seeds": 3
+      },
+      "bleu": {
+        "mean": 41.17087001422222,
+        "std": 0.4678632998945597,
+        "n_seeds": 3
+      },
+      "chrf": {
+        "mean": 69.42453118348446,
+        "std": 0.22368018478514298,
+        "n_seeds": 3
+      },
+      "skeleton_violation_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "diacritic_precision": {
+        "mean": 0.6758521692434347,
+        "std": 0.003249281767978323,
+        "n_seeds": 3
+      },
+      "diacritic_recall": {
+        "mean": 0.6949928164742192,
+        "std": 0.0034058351038580197,
+        "n_seeds": 3
+      },
+      "diacritic_f1": {
+        "mean": 0.685278107874188,
+        "std": 8.521341505077905e-05,
+        "n_seeds": 3
+      }
+    },
+    "wol": {
+      "cer": {
+        "mean": 0.01097862110932856,
+        "std": 0.00019262343281521984,
+        "n_seeds": 3
+      },
+      "wer": {
+        "mean": 0.055857658304690576,
+        "std": 0.0006409137410663688,
+        "n_seeds": 3
+      },
+      "der": {
+        "mean": 0.1238403451995685,
+        "std": 0.005705142533841356,
+        "n_seeds": 3
+      },
+      "wder": {
+        "mean": 0.13661401377075738,
+        "std": 0.0050747529511320525,
+        "n_seeds": 3
+      },
+      "bleu": {
+        "mean": 90.20101275531015,
+        "std": 0.1681055716709207,
+        "n_seeds": 3
+      },
+      "chrf": {
+        "mean": 96.11860253506465,
+        "std": 0.07423970157049002,
+        "n_seeds": 3
+      },
+      "skeleton_violation_rate": {
+        "mean": 0.018,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "diacritic_precision": {
+        "mean": 0.8901859985735179,
+        "std": 0.012146352531316714,
+        "n_seeds": 3
+      },
+      "diacritic_recall": {
+        "mean": 0.8761596548004315,
+        "std": 0.005705142533841338,
+        "n_seeds": 3
+      },
+      "diacritic_f1": {
+        "mean": 0.8830702914105748,
+        "std": 0.005099981560213952,
+        "n_seeds": 3
+      }
+    }
+  }
+}

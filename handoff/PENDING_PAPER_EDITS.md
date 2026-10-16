@@ -50,6 +50,60 @@ Cohen & Pinter's abstract (the draft said "strongest predictor").
 Same confounded reading ("consistent with the multi-seed result being the more reliable signal
 to explain"). Correct it alongside 1b.
 
+## 1A. Required by the local runs of 2026-10-15/16 (not drafted yet)
+
+Facts only; draft the prose with the paper-writing-coach standard when paper work resumes.
+
+### BiLSTM-CRF, three seeds, all five languages (#18, #15)
+
+Source: `results/bilstm_crf_baseline_3seed.json` (commit `abfefdd`, clean tree; seeds 42-44,
+8 epochs). DER mean ± sample std, ByT5 from `results/train_3seed.json`:
+
+| lang | BiLSTM-CRF | ByT5 | BiLSTM-CRF seeds 42 / 43 / 44 |
+|---|---|---|---|
+| ibo | 0.0789 ± 0.0224 | 0.0596 ± 0.0015 | 0.0649 / 0.0671 / 0.1047 |
+| yor | 0.1478 ± 0.0056 | 0.0938 ± 0.0010 | 0.1429 / 0.1539 / 0.1465 |
+| wol | 0.1238 ± 0.0057 | 0.0852 ± 0.0029 | 0.1274 / 0.1269 / 0.1173 |
+| fon | 0.3050 ± 0.0034 | 0.330 ± 0.0041 | 0.3051 / 0.3016 / 0.3084 |
+| bbj | 0.4221 ± 0.0521 | 0.389 ± 0.0033 | 0.3621 / 0.4487 / 0.4556 |
+
+- **Table 3:** fill the BiLSTM-CRF column for all five languages with mean ± std; the `wol`,
+  `fon`, `bbj` dashes go.
+- **§5.2 "nearly ties" paragraph (lines ~409-415):** no longer holds as written. Over three seeds
+  `ibo` is 0.079 ± 0.022 against 0.060 ± 0.002; the single seed-42 value (0.0649) was the best of
+  three. The sentence "Because the baseline is a single run, we cannot say..." is now answered.
+- **New finding for §5.2:** on Fon the BiLSTM-CRF beats ByT5 on every seed (0.302-0.308 against
+  0.326-0.334). The "purpose-built beats zero-shot LLM" framing is unaffected, but any wording
+  implying ByT5 beats the simple baseline everywhere must change.
+- **Seed sensitivity:** `ibo` and `bbj` vary across seeds in DER only; CER spread is ≤0.0012 for
+  every language (`aggregated.<lang>.cer.std`). `bbj` seed 42 (0.362) beat ByT5 while the mean
+  does not, so single-seed reporting would have flipped the `bbj` comparison.
+- **Line 356:** check that the BiLSTM-CRF skeleton violation rates (`yor` 0.0026, `wol` 0.018,
+  identical across seeds) still match the claim "identical ... for the BiLSTM-CRF baseline".
+- **Figure 4 spec:** BiLSTM-CRF now has all five languages with error bars; data source becomes
+  `results/bilstm_crf_baseline_3seed.json`.
+- **§7 line ~662:** the matched-seed BiLSTM-CRF run is no longer future work; remove it from the
+  list of experiments that "would also tighten" claims.
+- **§9.4 compute and Appendix A:** the runs recorded 14.1 CPU-hours, but wall-clock time varied
+  with laptop load (identical `ibo` runs took 33-104 min, `wol` 18-60 min). **Decision for the
+  user:** report the total as recorded with that caveat, or report CPU time only as a range.
+
+### NFD hypothesis for Table 4 (#17)
+
+Source: `results/reproduce_ayoola_yad_nfd.json`.
+
+- **§5.3 lines ~462-468:** the test has now been run, and it rules the NFD explanation out. CER
+  is 0.111 under NFC and 0.096 under NFD, against the published 0.3485 (NFD moves it further
+  away, -72.5% against -68.1%). WER (0.200) and DER (0.142) are unchanged by the form. The CER gap
+  remains unexplained; replace "the most likely cause ... single most useful follow-up" with the
+  result.
+- The rerun reproduced `results/reproduce_ayoola_yad.json` exactly (all ten differences 0.0), in
+  141 min on the laptop CPU (`elapsed_minutes` is in the rerun's own output in
+  `C:\Users\ic\afrinorm_local_runs\yad\`, not in the repo). Add to §9.4.
+- **Unchecked lead, not for the paper yet:** scoring the undiacritized input with no restoration
+  gives CER ≈ 0.345 under this harness, close to the published 0.3485. Check Ayoola & Olukanmi's
+  methods section before saying anything about it.
+
 ## 2. Reference fixes from the 2026-10-15 audit (not applied)
 
 - Ayoola & Olukanmi 2026: first author is **Joshua I. Ayoola** (bib says Gbolahan). Also: it is an

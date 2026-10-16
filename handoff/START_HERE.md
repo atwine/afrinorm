@@ -89,8 +89,8 @@ All open as of this snapshot. Issue numbers match `PAPER_REVISION_PLAN.md`.
 
 | Issue | Item | Notes |
 |---|---|---|
-| #17 | P1.2: test whether NFD vs NFC counting explains the 3x CER/DER gap in Table 4 | Rescore saved predictions, or about 90 min CPU rerun |
-| #18 | P1.6: BiLSTM-CRF with 3 matched seeds on `ibo`/`yor` | About 6.5 h CPU, can run overnight |
+| #17 | P1.2: test whether NFD vs NFC counting explains the 3x CER/DER gap in Table 4 | **Run 2026-10-15: NFD ruled out** (`results/reproduce_ayoola_yad_nfd.json`). Paper edit parked; GitHub issue still open |
+| #18 | P1.6: BiLSTM-CRF with 3 matched seeds on `ibo`/`yor` | **Run 2026-10-15/16** (`results/bilstm_crf_baseline_3seed.json`). Paper edit parked; GitHub issue still open |
 | #22 | P2.4: generate the 5 figures from the placeholders in `PAPER_DRAFT.md` | Figure 4 best after #18 |
 | #16 | P0.2: strip drafting scaffolding (header, verification note, placeholder authors) | Do last, at submission |
 
@@ -114,7 +114,7 @@ All open as of this snapshot. Issue numbers match `PAPER_REVISION_PLAN.md`.
 
 **Older open issues** (lower priority, filed before the revision plan): #12 pre-registered
 complexity prediction for a new language; #14 final repo polish (logo, README, onboarding);
-#15 BiLSTM-CRF on `bbj`/`fon`/`wol`.
+#15 BiLSTM-CRF on `bbj`/`fon`/`wol` (**run 2026-10-16**, same results file as #18; GitHub issue still open).
 
 ## 6. Found at this snapshot and not yet in the tracker
 
@@ -193,7 +193,8 @@ The user decides the order. A reasonable proposal to put to them:
 2. ~~Fix the confirmed Bambara error~~ (done 2026-10-15, see section 6).
 3. ~~Full reference audit and literature search~~ (done 2026-10-15); apply its reference fixes
    and correct the confounded §5.1 Wolof/Yorùbá claim (section 6).
-4. Run the cheap experiments: #17 and #18 (CPU), #19 (about 20 min GPU). Decide whether one GPU
+4. ~~Run the cheap CPU experiments #17, #18 and #15~~ (done 2026-10-16; paper edits they need are
+   section 1A of `handoff/PENDING_PAPER_EDITS.md`). Still to run: #19 (about 20 min GPU). Decide whether one GPU
    session (script changed to keep predictions and the best checkpoint) should cover #20, #21,
    #23 and the HuggingFace checkpoints together.
 5. Generate the figures (#22).
