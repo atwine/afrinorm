@@ -1,0 +1,49 @@
+{
+  "state": "done",
+  "started_at": "2026-10-17T16:10:08Z",
+  "code_commit": "7462e4c64d019917b7bcdd01e8ada23d0e2d5412",
+  "task": "train_ext",
+  "args": {
+    "languages": [
+      "ewe"
+    ],
+    "epochs": 5.0,
+    "save_predictions": true
+  },
+  "max_hours": 1.5,
+  "message": null,
+  "id": "0003-ewe-5ep",
+  "updated_at": "2026-10-17T16:33:58Z",
+  "log_tail": [
+    "    diacritic_recall: 0.2388",
+    "    diacritic_f1: 0.3425",
+    "  cer_improved=True skeleton_stayed_sane=True elapsed=23.4min",
+    "  Sample predictions (first 5):",
+    "    [0] input:      \"Le Cote d'Ivoire: Ahmed si nye atiglinyi ahanola la ga dze kp\u0254, eye wole nu gblem le yiyim.\"",
+    "         reference:  \"Le C\u00f4te d'Ivoire: Ahmed si nye atiglinyi ahanola la ga dze kp\u0254, eye w\u00f2le nu gblem le yiyim.\"",
+    "         fine-tuned: \"Le Cote d'Ivoire: Ahmed si nye atiglinyi ahanola la ga dze kp\u0254, eye wole nu gbl\u1ebdm le yiyim.\"",
+    "    [1] input:      \"Atiglinyi si \u0192e ahano\u014bk\u0254e nye ahmed la gade e\u0256okui tome le Cote d'Ivoire.\"",
+    "         reference:  \"Atiglinyi si \u0192e ahano\u014bk\u0254e nye ahmed la gade e\u0256okui tome le \u0108ote d'Ivoire.\"",
+    "         fine-tuned: \"Atiglinyi si \u0192e ahano\u014bk\u0254e nye ahmed la gade e\u0256okui tome le Cote d'Ivoire.\"",
+    "    [2] input:      \"Dua kpl\u0254lawo be agbogidi la gasi tso N'zi River Lodge kp\u0254 la me, eye wole nu gblem le duawo me le yiyim.\"",
+    "         reference:  \"Dua kpl\u0254lawo be agbogidi la gasi tso N'zi River Lodge kp\u0254 la me, eye w\u00f2le nu gblem le duawo me le yiyim.\"",
+    "         fine-tuned: \"Dua kpl\u0254lawo be agbogidi la gasi tso N'zi River Lodge kp\u0254 la me, eye wole nu gbl\u1ebdm le duawo me le yiyim.\"",
+    "    [3] input:      'le RDC, hafi asi naka gbadagba a\u0256e si do avu na ny\u0254nuwo la, ame at\u0254 s\u0254\u014b \u0192e agbe tsi eme.'",
+    "         reference:  'le RDC, hafi asi naka gbadagba a\u0256e si do avu na ny\u0254nuwo la, ame at\u0254 s\u0254\u014b \u0192e agbe tsi eme.'",
+    "         fine-tuned: 'le RDC, hafi asi naka gbadagba a\u0256e si do avu na ny\u0254nuwo la, ame at\u0254 s\u0254\u014b \u0192\u00e8 agbe tsi eme.'",
+    "    [4] input:      'Le Republique democratique du Congo, gbadagba a\u0256e wu ame gb\u0254lo \u0256eka kple gbadagba bubu et\u0254 esi wodi be woalee le esime wodo avu na ny\u0254nu a\u0256ewo le Kisangani le dua \u0192e dziehe\u0263eto\u0256o\u0192e nyits\u0254 dzo\u0256a; nyasia nutoame kpovit\u0254wo \u0256e \u0256e go na mi.'",
+    "         reference:  'Le R\u00e9publique d\u00e9mocratique du Congo, gbadagba a\u0256e wu ame gb\u0254lo \u0256eka kple gbadagba bubu et\u0254\u0303 esi wodi be woal\u00e9e le esime w\u00f2do avu na ny\u0254nu a\u0256ewo le Kisangani le dua \u0192e dziehe\u0263eto\u0256o\u0192e nyits\u0254 dzo\u0256a; nyasia nutoame kpovit\u0254wo \u0256e \u0256e go na mi.'",
+    "         fine-tuned: 'Le Republique democratique du Congo, gbadagba a\u0256e wu ame gb\u0254lo \u0256eka kple gbadagba bubu et\u0254 esi wodi be woalee le esime wodo avu na ny\u0254nu a\u0256ewo le Kisangani le dua \u0192e dziehe\u0263eto\u0256o\u0192e nyits\u0254 dzo\u0256a; nyasia nutoame kpovit\u0254wo \u0256e \u0256e go na mi.'",
+    "    Wrote (updated) /home/atwiine.mugume/gpu-runner/work/out/0003-ewe-5ep/result.json",
+    "    Removed /home/atwiine.mugume/gpu-runner/work/scratch/0003-ewe-5ep/ewe/final (scored and safely written).",
+    "",
+    "============================================================",
+    "DONE",
+    "============================================================"
+  ],
+  "elapsed_minutes": 23.8,
+  "finished_at": "2026-10-17T16:33:58Z",
+  "exit_code": 0,
+  "script_errors": 0,
+  "results_not_copied": []
+}

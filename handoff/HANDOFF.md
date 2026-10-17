@@ -13,6 +13,39 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-17 (38) — Claude (Claude Code) — GPU runs now go through the mailbox
+
+**Branches:** `gpu-runs` (pushed) and `gpu-approved` (at 7462e4c after the user merged PRs #28
+and #29). `development` is unchanged and not pushed.
+
+**What exists:** the mailbox runner, documented in `docs/GPU_RUNNER.md` on `gpu-runs`. Claude
+puts job files in the private repo `atwine/afrinorm-gpu-mailbox`. Cron on kla-ac-gpu-02 runs
+them on GPU 1, using only code from `gpu-approved`, and pushes back status, logs and results.
+No AI runs on the server. Only the user merges into `gpu-approved`; a laptop hook enforces this.
+When the laptop is off:
+- A GitHub Action in the mailbox opens an issue (a phone push) when a job ends, or when the
+  runner is quiet for 2 hours.
+- The hourly cloud routine "AfriNorm GPU mailbox watch" writes `reports/<id>.md`.
+
+**Done:**
+- Dummy trial 0001 (GPU check): "CONFIRMED same card".
+- Dummy trial 0002 (Ewe, 1 epoch): done in 7.2 minutes, 1563 predictions. The model learned
+  nothing in 1 epoch, which was expected.
+
+**Running and queued:**
+- `0003-ewe-5ep` (run plan #19) started 16:10 UTC.
+- `0004-seeds-45-46` (#23: bbj, fon, ibo, wol and yor; predictions and checkpoints kept;
+  10-hour limit) follows it.
+
+**Next:**
+- Copy `results/0003-*` and `results/0004-*` from the mailbox into `results/`, then update
+  `PENDING_PAPER_EDITS.md`.
+- The Linux symlink tests are still unverified on the server.
+
+**Reuse:** a template repo for other projects, `atwine/gpu-mailbox-template` (see its PLAYBOOK.md).
+
+---
+
 ## 2026-10-16 (37) — Claude (Claude Code) — overnight CPU batch finished (#17, #18, #15)
 
 **Branch:** `development`. Not pushed.

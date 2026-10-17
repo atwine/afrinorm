@@ -1,0 +1,29 @@
+{
+ "job_id": "0003-ewe-5ep",
+ "task": "train_ext",
+ "args": {
+  "languages": [
+   "ewe"
+  ],
+  "epochs": 5.0,
+  "save_predictions": true
+ },
+ "max_hours": 1.5,
+ "state": "done",
+ "code_commit": "7462e4c64d019917b7bcdd01e8ada23d0e2d5412",
+ "code_branch": "gpu-approved (atwine/afrinorm)",
+ "server": "kla-ac-gpu-02, GPU 1 (NVIDIA A100 80GB PCIe)",
+ "started_at": "2026-10-17T16:10:08Z",
+ "finished_at": "2026-10-17T16:33:58Z",
+ "elapsed_minutes": 23.8,
+ "exit_code": 0,
+ "script_errors": 0,
+ "concurrent_jobs": 1,
+ "copied_from": "atwine/afrinorm-gpu-mailbox results/0003-ewe-5ep at 4bbe088af0c34da1abd5ef4da9613bc251a01408",
+ "sha256": {
+  "predictions/ewe.jsonl": "619d45fd7a35fe0151bc43138e89632fc9347a420ae63e770a53b6b1cdce5e8e",
+  "result.json": "c29a58f5d22223a72c06c3223791568d8cdd153307e6870620c93501187bd8dd",
+  "run.log": "8cfd40c576cc29b63d8406b70efcf8cb4bb472520e8a1a9d4291a3e6ae2e4d9e",
+  "status.json": "6460bc8253b8b56163f08fad275060216bc7bb1a6c3253ad7996aaa8150f0797"
+ }
+}
