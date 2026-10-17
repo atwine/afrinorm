@@ -20,3 +20,8 @@ date	unit	kind	decision_or_result	why	evidence
 2026-10-17	U2	decision	train_ext_server.py gets --epochs that overrides ewe's hard-coded 10 (needed for #19); without it ewe keeps 10	RUN_PLAN.md GPU prep item 2	tests/test_server_scripts_wiring.py::test_ext_*
 2026-10-17	U2	result	VERIFIED on CPU: helper tests 4/4 (projected view equals default path on a tiny model), wiring tests 4/4 (real main() of both scripts with training stubbed), full suite 206 passed, ruff clean	Wiring checked before it costs GPU time	pytest
 2026-10-17	U2	open	INCONCLUSIVE: no end-to-end run with real ByT5-small weights (not cached locally, 1.2 GB download avoided); first real check is job #19 (Ewe, ~25 min) on the server	Cheapest real test is the short job	planned
+2026-10-17	U3	decision	Setup script is idempotent, uses no sudo, never touches ~/afrinorm's files (fetch + show only), and starts the first tick in the background	The user runs it once; a queued long job must not hold their terminal	scripts/gpu_runner_setup.sh
+2026-10-17	U3	decision	The setup script runs tests/test_gpu_runner.py on the server when pytest is available	Closes the U1 Linux-kill gap on the real machine	scripts/gpu_runner_setup.sh step 5
+2026-10-17	U3	decision	Mailbox key is added as a deploy key by Claude via gh, from the public key the user pastes into chat	A public key is not a secret; saves the user a trip through GitHub settings	scripts/gpu_runner_setup.sh step 2
+2026-10-17	U3	result	bash -n syntax check passes; shellcheck not installed locally	Static check only; the real check is the user's run	bash -n
+2026-10-17	U3	open	gpu-approved does not exist on GitHub yet; Claude is blocked from writing it. Ask the user at go-live how to create it	Ask before choosing	planned U5
