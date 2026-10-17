@@ -51,15 +51,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from _server_run_harness import write_results_and_cleanup
+from _server_run_harness import keep_checkpoint, predict_and_score, write_results_and_cleanup
 
 from afrinorm.data.afriadr import LANGUAGES, load_split
-from afrinorm.eval.metrics import evaluate_all
 from afrinorm.models.byt5 import (
     TrainConfig,
     aggregate_seed_results,
     cleanup_intermediate_checkpoints,
-    generate_predictions,
     train_byt5,
 )
 
@@ -91,6 +89,13 @@ def main() -> None:
                          help="Cap validation examples per language. Smoke-test use only.")
     parser.add_argument("--max-test-samples", type=int, default=None,
                          help="Cap held-out test examples per language. Smoke-test use only.")
+    parser.add_argument("--predictions-dir", type=Path, default=None,
+                         help="Save per-sentence test predictions (with and without skeleton "
+                              "projection) as <lang>_seed<seed>.jsonl here, and also score the "
+                              "unprojected output. Scores of the default path are unchanged.")
+    parser.add_argument("--keep-checkpoint-dir", type=Path, default=None,
+                         help="Move each scored checkpoint to <dir>/<lang>_seed<seed> instead "
+                              "of deleting it.")
     args = parser.parse_args()
 
     languages = list(LANGUAGES) if args.languages == "all" else [s.strip() for s in args.languages.split(",") if s.strip()]
@@ -182,17 +187,24 @@ def main() -> None:
                     print(f"    Removed intermediate checkpoint {removed} (redundant with final/).")
 
                 print(f"    Generating predictions on {len(test_examples)} test examples ...")
-                hyps = generate_predictions(model, tokenizer, texts)
-                scores = evaluate_all(refs, hyps)
+                _, scores, extra = predict_and_score(
+                    model, tokenizer, texts, refs, args.predictions_dir, f"{lang}_seed{seed}",
+                    unprojected_key="scores_unprojected")
                 elapsed_minutes = (time.time() - seed_start) / 60
                 for metric, value in scores.items():
                     print(f"      {metric}: {value:.4f}")
                 print(f"    elapsed={elapsed_minutes:.1f}min")
 
+                if args.keep_checkpoint_dir is not None:
+                    extra["checkpoint"] = str(keep_checkpoint(
+                        checkpoint_dir, args.keep_checkpoint_dir, f"{lang}_seed{seed}"))
+                    checkpoint_dir = None  # moved, so the cleanup below has nothing to delete
+
                 per_seed_results[str(seed)] = {
                     "seed": seed,
                     "elapsed_minutes": elapsed_minutes,
                     "scores": scores,
+                    **extra,
                 }
                 per_seed_scores.append(scores)
                 scored = True

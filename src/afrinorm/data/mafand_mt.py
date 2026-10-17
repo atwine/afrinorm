@@ -33,7 +33,8 @@ def download_split(lang: str, split: str, cache_dir: str | Path | None = None) -
     path = root / "mafand_mt" / LANGUAGE_PAIRS[lang] / f"{split}.json"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        urlretrieve(f"{REPO_URL}/{LANGUAGE_PAIRS[lang]}/{split}.json", path)
+        # Host and scheme are the fixed REPO_URL; lang and split pass _validate's allowlists.
+        urlretrieve(f"{REPO_URL}/{LANGUAGE_PAIRS[lang]}/{split}.json", path)  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
     return path
 
 

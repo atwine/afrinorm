@@ -37,14 +37,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from _server_run_harness import write_results_and_cleanup
+from _server_run_harness import predict_and_score, write_results_and_cleanup
 
 from afrinorm.data.mafand_mt import load_split
 from afrinorm.eval.metrics import evaluate_all
 from afrinorm.models.byt5 import (
     TrainConfig,
     cleanup_intermediate_checkpoints,
-    generate_predictions,
     train_byt5,
 )
 
@@ -86,6 +85,13 @@ def main() -> None:
                          help="Cap dev examples. Smoke-test use only.")
     parser.add_argument("--max-test-samples", type=int, default=None,
                          help="Cap held-out test examples. Smoke-test use only.")
+    parser.add_argument("--epochs", type=float, default=None,
+                         help="Epochs for every language, overriding LANGUAGE_OVERRIDES too "
+                              "(e.g. ewe's 10). Default: per-language config.")
+    parser.add_argument("--predictions-dir", type=Path, default=None,
+                         help="Save per-sentence test predictions (with and without skeleton "
+                              "projection) as <lang>.jsonl here, and also score the unprojected "
+                              "output. Scores of the default path are unchanged.")
     args = parser.parse_args()
 
     languages = [s.strip() for s in args.languages.split(",") if s.strip()]
@@ -137,6 +143,8 @@ def main() -> None:
                 print(f"    {metric}: {value:.4f}")
 
             lang_config = _config_for(lang, args.default_epochs, args.train_batch_size)
+            if args.epochs is not None:
+                lang_config["num_train_epochs"] = args.epochs
             print(f"  Fine-tuning google/byt5-small: {lang_config['num_train_epochs']} epochs, "
                   f"batch size {lang_config['per_device_train_batch_size']}, "
                   f"metric_for_best_model={lang_config['metric_for_best_model']!r} ...")
@@ -155,8 +163,9 @@ def main() -> None:
                 print(f"  Removed intermediate checkpoint {removed} (redundant with final/).")
 
             print(f"  Generating predictions on {len(test_examples)} test examples ...")
-            hyps = generate_predictions(model, tokenizer, texts)
-            after_scores = evaluate_all(refs, hyps)
+            hyps, after_scores, extra = predict_and_score(
+                model, tokenizer, texts, refs, args.predictions_dir, lang,
+                unprojected_key="after_unprojected")
             for metric, value in after_scores.items():
                 print(f"    {metric}: {value:.4f}")
 
@@ -193,6 +202,7 @@ def main() -> None:
                     {"input": texts[i], "reference": refs[i], "fine_tuned": hyps[i]}
                     for i in range(n_samples)
                 ],
+                **extra,
             }
             scored = True
 

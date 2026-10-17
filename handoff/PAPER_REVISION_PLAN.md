@@ -10,6 +10,11 @@ to verify. Work them top to bottom; P1 items are cheapest per point of score.
 
 Status values: `todo` · `in progress` · `done` · `blocked (user)`.
 
+**2026-10-15 correction:** no T9 checkpoint or per-sentence prediction was kept
+(`scripts/_server_run_harness.py` deletes each checkpoint after scoring). P2.1 and the
+skeleton-projection half of P2.2 therefore need retraining, not rescoring, and P3.4's
+HuggingFace checkpoints need retraining too. See `START_HERE.md` section 6.
+
 ---
 
 ## P0 — Blockers (must be resolved before any submission)
@@ -192,6 +197,16 @@ Copied `PROMPT_TEMPLATE` from `scripts/zeroshot_llm/zeroshot_llm.py` verbatim in
 - §9 promises the repo goes public by submission. Also needed: trained checkpoints on
   HuggingFace (one per language, best seed) and `CITATION.cff` finalized. Tracked as T11 in
   `TASKS.md`. Journals increasingly require this *at* submission.
+
+---
+
+## Not yet triaged: 2026-10-01 writing review
+
+`handoff/WRITING_REVIEW_2026-10-01.md` lists 14 further findings about the draft (unsupported
+claims, reference-list gaps) and 3 questions for the user. None has an issue yet. Item 1 is
+fixed (2026-10-15): Section 5.4 now explains that Bambara's DER of 0.0 is an empty-denominator
+default because its test split has no combining marks (`results/mafand_diacritic_coverage.json`).
+Triage the rest into issues or direct fixes.
 
 ---
 

@@ -7,6 +7,271 @@ progress, add a new entry at the top before ending the session — don't wait to
 Each entry: date, agent, branch worked on, what changed, what's next, anything the other
 agent needs to know before touching the repo (open decisions, things mid-flight, gotchas).
 
+**New to this project, or starting a fresh session? Read [`START_HERE.md`](START_HERE.md)
+first.** It is a one-page snapshot of the project, its current state, open work, and the rules
+for working here. This log is the detailed history behind it.
+
+---
+
+## 2026-10-16 (37) — Claude (Claude Code) — overnight CPU batch finished (#17, #18, #15)
+
+**Branch:** `development`. Not pushed.
+
+**What ran:** the batch from entry 36, all against commit `abfefdd` with a clean tree. The laptop
+restarted overnight during `fon` seed 44; `C:\Users\ic\afrinorm_local_runs\run_batch_resume.ps1`
+reran only the unfinished steps (finished seeds were skipped). Batch done 2026-10-16 11:18.
+
+**#17, `results/reproduce_ayoola_yad_nfd.json`:** the calibration rerun reproduces
+`results/reproduce_ayoola_yad.json` exactly (all differences 0.0; 141 min on CPU). NFD does not
+explain the Table 4 CER gap: CER is 0.111 under NFC and 0.096 under NFD, against the published
+0.3485. §5.3 must report the hypothesis as tested and ruled out (see `PENDING_PAPER_EDITS.md`).
+
+**#18 and #15, `results/bilstm_crf_baseline_3seed.json`:** BiLSTM-CRF, 8 epochs, seeds 42-44,
+all five languages. DER mean ± sample std, with ByT5 from `results/train_3seed.json`:
+
+| lang | BiLSTM-CRF | ByT5 |
+|---|---|---|
+| ibo | 0.079 ± 0.022 | 0.060 ± 0.002 |
+| wol | 0.124 ± 0.006 | 0.085 ± 0.003 |
+| yor | 0.148 ± 0.006 | 0.094 ± 0.001 |
+| fon | 0.305 ± 0.003 | 0.330 ± 0.004 |
+| bbj | 0.422 ± 0.052 | 0.389 ± 0.003 |
+
+- The `ibo`/`yor` seed-42 rerun matches `results/bilstm_crf_baseline.json` exactly (DER, CER, WER).
+- `ibo` and `bbj` are seed-sensitive in DER only (CER spread ≤0.002); seed 42 was the best seed
+  for both. The single-seed `ibo` "nearly ties ByT5" note in `bilstm_crf_baseline.json` does not
+  hold over three seeds.
+- `fon`: BiLSTM-CRF beats ByT5 on every seed.
+- Wall-clock times are not usable as a cost measure: identical work took 33-104 min (`ibo`) and
+  18-60 min (`wol`) depending on what else the laptop was doing.
+
+**What's next:** the paper edits these results require are parked in section 1A of
+`handoff/PENDING_PAPER_EDITS.md`; the user plans to resume paper work later on 2026-10-16 or the
+following week. No GPU runs on 2026-10-16 (user); the GPU decisions remain in
+`handoff/RUN_PLAN.md`. GitHub issues #15, #17 and #18 are still open on GitHub.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (36) — Claude (Claude Code) — local run scripts; overnight CPU batch started
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**What changed:**
+- `scripts/train_bilstm_crf_local.py` (new): multi-seed BiLSTM-CRF on the local CPU, any
+  languages and seeds, resumable, records git commit per run, keeps per-sentence predictions
+  outside the repo.
+- `scripts/kaggle/reproduce_ayoola_yad/reproduce_ayoola_yad.py`: `--work-dir` (default still
+  `/kaggle/working`), skips the Kaggle install when not on Kaggle, `--max-test-samples` for smoke
+  tests, records elapsed time.
+- `scripts/rescore_yad_nfd.py` (new): CER/WER under NFC and NFD for issue #17, plus a
+  rerun-versus-committed comparison.
+- `tests/test_local_run_scripts.py` (new, 4 tests).
+
+**Running now (started 2026-10-15 14:17, on the user's laptop):**
+`C:\Users\ic\afrinorm_local_runs\run_batch.ps1`, steps in order: #17 calibration rerun and NFD
+rescoring, #18 `ibo`/`yor` seeds 43-44, #15 `bbj`/`fon`/`wol` seeds 42-44, then `ibo`/`yor`
+seed 42 rerun (reproducibility check). Expected to finish about 02:15. Progress:
+`C:\Users\ic\afrinorm_local_runs\logs\progress.log`. Outputs: `results/reproduce_ayoola_yad_nfd.json`
+and `results/bilstm_crf_baseline_3seed.json` (uncommitted until the user has seen them);
+predictions stay in `C:\Users\ic\afrinorm_local_runs\`. Rerunning the script resumes.
+
+**What's next:** review the results, commit them, then the GPU decisions in `handoff/RUN_PLAN.md`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (35) — Claude (Claude Code) — paper edits paused; run plan written
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**Decision (user):** pause changes to `PAPER_DRAFT.md` until the remaining experiments have run,
+because their results may change what the paper says. Paper work resumes only where it unblocks
+or follows a run.
+
+**What changed:**
+- `handoff/PENDING_PAPER_EDITS.md`: everything drafted or found but not applied. It holds the
+  §5.1 and §6 corrections for the confounded Wolof/Yorùbá claim (full text), the
+  `COMPLEXITY_PROFILE.md` fix, the reference-audit fixes, content gaps, and a table of which
+  sections each planned run will change.
+- `handoff/RUN_PLAN.md`: what is left to run, local CPU versus GPU server, prep needed, and time
+  estimates from recorded timings. Key facts: only GPU 1 on `kla-ac-gpu-02` is ours, and the
+  server pulls code from GitHub, so new script changes need a push first.
+
+**What's next:** the user decides on the push, on seeds 45/46 (#23) and on the optional runs;
+then prep the scripts (local runner for BiLSTM-CRF, local paths for the calibration rerun,
+prediction saving in `train_3seed_server.py`, Ewe epoch override) and start the runs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (34) — Claude (Claude Code) — reference audit, literature search, novelty restated
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**Reference audit** (`fasttrack-reference-audit` skill, FastTrack connector): all 16 references
+exist; 4 have errors (Ayoola given name, Reasat first author, Siminyu co-author spelling,
+Stankevičius author count); 7 need a human to open the paper. Details in `START_HERE.md`
+section 6. Those fixes are **not** applied yet.
+
+**Literature search** (Consensus plus FastTrack duplication test, gap saturation and topic
+debate): the old "every African language … one-off" and "no prior work packages this recipe"
+claims did not hold (De Pauw 2007, Scannell 2011, Chen et al. 2024; Náplava 2018/2021 for
+non-African languages). Chen et al. 2024 also found MT quality unaffected by removing diacritics,
+which contradicted "measurably degrade every one of those tasks". The user chose the
+"neural-era successor" framing with the evaluation protocol as the second contribution.
+
+**What changed:**
+- `PAPER_DRAFT.md`: abstract, Section 1, Section 2 and Section 8 rewritten with the
+  `paper-writing-coach` skill (mean sentence length 14–19 words, was 29–41). Contributions are
+  named (system, evaluation, analysis), so "first contribution" in §3, §5.4, §7 and the Figure 2
+  spec now say "system contribution".
+- 7 references added, each confirmed against Crossref/OpenAlex: De Pauw et al. 2007, Scannell
+  2011, Chen et al. 2024, Gali and Muhammad 2026 (Yo-ByT5), Toyin et al. 2026, Náplava et al. 2018
+  and 2021. Náplava 2018's twelve languages were read from the paper (none African).
+- No availability sentence in the abstract until the user answers review question 3.
+
+**Found, not fixed:** the §5.1 claim that a single seed swapped Wolof and Yorùbá is confounded
+(different `max_length` and checkpoint selection). See `START_HERE.md` section 6.
+
+**What's next:** the user picks: §5.1 correction, the audit's reference fixes, §5.2 LLM-debate
+paragraph, CPU experiments (#17, #18).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (33) — Claude (Claude Code) — readiness audit; four wording fixes
+
+**Branch:** `development`, direct commit. Not pushed.
+
+**Audit:** the user asked whether the paper is near submission. It is not. Every number in
+Tables 1 to 5 and Appendices A, B and D was recomputed from `results/` and matches; the §6
+Spearman values and permutation p-values were rechecked by hand (closes review item 10). Three
+new problems: no checkpoint or per-sentence prediction survives (the server harness deletes
+checkpoints after scoring), so #20, #21 and HuggingFace publishing need retraining; the Ewe
+epoch reasoning used the test split's 63% where the training split is 51%; Appendix C claimed
+the LLM predictions were saved. The full list of what remains is in `START_HERE.md` section 6.
+
+**What changed (user-approved scope, no decisions needed from the user):**
+- Section 5.4 and abstract: Ewe exposure now uses the training split (1,035 of 2,026 sentences,
+  51%); 10 epochs gave about 93% of `bbj`'s exposure, parity needed about 10.8.
+- Section 5.2 now points to Appendix C for the prompt; Appendix C no longer claims predictions
+  are stored in `results/zeroshot_llm/`.
+- Dangling references: §4.4 no longer cites Section 2 for "single-seed results are the norm"
+  (Section 2 never said it; the claim was dropped rather than sourced); §6 no longer mentions
+  "an earlier version of this analysis" and anchors the single-seed comparison to §5.1
+  (values in `COMPLEXITY_PROFILE.md`); §5.1 now points to Appendix B; Figures 2, 3, 5 and 6 are
+  referenced in the text. Optional Figure 4 left unreferenced until the user decides to keep it.
+- The "89–98%" in §4.2 now has a source: new `scripts/ngram_constraint_audit.py` writes
+  `results/ngram_constraint_audit.json` (88.7% `ibo` to 98.4% `fon`); 3 new tests.
+- `START_HERE.md` and `PAPER_REVISION_PLAN.md` updated to match.
+
+173 tests pass, ruff clean.
+
+**What's next:** the user picks. Likely: full reference audit plus the literature search for the
+absence claims; the three review questions; #17/#18 on CPU; a decision on one combined GPU
+session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (32) — Claude (Claude Code) — Bambara DER error found and fixed in the paper
+
+**Branch:** `development`, direct commit. Not pushed (the user asked for no push).
+
+**What changed:** fixed writing-review item 1. Bambara's DER of 0.0 in `results/train_ext.json`
+is not a perfect score: the MAFAND-MT Bambara test split has no combining marks (`ɛ`, `ɔ`, `ɲ`,
+`ŋ` are base letters), so DER has an empty denominator and `metrics.py` returns 0.0 by default.
+The "86% undiacritized" figure came from the mislabelled `fraction_test_examples_with_zero_diacritics`
+field, which measures input == reference; the other 14% of Bambara sentences differ only by
+non-breaking spaces. Twi's test split has a single marked letter, so its DER of 1.0 is one
+missed mark.
+- New `scripts/mafand_diacritic_coverage.py` writes `results/mafand_diacritic_coverage.json`
+  (marked sentences and letters per language and split); 2 new tests.
+- `PAPER_DRAFT.md`: Section 5.4 paragraph rewritten; abstract, Figure 5 spec and caption, and
+  Section 7 wording ("informally written" was wrong, MAFAND-MT is translated news) corrected;
+  Section 9.1 maps the new results file.
+- `results/train_ext.json`: added `_meta.correction_2026_10_15`; recorded scores untouched.
+- Corrected the 86% figure in `README.md`, `docs/DEVELOPMENT.md`, the `train_ext.py` docstring
+  and `START_HERE.md`. Left as historical records: `CHANGELOG.md`, `PHASE1_TRAINING_RESULTS.md`,
+  `PAPER_OUTLINE.md`, `TASKS.md`, task briefs, and `WRITING_REVIEW_2026-10-01.md`.
+
+170 tests pass, ruff clean.
+
+**What's next:** the user picks. Open from `START_HERE.md` section 7: journal choice (#27) and
+the review's 3 questions, triage of review items 2 to 14, then #17/#18/#19.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (31) — Claude (Claude Code) — security scanners set up and run once; nothing pushed
+
+**Branch:** `development`, direct commit. The user asked for the scans but **no push** yet.
+
+**What changed:** ran the `security-scans` skill. Added `.pre-commit-config.yaml` (gitleaks on
+every commit, hook installed) and `.github/workflows/security-scans.yml` (gitleaks over full
+history, pip-audit, Semgrep on every push; npm job dropped, no JavaScript). Since CI cannot run
+without a push, every scanner was run locally instead:
+- gitleaks: current files and the whole history across all branches are clean. The hook
+  refused a test commit carrying a fake GitHub token.
+- Semgrep (same Docker image as CI): one false alarm in `src/afrinorm/data/mafand_mt.py`
+  (`urlretrieve` with a URL built from a fixed host plus allowlisted values), suppressed with
+  `# nosemgrep` and a reason. Now exits 0 with `--error`.
+- pip-audit: 49 holes in `requirements-kaggle.txt` (old minimum pins, never what actually ran),
+  7 distinct holes in `scripts/server_requirements_pin.txt` (torch 2.10, transformers 5.0,
+  accelerate 1.13). All serious ones need an attacker-supplied model or checkpoint; the project
+  only loads `google/byt5-small`, its own checkpoints and one Masakhane model. Real exposure is
+  `afrinorm restore --checkpoint <untrusted repo>` on transformers below 5.3.
+- Local `.venv` only (not tracked): upgraded urllib3, multidict and setuptools to their fixed
+  versions; `pip check` clean, 168 tests pass. accelerate 1.14.0 has no fix released yet.
+
+Full triage: `handoff/SECURITY_SCANS_2026-10-15.md`. `START_HERE.md` updated to match.
+
+**Waiting on the user (not decided here):** whether to upgrade the pinned torch/transformers
+(September showed newer versions break generation, so this needs GPU re-testing); how to stop
+the CI `python-deps` job failing on every push (the `+cu128` pins are not on PyPI, and the
+Kaggle pins carry 49 holes; options listed in the triage file); and the parked T13 worktree,
+where commits are now refused until its branch gets `.pre-commit-config.yaml`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+---
+
+## 2026-10-15 (30) — Claude (Claude Code) — handoff snapshot: START_HERE.md, untracked review committed
+
+**Branch:** `development`, direct commits (docs plus one lint fix; no behaviour change).
+
+**What changed:** first session in about a month. Audited the repo before the user starts a
+fresh session on a different model:
+- Added `handoff/START_HERE.md`, a one-page entry point (project, objective, state, file map,
+  open issues, rules, environment, first steps). This log was 31 entries and about 100 KB with
+  no single overview.
+- Committed `handoff/WRITING_REVIEW_2026-10-01.md`, which had been sitting untracked since
+  2026-10-01. It holds 14 findings about `PAPER_DRAFT.md` from an independent writing review,
+  plus 3 questions for the user. None is in the issue tracker yet.
+- Re-checked the review's biggest claim and confirmed it: `PAPER_DRAFT.md` lines 493 to 494 say
+  Bambara DER stayed "at or near 1.0", but `results/train_ext.json` records 0.0 before and after
+  training. Also noted that an exact 0.0 is odd when 14% of Bambara test sentences carry
+  diacritics; worth explaining before the sentence is rewritten.
+- Fixed the only ruff finding (import order in `scripts/kaggle/version_check/version_check.py`).
+  `pytest`: 168 passed. `ruff check .`: clean.
+
+**Not pushed.** The user's global push hook needs `.pre-commit-config.yaml` and
+`.github/workflows/security-scans.yml`, and this repo has neither. Run the `security-scans`
+skill (or get the user's opt-out) and ask before pushing.
+
+**What's next:** user decisions first (journal #27, the review's 3 questions), then the
+confirmed Bambara fix, triage of the other 13 review items, and the cheap experiments
+#17/#18/#19. Full list in `START_HERE.md` section 7.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ---
 
 ## 2026-09-16 (29) — Claude (Claude Code) — filed GitHub issues for every remaining PAPER_REVISION_PLAN.md item
