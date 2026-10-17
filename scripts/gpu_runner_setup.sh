@@ -41,10 +41,18 @@ ok "nvidia-smi present"
 CODE_URL="$(git -C "$HOME/afrinorm" remote get-url origin)"
 CODE_SSH="$(git -C "$HOME/afrinorm" config --get core.sshCommand || true)"
 ok "AfriNorm code comes from $CODE_URL"
-if crontab -l >/dev/null 2>&1 || crontab -l 2>&1 | grep -qi "no crontab"; then
+# `crontab -l` exits 1 with "no crontab for <user>" when the account simply has no jobs
+# yet. Capture its answer instead of piping it: under pipefail that exit code used to fail
+# the check even though cron was fine (2026-10-17, first run on kla-ac-gpu-02).
+if CRON_OUT="$(crontab -l 2>&1)" || printf '%s' "$CRON_OUT" | grep -qi "no crontab"; then
   ok "cron is available to your account"
 else
-  fail "cron is not available to your account; send this message to Claude"
+  fail "cron is not available to your account ($CRON_OUT); send this message to Claude"
+fi
+if systemctl is-active --quiet crond 2>/dev/null || systemctl is-active --quiet cron 2>/dev/null; then
+  ok "the cron service is running"
+else
+  printf '  NOTE could not confirm the cron service is running; Claude checks the first ticks\n'
 fi
 
 step "2/6  GitHub's identity"
