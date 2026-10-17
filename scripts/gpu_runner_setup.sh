@@ -102,8 +102,14 @@ fi
 if [ -n "$CODE_SSH" ]; then
   git -C "$RUNNER/code" config core.sshCommand "$CODE_SSH"
 fi
-git -C "$RUNNER/code" fetch -q origin gpu-approved || fail "branch gpu-approved not found on GitHub yet"
-git -C "$RUNNER/code" checkout -q --force --detach FETCH_HEAD
+# Full ref names: a tag called gpu-approved must never stand in for the approved branch.
+git -C "$RUNNER/code" fetch -q --no-tags origin \
+  "+refs/heads/gpu-approved:refs/remotes/origin/gpu-approved" \
+  || fail "branch gpu-approved not found on GitHub yet"
+git -C "$RUNNER/code" checkout -q --force --detach refs/remotes/origin/gpu-approved
+if git config --global --get-regexp '^filter\.' >/dev/null 2>&1; then
+  printf '  NOTE global git filters are configured; the runner sets GIT_LFS_SKIP_SMUDGE=1 anyway\n'
+fi
 ok "code at $RUNNER/code, gpu-approved $(git -C "$RUNNER/code" rev-parse --short HEAD)"
 
 step "5/6  Config and self-test"

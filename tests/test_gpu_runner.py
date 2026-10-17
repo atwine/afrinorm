@@ -99,6 +99,7 @@ def world(tmp_path):
         gpu_uuid_probe=(sys.executable, "-c", "print('0, GPU-aaa'); print('1, GPU-bbb')"),
         apps_probe=(sys.executable, "-c", "print('4242, GPU-aaa')"),
         poll_seconds=0.05, sync_seconds=0.2, progress_seconds=0.3, grace_seconds=1,
+        min_free_gb=0,
     )
     return {"cfg": cfg, "claude": claude, "dev": dev, "approved_sha": approved_sha}
 
@@ -370,6 +371,53 @@ def test_busy_message_never_includes_other_peoples_command_lines(world):
     cfg = replace(world["cfg"], process_probe=(
         sys.executable, "-c", "print('1234 python train_3seed_server.py --token=SECRET')"))
     assert gpu_runner.gpu_busy(cfg) == "a hand-started training script is already running"
+
+
+def test_a_tag_named_like_the_approved_branch_is_ignored(world):
+    dev = world["dev"]
+    (dev / "scripts" / "train_ext_server.py").write_text('MARKER = "tagged"\n' + FAKE_TRAIN,
+                                                         encoding="utf-8")
+    run("git", "-C", str(dev), "commit", "-qam", "unapproved, tagged")
+    run("git", "-C", str(dev), "push", "-q", "origin", "HEAD:refs/tags/gpu-approved")
+    send(world, {"id": "0002-ewe", "task": "train_ext", "max_hours": 1,
+                 "args": {"languages": ["ewe"]}})
+    assert gpu_runner.tick(world["cfg"]) == "done"
+    assert received(world, "0002-ewe")["code_commit"] == world["approved_sha"]
+    log = (world["claude"] / "logs" / "0002-ewe.log").read_text(encoding="utf-8")
+    assert "MARKER=approved" in log and "MARKER=tagged" not in log
+
+
+def test_a_supervision_crash_kills_the_job_instead_of_orphaning_it(world):
+    claude = world["claude"]
+    (claude / "status").write_text("a plain file where the status folder should be\n")
+    send(world, {"id": "0004-slow", "task": "train_ext", "max_hours": 1,
+                 "args": {"languages": ["ewe"], "epochs": 50}})
+    with pytest.raises(gpu_runner.MailboxTampered):
+        gpu_runner.tick(world["cfg"])
+    record = gpu_runner.LocalState(world["cfg"]).get("0004-slow")
+    assert record["state"] == "failed"
+    assert "job killed" in record["message"]
+    time.sleep(1)
+    assert not gpu_runner.pid_alive(record["pid"])
+
+
+def test_low_disk_makes_a_job_wait(world):
+    cfg = replace(world["cfg"], min_free_gb=10**9)
+    send(world, {"id": "0001-gpu", "task": "gpu_status", "max_hours": 1})
+    assert gpu_runner.tick(cfg) == "waiting"
+    assert "GB free on the work disk" in received(world, "0001-gpu")["message"]
+
+
+def test_too_many_kept_checkpoints_rejects_a_keep_checkpoint_job(world):
+    cfg = replace(world["cfg"], max_kept_checkpoints=0)
+    send(world, {"id": "0003-seeds", "task": "train_3seed", "max_hours": 1,
+                 "args": {"languages": ["yor"], "seeds": [45], "keep_checkpoint": True}})
+    assert gpu_runner.tick(cfg) == "rejected"
+    assert "checkpoints already kept" in received(world, "0003-seeds")["message"]
+
+
+def test_job_id_with_a_trailing_newline_is_refused():
+    assert gpu_runner.JOB_ID.fullmatch("0001-a\n") is None
 
 
 def test_wrong_gpu_guard(world):

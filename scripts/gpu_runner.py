@@ -94,6 +94,8 @@ class Config:
     progress_seconds: float = 900.0
     grace_seconds: float = 60.0
     log_cap_bytes: int = 5_000_000
+    min_free_gb: float = 50.0          # don't start a job if the work disk has less free
+    max_kept_checkpoints: int = 30     # refuse keep_checkpoint jobs beyond this many kept
 
     @classmethod
     def load(cls, path: Path) -> Config:
@@ -180,7 +182,7 @@ def parse_job(raw) -> Job:
     if not set(raw) <= {"id", "task", "args", "max_hours"}:
         raise JobError("job may only have the fields id, task, args, max_hours")
     job_id = raw.get("id")
-    if not isinstance(job_id, str) or not JOB_ID.match(job_id):
+    if not isinstance(job_id, str) or not JOB_ID.fullmatch(job_id):
         raise JobError("id must look like 0001-short-name (4 digits, then lowercase letters, "
                        "digits or hyphens)")
     task = TASKS.get(raw.get("task")) if isinstance(raw.get("task"), str) else None
@@ -259,9 +261,15 @@ def now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def git_env() -> dict:
+    # Never run a git-lfs download a mailbox .gitattributes/.lfsconfig could point
+    # somewhere, and never stop to ask for a password from cron.
+    return dict(os.environ, GIT_LFS_SKIP_SMUDGE="1", GIT_TERMINAL_PROMPT="0")
+
+
 def git(repo: Path, *args: str, check: bool = True) -> str:
     done = subprocess.run(["git", "-C", str(repo), *args], check=False, capture_output=True,
-                          text=True)
+                          text=True, env=git_env())
     if check and done.returncode != 0:
         detail = done.stderr.strip() or done.stdout.strip()
         raise RuntimeError(f"git {' '.join(args)} failed: {detail}")
@@ -405,7 +413,8 @@ class Mailbox:
         git(self.root, "config", "core.symlinks", "false")
         git(self.root, "fetch", "--quiet", "origin", self.cfg.mailbox_branch)
         rebase = subprocess.run(["git", "-C", str(self.root), "rebase", "--quiet",
-                                 self.remote_ref], check=False, capture_output=True)
+                                 self.remote_ref], check=False, capture_output=True,
+                                env=git_env())
         if rebase.returncode == 0:
             return
         git(self.root, "rebase", "--abort", check=False)
@@ -414,7 +423,8 @@ class Mailbox:
     def stop_requested(self) -> bool:
         """Read STOP from the fetched remote branch, not from the working tree."""
         done = subprocess.run(["git", "-C", str(self.root), "cat-file", "-e",
-                               f"{self.remote_ref}:STOP"], check=False, capture_output=True)
+                               f"{self.remote_ref}:STOP"], check=False, capture_output=True,
+                              env=git_env())
         return done.returncode == 0
 
     def job_ids(self) -> list[str]:
@@ -425,7 +435,7 @@ class Mailbox:
             return []
         ids = []
         for path in sorted(jobs.glob("*.json")):
-            if JOB_ID.match(path.stem):
+            if JOB_ID.fullmatch(path.stem):
                 ids.append(path.stem)
             else:
                 print(f"[{now_iso()}] ignoring job file with a bad name: {path.name[:60]!r}",
@@ -449,10 +459,13 @@ class Mailbox:
         return target
 
     def write(self, relative: str, data: bytes) -> None:
-        target = self._target(relative)
-        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-        with os.fdopen(os.open(target, flags, 0o644), "wb") as handle:
-            handle.write(data)
+        try:
+            target = self._target(relative)
+            flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+            with os.fdopen(os.open(target, flags, 0o644), "wb") as handle:
+                handle.write(data)
+        except OSError as exc:  # e.g. a plain file committed where a folder should be
+            raise MailboxTampered(f"cannot write {relative}: {type(exc).__name__}") from None
 
     def write_status(self, record: dict) -> None:
         public = {k: v for k, v in record.items() if k != "pid"}
@@ -532,14 +545,20 @@ def job_on_wrong_gpu(cfg: Config, pid: int) -> bool:
 
 
 def checkout_code(cfg: Config) -> str:
-    git(cfg.code, "fetch", "--quiet", "origin", cfg.code_branch)
-    git(cfg.code, "checkout", "--quiet", "--force", "--detach", "FETCH_HEAD")
+    """Check out the approved *branch* by its full name. A short name would let a tag called
+    gpu-approved win over the branch, running code nobody approved."""
+    ref = f"refs/remotes/origin/{cfg.code_branch}"
+    git(cfg.code, "fetch", "--quiet", "--no-tags", "origin",
+        f"+refs/heads/{cfg.code_branch}:{ref}")
+    git(cfg.code, "checkout", "--quiet", "--force", "--detach", ref)
     return git(cfg.code, "rev-parse", "HEAD")
 
 
-def recover(cfg: Config, state: LocalState, box: Mailbox) -> bool:
-    """A job still marked running while we hold the lock lost its supervisor (reboot/crash)."""
-    changed = False
+def reap_orphans(cfg: Config, state: LocalState) -> list[str]:
+    """Jobs still marked running while we hold the lock lost their supervisor (reboot or
+    crash). Kill them first, before touching the mailbox, so a broken mailbox can't keep
+    an unsupervised job alive."""
+    reaped = []
     for job_id in state.ids():
         record = state.get(job_id)
         if record.get("state") != "running":
@@ -547,11 +566,26 @@ def recover(cfg: Config, state: LocalState, box: Mailbox) -> bool:
         pid = int(record.get("pid") or 0)
         if pid_alive(pid) and pid_is_our_job(pid, cfg):
             kill_tree(pid, cfg.grace_seconds)
-        box.write_status(state.update(
-            job_id, state="interrupted", finished_at=now_iso(),
-            message="runner stopped while this job ran (reboot or crash); job killed"))
-        changed = True
-    return changed
+        state.update(job_id, state="interrupted", finished_at=now_iso(),
+                     message="runner stopped while this job ran (reboot or crash); job killed")
+        reaped.append(job_id)
+    return reaped
+
+
+def resource_problem(cfg: Config, job: Job) -> tuple[str, str] | None:
+    """(state, reason) if the server can't take this job: 'waiting' for low disk (it may
+    clear), 'rejected' for too many kept checkpoints (it won't clear on its own)."""
+    cfg.work.mkdir(parents=True, exist_ok=True)
+    free_gb = shutil.disk_usage(cfg.work).free / 1e9
+    if free_gb < cfg.min_free_gb:
+        return "waiting", f"only {free_gb:.0f} GB free on the work disk (need {cfg.min_free_gb:g})"
+    if job.args.get("keep_checkpoint"):
+        kept_root = cfg.work / "checkpoints"
+        kept = sum(1 for _ in kept_root.glob("*/*")) if kept_root.is_dir() else 0
+        if kept >= cfg.max_kept_checkpoints:
+            return "rejected", (f"{kept} checkpoints already kept on the server (limit "
+                                f"{cfg.max_kept_checkpoints}); move or delete some first")
+    return None
 
 
 def collect_results(cfg: Config, box: Mailbox, job: Job) -> list[str]:
@@ -602,9 +636,23 @@ def run_job(cfg: Config, state: LocalState, box: Mailbox, job: Job, commit: str)
                   else {"start_new_session": True})
         proc = subprocess.Popen(argv, cwd=cfg.code, env=job_env(cfg), stdout=log,
                                 stderr=subprocess.STDOUT, **kwargs)
-    box.write_status(state.update(
-        job.id, state="running", started_at=now_iso(), pid=proc.pid, code_commit=commit,
-        task=job.task, args=job.args, max_hours=job.max_hours, message=None))
+    state.update(job.id, state="running", started_at=now_iso(), pid=proc.pid,
+                 code_commit=commit, task=job.task, args=job.args, max_hours=job.max_hours,
+                 message=None)
+    try:
+        return _supervise(cfg, state, box, job, proc, log_path, started)
+    except BaseException as exc:
+        # Never leave a job running without its time limit, STOP and GPU checks.
+        if proc.poll() is None:
+            kill_tree(proc.pid, 0)
+        state.update(job.id, state="failed", finished_at=now_iso(),
+                     message=f"runner error while supervising, job killed: {type(exc).__name__}")
+        raise
+
+
+def _supervise(cfg: Config, state: LocalState, box: Mailbox, job: Job, proc: subprocess.Popen,
+               log_path: Path, started: float) -> str:
+    box.write_status(state.get(job.id))
     box.publish(f"{job.id}: running")
 
     deadline = started + job.max_hours * 3600
@@ -673,8 +721,11 @@ def tick(cfg: Config) -> str:
         return "busy"
     try:
         state, box = LocalState(cfg), Mailbox(cfg)
+        reaped = reap_orphans(cfg, state)
         box.sync()
-        if recover(cfg, state, box):
+        for job_id in reaped:
+            box.write_status(state.get(job_id))
+        if reaped:
             box.publish("runner: marked interrupted jobs")
         if box.stop_requested():
             return "stopped"
@@ -691,12 +742,16 @@ def tick(cfg: Config) -> str:
                                           message=str(exc)[:MESSAGE_CAP_CHARS]))
             box.publish(f"{job_id}: rejected")
             return "rejected"
-        reason = gpu_busy(cfg)
-        if reason:
+        problem = resource_problem(cfg, job)
+        if problem is None and (reason := gpu_busy(cfg)):
+            problem = ("waiting", reason)
+        if problem:
+            outcome, reason = problem
             if state.get(job_id).get("message") != reason:
-                box.write_status(state.update(job_id, state="waiting", message=reason))
-                box.publish(f"{job_id}: waiting")
-            return "waiting"
+                extra = {"finished_at": now_iso()} if outcome == "rejected" else {}
+                box.write_status(state.update(job_id, state=outcome, message=reason, **extra))
+                box.publish(f"{job_id}: {outcome}")
+            return outcome
         return run_job(cfg, state, box, job, checkout_code(cfg))
     finally:
         lock.release()
