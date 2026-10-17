@@ -29,6 +29,7 @@ def opt(name):
     return argv[argv.index(name) + 1] if name in argv else None
 print("MARKER=" + MARKER)
 print("CUDA_VISIBLE_DEVICES=" + os.environ.get("CUDA_VISIBLE_DEVICES", ""))
+print("CUDA_DEVICE_ORDER=" + os.environ.get("CUDA_DEVICE_ORDER", ""))
 print("ACCENTS=Ṣùgbọ́n Màmá")
 print("PYTHONPATH0=" + os.environ.get("PYTHONPATH", "").split(os.pathsep)[0])
 print("ARGV=" + " ".join(argv), flush=True)
@@ -95,6 +96,8 @@ def world(tmp_path):
         mailbox=server_box, code=code, work=tmp_path / "work", python=sys.executable,
         gpu_probe=(sys.executable, str(probe)),
         process_probe=(sys.executable, "-c", "import sys; sys.exit(1)"),
+        gpu_uuid_probe=(sys.executable, "-c", "print('0, GPU-aaa'); print('1, GPU-bbb')"),
+        apps_probe=(sys.executable, "-c", "print('4242, GPU-aaa')"),
         poll_seconds=0.05, sync_seconds=0.2, progress_seconds=0.3, grace_seconds=1,
     )
     return {"cfg": cfg, "claude": claude, "dev": dev, "approved_sha": approved_sha}
@@ -141,7 +144,8 @@ def received(world, job_id: str) -> dict:
      "needs options: ['seeds']"),
     ({"id": "0001-x", "task": "train_ext", "max_hours": 1,
       "args": {"languages": ["ewe"], "epochs": 0}}, "epochs must be"),
-    ({"id": "0001-x", "task": "gpu_status", "max_hours": 1, "extra": 1}, "unknown job fields"),
+    ({"id": "0001-x", "task": "gpu_status", "max_hours": 1, "extra": 1},
+     "job may only have the fields"),
 ])
 def test_parse_job_rejects(job, message):
     with pytest.raises(gpu_runner.JobError, match=message.replace("[", r"\[").replace("]", r"\]")):
@@ -179,7 +183,9 @@ def test_runs_approved_job_on_gpu1_and_publishes_results(world):
     log = (claude / "logs" / "0002-ewe.log").read_text(encoding="utf-8")
     assert "MARKER=approved" in log
     assert "CUDA_VISIBLE_DEVICES=1" in log
+    assert "CUDA_DEVICE_ORDER=PCI_BUS_ID" in log
     assert "ACCENTS=Ṣùgbọ́n Màmá" in log
+    assert "pid" not in status  # process ids stay on the server
     assert f"PYTHONPATH0={world['cfg'].code / 'src'}" in log
     assert "--epochs 5" in log
     result = json.loads((claude / "results" / "0002-ewe" / "result.json").read_text())
@@ -258,13 +264,16 @@ def test_stop_file_halts_the_running_job_and_new_pickups(world):
 
 
 def test_second_tick_backs_off_while_one_holds_the_lock(world):
-    lock = world["cfg"].work / "runner.lock"
-    lock.parent.mkdir(parents=True)
-    lock.write_text(str(os.getpid()))
-    assert gpu_runner.tick(world["cfg"]) == "busy"
+    held = gpu_runner.RunnerLock(world["cfg"].work / "runner.lock")
+    assert held.acquire()
+    try:
+        assert gpu_runner.tick(world["cfg"]) == "busy"
+    finally:
+        held.release()
+    assert gpu_runner.tick(world["cfg"]) == "idle"
 
 
-def test_stale_lock_from_a_dead_tick_is_cleared(world):
+def test_leftover_lock_file_from_a_dead_tick_does_not_block(world):
     lock = world["cfg"].work / "runner.lock"
     lock.parent.mkdir(parents=True)
     lock.write_text("999999")
@@ -272,17 +281,103 @@ def test_stale_lock_from_a_dead_tick_is_cleared(world):
 
 
 def test_job_left_running_by_a_crash_is_marked_interrupted(world):
-    box = world["cfg"].mailbox
-    (box / "status").mkdir()
-    (box / "status" / "0002-ewe.json").write_text(json.dumps(
-        {"id": "0002-ewe", "state": "running", "pid": 999999}))
+    gpu_runner.LocalState(world["cfg"]).update("0002-ewe", state="running", pid=999999)
     assert gpu_runner.tick(world["cfg"]) == "idle"
     assert received(world, "0002-ewe")["state"] == "interrupted"
+
+
+def test_forged_status_in_the_mailbox_is_ignored(world):
+    # A tampered mailbox claims the job is done and names our own pid as "running".
+    claude = world["claude"]
+    (claude / "status").mkdir()
+    (claude / "status" / "0002-ewe.json").write_text(json.dumps({"state": "done"}))
+    (claude / "status" / "0009-ghost.json").write_text(
+        json.dumps({"state": "running", "pid": os.getpid()}))
+    send(world, {"id": "0002-ewe", "task": "train_ext", "max_hours": 1,
+                 "args": {"languages": ["ewe"]}})
+    assert gpu_runner.tick(world["cfg"]) == "done"  # ran anyway: only local state counts
+    assert received(world, "0002-ewe")["exit_code"] == 0
+    assert received(world, "0009-ghost") == {"state": "running", "pid": os.getpid()}  # untouched
+
+
+def test_symlinks_in_the_mailbox_are_never_followed(world, tmp_path):
+    secret = tmp_path / "authorized_keys"
+    secret.write_text("ssh-ed25519 REAL-KEY\n")
+    status = world["cfg"].mailbox / "status"
+    status.mkdir()
+    try:
+        os.symlink(secret, status / "0001-gpu.json")
+    except OSError:
+        pytest.skip("this machine can't create symlinks")
+    send(world, {"id": "0001-gpu", "task": "gpu_status", "max_hours": 1})
+    assert gpu_runner.tick(world["cfg"]) == "done"
+    assert secret.read_text() == "ssh-ed25519 REAL-KEY\n"
+    assert not (status / "0001-gpu.json").is_symlink()
+
+
+def test_symlinked_folder_in_the_mailbox_stops_the_write(world, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    try:
+        os.symlink(outside, world["cfg"].mailbox / "logs", target_is_directory=True)
+    except OSError:
+        pytest.skip("this machine can't create symlinks")
+    with pytest.raises(gpu_runner.MailboxTampered):
+        gpu_runner.Mailbox(world["cfg"]).write("logs/0001-gpu.log", b"x")
+    assert list(outside.iterdir()) == []
+
+
+def test_job_files_that_are_odd_are_rejected_not_crashed_on(world):
+    claude = world["claude"]
+    (claude / "jobs" / "0001-big.json").write_text("[" * 70_000)
+    (claude / "jobs" / "0002-dir.json").mkdir()
+    (claude / "jobs" / "0002-dir.json" / ".gitkeep").write_text("")
+    (claude / "jobs" / "Bad Name.json").write_text("{}")
+    push_from_claude(claude, "odd jobs")
+    assert gpu_runner.tick(world["cfg"]) == "rejected"
+    assert "larger than" in received(world, "0001-big")["message"]
+    assert gpu_runner.tick(world["cfg"]) == "rejected"
+    assert "plain file" in received(world, "0002-dir")["message"]
+    assert gpu_runner.tick(world["cfg"]) == "idle"  # the badly named file is skipped
+
+
+def test_a_broken_local_mailbox_history_is_reset_not_fatal(world):
+    box = world["cfg"].mailbox
+    (box / "status").mkdir()
+    (box / "status" / "clash.json").write_text("server copy")
+    run("git", "-C", str(box), "add", "-A")
+    run("git", "-C", str(box), "commit", "-qm", "local")
+    claude = world["claude"]
+    (claude / "status").mkdir()
+    (claude / "status" / "clash.json").write_text("remote copy")
+    push_from_claude(claude, "conflicting")
+    assert gpu_runner.tick(world["cfg"]) == "idle"
+    assert run("git", "-C", str(box), "rev-parse", "HEAD") == \
+        run("git", "-C", str(box), "rev-parse", "origin/main")
 
 
 def test_probe_failure_counts_as_busy(world):
     cfg = replace(world["cfg"], gpu_probe=("definitely-not-a-real-command",))
     assert gpu_runner.gpu_busy(cfg).startswith("GPU probe failed")
+
+
+def test_unreadable_gpu_memory_counts_as_busy(world):
+    cfg = replace(world["cfg"], gpu_probe=(sys.executable, "-c", "print('1, [N/A]')"))
+    assert gpu_runner.gpu_busy(cfg) == "GPU 1 memory reading unreadable: '[N/A]'"
+
+
+def test_busy_message_never_includes_other_peoples_command_lines(world):
+    cfg = replace(world["cfg"], process_probe=(
+        sys.executable, "-c", "print('1234 python train_3seed_server.py --token=SECRET')"))
+    assert gpu_runner.gpu_busy(cfg) == "a hand-started training script is already running"
+
+
+def test_wrong_gpu_guard(world):
+    cfg = world["cfg"]  # GPU 1 is GPU-bbb; pid 4242 holds memory on GPU-aaa (GPU 0)
+    assert gpu_runner.job_on_wrong_gpu(cfg, 4242) is True
+    assert gpu_runner.job_on_wrong_gpu(cfg, 5555) is False
+    on_ours = replace(cfg, apps_probe=(sys.executable, "-c", "print('4242, GPU-bbb')"))
+    assert gpu_runner.job_on_wrong_gpu(on_ours, 4242) is False
 
 
 def test_validate_command_for_claude(world, tmp_path, capsys):

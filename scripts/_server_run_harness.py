@@ -50,7 +50,31 @@ def write_results_and_cleanup(
                   f"not deleted, so it can be re-scored without a full retrain).")
 
 
-def predict_with_and_without_projection(model, tokenizer, texts: list[str]) -> tuple[list[str], list[str]]:
+def predict_and_score(
+    model, tokenizer, texts: list[str], refs: list[str], predictions_dir: Path | None,
+    name: str, unprojected_key: str,
+) -> tuple[list[str], dict, dict]:
+    """The test-set step both server scripts share: `(hyps, scores, extra)`. Without
+    `predictions_dir` this is exactly the old path (generate_predictions, then score).
+    With it, one decode also yields the unprojected output, scored under
+    `unprojected_key`, and every sentence is saved; `extra` carries those additions."""
+    from afrinorm.eval.metrics import evaluate_all
+    from afrinorm.models.byt5 import generate_predictions
+
+    if predictions_dir is None:
+        hyps = generate_predictions(model, tokenizer, texts)
+        return hyps, evaluate_all(refs, hyps), {}
+    hyps, raw = predict_with_and_without_projection(model, tokenizer, texts)
+    extra = {
+        unprojected_key: evaluate_all(refs, raw),
+        "predictions_file": str(save_predictions(predictions_dir, name, texts, refs, hyps, raw)),
+    }
+    return hyps, evaluate_all(refs, hyps), extra
+
+
+def predict_with_and_without_projection(
+    model, tokenizer, texts: list[str],
+) -> tuple[list[str], list[str]]:
     """One decode, two views of it: `(projected, raw)`. `projected` is exactly what
     `generate_predictions(model, tokenizer, texts)` returns by default -- that
     function decodes, then applies `project_to_skeleton` per sentence -- so

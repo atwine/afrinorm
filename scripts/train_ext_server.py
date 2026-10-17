@@ -37,18 +37,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from _server_run_harness import (
-    predict_with_and_without_projection,
-    save_predictions,
-    write_results_and_cleanup,
-)
+from _server_run_harness import predict_and_score, write_results_and_cleanup
 
 from afrinorm.data.mafand_mt import load_split
 from afrinorm.eval.metrics import evaluate_all
 from afrinorm.models.byt5 import (
     TrainConfig,
     cleanup_intermediate_checkpoints,
-    generate_predictions,
     train_byt5,
 )
 
@@ -168,15 +163,9 @@ def main() -> None:
                 print(f"  Removed intermediate checkpoint {removed} (redundant with final/).")
 
             print(f"  Generating predictions on {len(test_examples)} test examples ...")
-            extra: dict = {}
-            if args.predictions_dir is None:
-                hyps = generate_predictions(model, tokenizer, texts)
-            else:
-                hyps, raw = predict_with_and_without_projection(model, tokenizer, texts)
-                extra["after_unprojected"] = evaluate_all(refs, raw)
-                extra["predictions_file"] = str(save_predictions(
-                    args.predictions_dir, lang, texts, refs, hyps, raw))
-            after_scores = evaluate_all(refs, hyps)
+            hyps, after_scores, extra = predict_and_score(
+                model, tokenizer, texts, refs, args.predictions_dir, lang,
+                unprojected_key="after_unprojected")
             for metric, value in after_scores.items():
                 print(f"    {metric}: {value:.4f}")
 
