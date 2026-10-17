@@ -29,6 +29,7 @@ def opt(name):
     return argv[argv.index(name) + 1] if name in argv else None
 print("MARKER=" + MARKER)
 print("CUDA_VISIBLE_DEVICES=" + os.environ.get("CUDA_VISIBLE_DEVICES", ""))
+print("ACCENTS=Ṣùgbọ́n Màmá")
 print("PYTHONPATH0=" + os.environ.get("PYTHONPATH", "").split(os.pathsep)[0])
 print("ARGV=" + " ".join(argv), flush=True)
 if opt("--epochs") == "50":
@@ -79,7 +80,7 @@ def world(tmp_path):
     (dev / "scripts").mkdir()
     (dev / "src").mkdir()
     for name in ("train_3seed_server.py", "train_ext_server.py"):
-        (dev / "scripts" / name).write_text('MARKER = "approved"\n' + FAKE_TRAIN)
+        (dev / "scripts" / name).write_text('MARKER = "approved"\n' + FAKE_TRAIN, encoding="utf-8")
     (dev / "scripts" / "gpu_runner.py").write_text('print("fake gpu status ok")\n')
     run("git", "-C", str(dev), "add", "-A")
     run("git", "-C", str(dev), "commit", "-qm", "approved code")
@@ -175,9 +176,10 @@ def test_runs_approved_job_on_gpu1_and_publishes_results(world):
     assert (status["state"], status["exit_code"], status["script_errors"]) == ("done", 0, 0)
     assert status["code_commit"] == world["approved_sha"]
     claude = world["claude"]
-    log = (claude / "logs" / "0002-ewe.log").read_text()
+    log = (claude / "logs" / "0002-ewe.log").read_text(encoding="utf-8")
     assert "MARKER=approved" in log
     assert "CUDA_VISIBLE_DEVICES=1" in log
+    assert "ACCENTS=Ṣùgbọ́n Màmá" in log
     assert f"PYTHONPATH0={world['cfg'].code / 'src'}" in log
     assert "--epochs 5" in log
     result = json.loads((claude / "results" / "0002-ewe" / "result.json").read_text())
@@ -217,14 +219,15 @@ def test_waits_while_gpu1_is_busy_then_runs(world, monkeypatch):
 
 def test_unapproved_code_on_another_branch_is_never_run(world):
     dev = world["dev"]
-    (dev / "scripts" / "train_ext_server.py").write_text('MARKER = "unapproved"\n' + FAKE_TRAIN)
+    (dev / "scripts" / "train_ext_server.py").write_text('MARKER = "unapproved"\n' + FAKE_TRAIN,
+                                                         encoding="utf-8")
     run("git", "-C", str(dev), "commit", "-qam", "not approved yet")
     run("git", "-C", str(dev), "push", "-q", "origin", "HEAD:gpu-runs")
     send(world, {"id": "0002-ewe", "task": "train_ext", "max_hours": 1,
                  "args": {"languages": ["ewe"]}})
     assert gpu_runner.tick(world["cfg"]) == "done"
     assert received(world, "0002-ewe")["code_commit"] == world["approved_sha"]
-    log = (world["claude"] / "logs" / "0002-ewe.log").read_text()
+    log = (world["claude"] / "logs" / "0002-ewe.log").read_text(encoding="utf-8")
     assert "MARKER=approved" in log and "MARKER=unapproved" not in log
 
 

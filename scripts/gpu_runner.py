@@ -443,8 +443,11 @@ def script_error_count(cfg: Config, job: Job) -> int | None:
 def run_job(cfg: Config, box: Mailbox, job: Job, commit: str) -> str:
     log_path = cfg.work / "logs" / f"{job.id}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    # Cron starts jobs with a bare environment; the training scripts print
+    # accented text, so pin UTF-8 output rather than trust the locale.
+    pythonpath = [str(cfg.code / "src")] + [p for p in [os.environ.get("PYTHONPATH")] if p]
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(cfg.gpu_index), PYTHONUNBUFFERED="1",
-               PYTHONPATH=os.pathsep.join([str(cfg.code / "src"), os.environ.get("PYTHONPATH", "")]))
+               PYTHONIOENCODING="utf-8", PYTHONPATH=os.pathsep.join(pythonpath))
     argv = build_argv(job, cfg)
     started = time.monotonic()
     with log_path.open("w", encoding="utf-8") as log:
