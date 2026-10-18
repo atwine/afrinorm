@@ -23,7 +23,8 @@ reads status, logs   ◄──   status/ logs/ results/   ◄──   pushes sta
 
 - **A job is a menu choice, not a command.** Tasks: `gpu_status`, `train_3seed`,
   `train_ext`. Options are checked: languages, seeds, epochs, save_predictions,
-  keep_checkpoint. Anything else is rejected and nothing runs.
+  keep_checkpoint, `model` (`train_3seed` only: `byt5-small` or `byt5-base`) and `seed`
+  (`train_ext` only, one integer). Anything else is rejected and nothing runs.
 - **Only approved code runs:** the runner checks out `gpu-approved` into its own
   folder (`~/gpu-runner/code`). It never touches `~/afrinorm`.
 - **GPU 1 only, four layers.** (1) The job sees only GPU 1 (`CUDA_VISIBLE_DEVICES`).

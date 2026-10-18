@@ -137,6 +137,22 @@ def _seeds(value) -> list[int]:
     return value
 
 
+def _seed(value) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 100_000:
+        raise JobError("seed must be an integer between 0 and 100000")
+    return value
+
+
+# Menu name -> Hugging Face model id. Only these two can be asked for.
+MODELS = {"byt5-small": "google/byt5-small", "byt5-base": "google/byt5-base"}
+
+
+def _model(value) -> str:
+    if not isinstance(value, str) or value not in MODELS:
+        raise JobError(f"model must be one of {sorted(MODELS)}")
+    return value
+
+
 def _epochs(value) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value <= 50:
         raise JobError("epochs must be a number above 0 and at most 50")
@@ -166,12 +182,12 @@ TASKS: dict[str, Task] = {
         script="train_3seed_server.py",
         options={"languages": lambda v: _languages(v, LANGS_3SEED), "seeds": _seeds,
                  "epochs": _epochs, "save_predictions": _flag("save_predictions"),
-                 "keep_checkpoint": _flag("keep_checkpoint")},
+                 "keep_checkpoint": _flag("keep_checkpoint"), "model": _model},
         required=("languages", "seeds"), passes_seeds=True),
     "train_ext": Task(
         script="train_ext_server.py",
         options={"languages": lambda v: _languages(v, LANGS_EXT), "epochs": _epochs,
-                 "save_predictions": _flag("save_predictions")},
+                 "save_predictions": _flag("save_predictions"), "seed": _seed},
         required=("languages",)),
 }
 
@@ -250,6 +266,10 @@ def build_argv(job: Job, cfg: Config) -> list[str]:
         argv += ["--seeds", ",".join(str(s) for s in job.args["seeds"])]
     if "epochs" in job.args:
         argv += ["--epochs", f"{job.args['epochs']:g}"]
+    if "seed" in job.args:
+        argv += ["--seed", str(job.args["seed"])]
+    if "model" in job.args:
+        argv += ["--model-name", MODELS[job.args["model"]]]
     if job.args.get("save_predictions"):
         argv += ["--predictions-dir", str(out / "predictions")]
     if job.args.get("keep_checkpoint"):
@@ -737,9 +757,12 @@ def tick(cfg: Config) -> str:
         job_id = pending[0]
         try:
             job = load_job(box.root / "jobs" / f"{job_id}.json")
-        except JobError as exc:
+        except Exception as exc:  # noqa: BLE001 -- any job that can't be checked is rejected,
+            # never retried: an unexpected error here would otherwise block the queue each tick.
+            reason = str(exc) if isinstance(exc, JobError) else (
+                f"job could not be checked ({type(exc).__name__})")
             box.write_status(state.update(job_id, state="rejected", finished_at=now_iso(),
-                                          message=str(exc)[:MESSAGE_CAP_CHARS]))
+                                          message=reason[:MESSAGE_CAP_CHARS]))
             box.publish(f"{job_id}: rejected")
             return "rejected"
         problem = resource_problem(cfg, job)
