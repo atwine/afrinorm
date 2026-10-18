@@ -55,6 +55,23 @@ checkpoints are kept on the server: 10 per-language and 3 joint.
 result or the headline system. **Parked by the user until 2026-10-19.** Do not draft paper
 edits before they decide.
 
+**To do later (user, 2026-10-18): publish the server's models on HuggingFace (run plan #26).**
+The user expects these models to matter a lot. 13 checkpoints are kept on kla-ac-gpu-02:
+- 10 per-language ByT5-small: `~/gpu-runner/work/checkpoints/0004-seeds-45-46/<lang>_seed45|46`
+- 3 joint: `~/gpu-runner/work/checkpoints/0010..0012-*/joint_seed42|43|44`
+
+The ByT5-base yor checkpoints were not kept.
+
+Open questions for the user before any upload:
+- Which models go up.
+- AfriADR's licence for derived models.
+- Model cards.
+- Public or gated.
+- How the files leave the server. A HuggingFace token on the org server is a new
+  credential there; the mailbox's 50 MB file cap rules it out as a route.
+
+Paper §9.1 currently says the checkpoints are "planned but not yet" released.
+
 ---
 
 ## 2026-10-18 (40) — Claude (Claude Code) — five-seed aggregation, #21 and #20 analyses

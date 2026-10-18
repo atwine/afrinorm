@@ -49,7 +49,7 @@ BiLSTM-CRF times for the other languages are scaled from training-set characters
 | 19 | Ewe, CER selection, 5 epochs, one seed | about 25 min | §5.4, §7 |
 | 23 | Seeds 45 and 46, all five languages, with saved predictions and checkpoints | about 6-7 h (5.9 h training plus extra inference for unprojected output, estimate) | Table 2, §5.1, §6, Figure 3 |
 | 20, 21 | Error analysis (`bbj`/`fon`) and projection on/off (all five) | No extra GPU time if #23 runs; otherwise about 3-3.5 h for one seed with predictions | new §5.5, appendix |
-| 26 | HuggingFace checkpoints | No extra GPU time if #23 keeps checkpoints | §9.1 |
+| 26 | HuggingFace checkpoints. **To do later**, kept for it (2026-10-18): 10 per-language (seeds 45-46) and 3 joint checkpoints on the server; open questions in HANDOFF entry 41 | No extra GPU time if #23 keeps checkpoints | §9.1 |
 | 25 | One joint multilingual model (optional) | Needs new code (estimate half a day); about 3-4 h per seed (estimate) | new subsection, §7 |
 | 24 | 3-shot LLM (optional) | Needs a few-shot prompt option (estimate 1-2 h); about 1 GPU-day (plan estimate, never timed); depends on the vLLM service on GPU 0, which is not ours | Table 3, §5.2 |
 
