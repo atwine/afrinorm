@@ -80,7 +80,7 @@ class Config:
     gpu_probe: tuple[str, ...] = (
         "nvidia-smi", "--query-gpu=index,memory.used", "--format=csv,noheader,nounits",
     )
-    process_probe: tuple[str, ...] = ("pgrep", "-f", r"train_(3seed|ext)_server\.py")
+    process_probe: tuple[str, ...] = ("pgrep", "-f", r"train_(3seed|ext|joint)_server\.py")
     gpu_uuid_probe: tuple[str, ...] = (
         "nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader",
     )
@@ -189,6 +189,12 @@ TASKS: dict[str, Task] = {
         options={"languages": lambda v: _languages(v, LANGS_EXT), "epochs": _epochs,
                  "save_predictions": _flag("save_predictions"), "seed": _seed},
         required=("languages",)),
+    "train_joint": Task(
+        script="train_joint_server.py",
+        options={"languages": lambda v: _languages(v, LANGS_3SEED), "seeds": _seeds,
+                 "epochs": _epochs, "save_predictions": _flag("save_predictions"),
+                 "keep_checkpoint": _flag("keep_checkpoint")},
+        required=("languages", "seeds"), passes_seeds=True),
 }
 
 
