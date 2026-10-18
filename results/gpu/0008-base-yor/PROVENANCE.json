@@ -1,0 +1,38 @@
+{
+ "job_id": "0008-base-yor",
+ "run_plan": "ByT5-base on Yoruba, seeds 42-44 (paper: larger-model check, section 7)",
+ "task": "train_3seed",
+ "args": {
+  "languages": [
+   "yor"
+  ],
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "model": "byt5-base",
+  "save_predictions": true
+ },
+ "max_hours": 12.0,
+ "state": "done",
+ "code_commit": "8077dc0f188bfa930c5c05eef1f64a542de6ad7c",
+ "code_branch": "gpu-approved (atwine/afrinorm)",
+ "server": "kla-ac-gpu-02, GPU 1 (NVIDIA A100 80GB PCIe)",
+ "started_at": "2026-10-18T06:05:07Z",
+ "finished_at": "2026-10-18T09:57:15Z",
+ "elapsed_minutes": 232.1,
+ "exit_code": 0,
+ "script_errors": 0,
+ "concurrent_jobs": 1,
+ "copied_from": "atwine/afrinorm-gpu-mailbox results/0008-base-yor at a5f03d10f9bfea0955779a18bbdccdd03ada639c",
+ "sha256": {
+  "predictions/yor_seed42.jsonl": "72580664d6bb2a5c33d55dbb2ccd89b2b7418293ac61e0212b8d135c689c0edd",
+  "predictions/yor_seed43.jsonl": "496d2853ed6a24b89ce35819e8515d690cf04173bcdaf1b53de140f302800f15",
+  "predictions/yor_seed44.jsonl": "1bcaa30bd41dfcd53d1b3b65bfcb7e9951638b2f31a1926fe31e4d75164c5dec",
+  "result.json": "80e33e1bdd02548eec94121ab1af5cda53a96f1822e22b48e20df386efcf7fb3",
+  "run.log": "8daa3541a9bc38282bada3f4107f5c6f4b7cada45bb73e9f07903c11c7fcc7ff",
+  "status.json": "e742fae63984785c8953a927f536ccaade10c25416cd6ecc9b9fbd2f3a5618ec",
+  "watcher_report.md": "93107d2949a843a214f05dfa1c0271c75dcd126ba679e4d1397efb8540dae303"
+ }
+}

@@ -1,0 +1,54 @@
+{
+  "state": "done",
+  "started_at": "2026-10-18T06:05:07Z",
+  "code_commit": "8077dc0f188bfa930c5c05eef1f64a542de6ad7c",
+  "task": "train_3seed",
+  "args": {
+    "languages": [
+      "yor"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "model": "byt5-base",
+    "save_predictions": true
+  },
+  "max_hours": 12.0,
+  "message": null,
+  "id": "0008-base-yor",
+  "updated_at": "2026-10-18T09:57:15Z",
+  "log_tail": [
+    "100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4155/4155 [1:09:30<00:00,  1.00s/it]",
+    "",
+    "Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]",
+    "Writing model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.53s/it]",
+    "Writing model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.53s/it]",
+    "    Removed intermediate checkpoint /home/atwiine.mugume/gpu-runner/work/scratch/0008-base-yor/yor_seed44/checkpoint-4155 (redundant with final/).",
+    "    Generating predictions on 1558 test examples ...",
+    "    Saved 1558 predictions to /home/atwiine.mugume/gpu-runner/work/out/0008-base-yor/predictions/yor_seed44.jsonl",
+    "      cer: 0.0447",
+    "      wer: 0.1307",
+    "      der: 0.0888",
+    "      wder: 0.1338",
+    "      bleu: 74.1497",
+    "      chrf: 87.0843",
+    "      skeleton_violation_rate: 0.0026",
+    "      diacritic_precision: 0.9144",
+    "      diacritic_recall: 0.9112",
+    "      diacritic_f1: 0.9128",
+    "    elapsed=77.0min",
+    "    Wrote (updated) /home/atwiine.mugume/gpu-runner/work/out/0008-base-yor/result.json",
+    "    Removed /home/atwiine.mugume/gpu-runner/work/scratch/0008-base-yor/yor_seed44/final (scored and safely written).",
+    "",
+    "============================================================",
+    "DONE",
+    "============================================================"
+  ],
+  "elapsed_minutes": 232.1,
+  "finished_at": "2026-10-18T09:57:15Z",
+  "exit_code": 0,
+  "script_errors": 0,
+  "results_not_copied": []
+}

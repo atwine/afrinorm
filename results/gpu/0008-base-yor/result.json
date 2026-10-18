@@ -1,0 +1,150 @@
+{
+  "summary": {
+    "yor": {
+      "lang": "yor",
+      "n_train": 6644,
+      "n_validation": 1544,
+      "n_test": 1558,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "model_name": "google/byt5-base",
+      "seeds_requested": [
+        42,
+        43,
+        44
+      ],
+      "seeds": {
+        "42": {
+          "seed": 42,
+          "elapsed_minutes": 77.17465939124425,
+          "scores": {
+            "cer": 0.045762306468082756,
+            "wer": 0.13304867634500428,
+            "der": 0.08986493837521953,
+            "wder": 0.13618481379595943,
+            "bleu": 73.84632561748205,
+            "chrf": 86.82381793458956,
+            "skeleton_violation_rate": 0.0025673940949935813,
+            "diacritic_precision": 0.9107012332623132,
+            "diacritic_recall": 0.9101350616247805,
+            "diacritic_f1": 0.910418059420718
+          },
+          "scores_unprojected": {
+            "cer": 0.04967664185901033,
+            "wer": 0.1345126265706966,
+            "der": 0.08986493837521953,
+            "wder": 0.13618481379595943,
+            "bleu": 73.74873659631517,
+            "chrf": 86.74641050114933,
+            "skeleton_violation_rate": 0.03209242618741977,
+            "diacritic_precision": 0.9105454658539619,
+            "diacritic_recall": 0.9101350616247805,
+            "diacritic_f1": 0.9103402174842407
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0008-base-yor/predictions/yor_seed42.jsonl"
+        },
+        "43": {
+          "seed": 43,
+          "elapsed_minutes": 77.60000257889429,
+          "scores": {
+            "cer": 0.04531613662916387,
+            "wer": 0.13070635598389654,
+            "der": 0.08831071944794144,
+            "wder": 0.13361138225811223,
+            "bleu": 74.1805349212425,
+            "chrf": 87.03520960289744,
+            "skeleton_violation_rate": 0.0025673940949935813,
+            "diacritic_precision": 0.9123983139164114,
+            "diacritic_recall": 0.9116892805520586,
+            "diacritic_f1": 0.9120436594315566
+          },
+          "scores_unprojected": {
+            "cer": 0.05000321978234271,
+            "wer": 0.13309747468586067,
+            "der": 0.08831071944794144,
+            "wder": 0.13361138225811223,
+            "bleu": 74.06403254514291,
+            "chrf": 86.94969024321838,
+            "skeleton_violation_rate": 0.03465982028241335,
+            "diacritic_precision": 0.9113351769567785,
+            "diacritic_recall": 0.9116892805520586,
+            "diacritic_f1": 0.9115121943639429
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0008-base-yor/predictions/yor_seed43.jsonl"
+        },
+        "44": {
+          "seed": 44,
+          "elapsed_minutes": 77.00763630072275,
+          "scores": {
+            "cer": 0.044718177051231336,
+            "wer": 0.13070635598389654,
+            "der": 0.08876144293685209,
+            "wder": 0.13381843996805395,
+            "bleu": 74.14970200699027,
+            "chrf": 87.0843458121568,
+            "skeleton_violation_rate": 0.0025673940949935813,
+            "diacritic_precision": 0.914422072149352,
+            "diacritic_recall": 0.9112385570631479,
+            "diacritic_f1": 0.9128275389621511
+          },
+          "scores_unprojected": {
+            "cer": 0.04929486766694571,
+            "wer": 0.13302427717457607,
+            "der": 0.08876144293685209,
+            "wder": 0.13381843996805395,
+            "bleu": 74.06350102366332,
+            "chrf": 87.00239654058906,
+            "skeleton_violation_rate": 0.03979460847240052,
+            "diacritic_precision": 0.9124581744611314,
+            "diacritic_recall": 0.9112385570631479,
+            "diacritic_f1": 0.9118479579458149
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0008-base-yor/predictions/yor_seed44.jsonl"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.04526554004949265,
+          "std": 0.0005239003437577039
+        },
+        "wer": {
+          "mean": 0.13148712943759913,
+          "std": 0.0013523392910138928
+        },
+        "der": {
+          "mean": 0.08897903358667102,
+          "std": 0.0007996301561621018
+        },
+        "wder": {
+          "mean": 0.1345382120073752,
+          "std": 0.001429752185323789
+        },
+        "bleu": {
+          "mean": 74.05885418190493,
+          "std": 0.18469964854341583
+        },
+        "chrf": {
+          "mean": 86.98112444988126,
+          "std": 0.13842903084255911
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0025673940949935813,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9125072064426922,
+          "std": 0.0018628080127954315
+        },
+        "diacritic_recall": {
+          "mean": 0.911020966413329,
+          "std": 0.0007996301561620748
+        },
+        "diacritic_f1": {
+          "mean": 0.9117630859381419,
+          "std": 0.0012289991981492073
+        }
+      }
+    }
+  },
+  "errors": {}
+}
