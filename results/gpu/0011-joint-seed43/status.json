@@ -1,0 +1,56 @@
+{
+  "state": "done",
+  "started_at": "2026-10-18T12:50:07Z",
+  "code_commit": "8077dc0f188bfa930c5c05eef1f64a542de6ad7c",
+  "task": "train_joint",
+  "args": {
+    "languages": [
+      "bbj",
+      "fon",
+      "ibo",
+      "wol",
+      "yor"
+    ],
+    "seeds": [
+      43
+    ],
+    "save_predictions": true,
+    "keep_checkpoint": true
+  },
+  "max_hours": 6.0,
+  "message": null,
+  "id": "0011-joint-seed43",
+  "updated_at": "2026-10-18T15:42:54Z",
+  "log_tail": [
+    "      wol bleu: 93.8762",
+    "      wol chrf: 97.5357",
+    "      wol skeleton_violation_rate: 0.0180",
+    "      wol diacritic_precision: 0.9333",
+    "      wol diacritic_recall: 0.9262",
+    "      wol diacritic_f1: 0.9297",
+    "    Scoring yor on 1558 test examples ...",
+    "    Saved 1558 predictions to /home/atwiine.mugume/gpu-runner/work/out/0011-joint-seed43/predictions/yor_seed43.jsonl",
+    "      yor cer: 0.0469",
+    "      yor wer: 0.1351",
+    "      yor der: 0.0912",
+    "      yor wder: 0.1382",
+    "      yor bleu: 73.2802",
+    "      yor chrf: 86.5882",
+    "      yor skeleton_violation_rate: 0.0026",
+    "      yor diacritic_precision: 0.9072",
+    "      yor diacritic_recall: 0.9088",
+    "      yor diacritic_f1: 0.9080",
+    "    Kept checkpoint at /home/atwiine.mugume/gpu-runner/work/checkpoints/0011-joint-seed43/joint_seed43",
+    "    elapsed=172.0min",
+    "    Wrote (updated) /home/atwiine.mugume/gpu-runner/work/out/0011-joint-seed43/result.json",
+    "",
+    "============================================================",
+    "DONE",
+    "============================================================"
+  ],
+  "elapsed_minutes": 172.8,
+  "finished_at": "2026-10-18T15:42:54Z",
+  "exit_code": 0,
+  "script_errors": 0,
+  "results_not_copied": []
+}
