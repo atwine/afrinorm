@@ -109,6 +109,23 @@ def test_each_language_is_scored_on_its_untagged_input(joint, monkeypatch, tmp_p
     assert (tmp_path / "keep" / "joint_seed43" / "model.safetensors").exists()
 
 
+def test_a_scoring_failure_records_no_partial_seed(joint, monkeypatch, tmp_path):
+    module, _ = joint
+    real_score = module.score_language
+
+    def score(model, tokenizer, lang, *rest):
+        if lang == "bbj":
+            raise RuntimeError("decoding failed")
+        return real_score(model, tokenizer, lang, *rest)
+
+    monkeypatch.setattr(module, "score_language", score)
+    result = run(module, monkeypatch, tmp_path, "--seeds", "42")
+    assert "joint_seed42" in result["errors"]
+    assert "yor" not in result["summary"]  # scored first, but not recorded for a failed seed
+    assert result["summary"]["joint"]["seeds"] == {}
+    assert (tmp_path / "scratch" / "joint_seed42" / "final").exists()  # kept for a re-score
+
+
 def test_without_keep_the_scored_checkpoint_is_deleted_and_a_rerun_resumes(
         joint, monkeypatch, tmp_path):
     module, calls = joint

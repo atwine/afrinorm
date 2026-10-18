@@ -14,8 +14,14 @@ Design (each choice made by the user, 2026-10-18; handoff/gpu_runner/decisions.t
     decoded and the output projected onto the *untagged* input, so scores are
     computed exactly as for the per-language models (Table 2).
 
-The 6-byte tag counts toward the 512-byte input limit. Checked on the test splits:
-it pushes one sentence (fon) past the limit that was not already over it.
+The 6-byte tag counts toward the 512-byte input limit. Checked on all splits, it
+pushes only fon inputs past the limit that were not already over it: 1 train,
+2 validation and 1 test sentence.
+
+Known difference from the per-language models: validation CER for selection is
+computed on raw output, as there, so a model that still echoes the "<lang> " tag
+early in training pays for it in selection. The saved raw predictions show
+whether that happened.
 
 One results entry per language and seed, in the same shape as train_3seed_server.py
 (`summary.<lang>.seeds.<seed>.scores`), plus `joint` with the run's shared facts.
@@ -46,6 +52,7 @@ from afrinorm.data.afriadr import LANGUAGES, AfriADRExample, load_split
 from afrinorm.eval.metrics import evaluate_all
 from afrinorm.models.byt5 import (
     TrainConfig,
+    aggregate_seed_results,
     cleanup_intermediate_checkpoints,
     generate_predictions,
     project_to_skeleton,
@@ -167,19 +174,15 @@ def main() -> None:
             for removed in cleanup_intermediate_checkpoints(checkpoint_dir):
                 print(f"    Removed intermediate checkpoint {removed} (redundant with final/).")
 
+            # Every language is scored before anything is recorded, so a seed is either
+            # complete in the results or absent (and retrained in full on a resume).
+            entries = {}
             for lang in languages:
                 print(f"    Scoring {lang} on {len(splits[lang]['test'])} test examples ...")
-                entry = score_language(model, tokenizer, lang, splits[lang]["test"],
-                                       args.predictions_dir, f"{lang}_seed{seed}")
-                for metric, value in entry["scores"].items():
+                entries[lang] = score_language(model, tokenizer, lang, splits[lang]["test"],
+                                               args.predictions_dir, f"{lang}_seed{seed}")
+                for metric, value in entries[lang]["scores"].items():
                     print(f"      {lang} {metric}: {value:.4f}")
-                lang_summary = summary.setdefault(lang, {
-                    "lang": lang, "n_train": len(splits[lang]["train"]),
-                    "n_validation": len(splits[lang]["validation"]),
-                    "n_test": len(splits[lang]["test"]), "epochs": epochs,
-                    "metric_for_best_model": METRIC_FOR_BEST_MODEL, "model": "joint",
-                    "seeds": {}})
-                lang_summary["seeds"][str(seed)] = {"seed": seed, **entry}
 
             seed_entry = {"seed": seed, "train_minutes": train_minutes,
                           "elapsed_minutes": (time.time() - seed_start) / 60}
@@ -187,6 +190,17 @@ def main() -> None:
                 seed_entry["checkpoint"] = str(keep_checkpoint(
                     checkpoint_dir, args.keep_checkpoint_dir, f"joint_seed{seed}"))
                 checkpoint_dir = None
+            for lang, entry in entries.items():
+                lang_seeds = summary.get(lang, {}).get("seeds", {})
+                lang_seeds[str(seed)] = {"seed": seed, **entry}
+                summary[lang] = {
+                    "lang": lang, "n_train": len(splits[lang]["train"]),
+                    "n_validation": len(splits[lang]["validation"]),
+                    "n_test": len(splits[lang]["test"]), "epochs": epochs,
+                    "metric_for_best_model": METRIC_FOR_BEST_MODEL, "model": "joint",
+                    "seeds_requested": seeds, "seeds": lang_seeds,
+                    "aggregated": aggregate_seed_results([s["scores"] for s in lang_seeds.values()]),
+                }
             summary["joint"]["seeds"][str(seed)] = seed_entry
             scored = True
             print(f"    elapsed={seed_entry['elapsed_minutes']:.1f}min")
