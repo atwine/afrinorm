@@ -1,0 +1,831 @@
+{
+  "_about": "Run plan #20, from the seeds 45-46 predictions (projected output, the one the paper scores). Word groups by how the undiacritized form appears in the training split. Produced by scripts/error_analysis.py.",
+  "source": "results/gpu/0004-seeds-45-46/predictions",
+  "languages": {
+    "bbj": {
+      "train_examples": 2232,
+      "train_word_forms": 4793,
+      "seeds": {
+        "45": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 3499,
+                "wrong": 1795,
+                "words_with_marks": 2102,
+                "wrong_with_marks": 1542,
+                "share_of_words": 0.1652108220407007,
+                "error_rate": 0.5130037153472421,
+                "share_of_all_errors": 0.2335415040333073
+              },
+              "one_form": {
+                "words": 2747,
+                "wrong": 723,
+                "words_with_marks": 1358,
+                "wrong_with_marks": 591,
+                "share_of_words": 0.1297039520279522,
+                "error_rate": 0.26319621405169275,
+                "share_of_all_errors": 0.0940671350507416
+              },
+              "ambiguous": {
+                "words": 14933,
+                "wrong": 5168,
+                "words_with_marks": 9882,
+                "wrong_with_marks": 3529,
+                "share_of_words": 0.705085225931347,
+                "error_rate": 0.34607915355253466,
+                "share_of_all_errors": 0.6723913609159511
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 9804,
+              "reference_is_most_frequent_and_correct": 8678,
+              "reference_is_other_and_correct": 1087,
+              "reference_is_other": 5129,
+              "model_picked_most_frequent_when_wrong": 3291,
+              "wrong": 5168,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.24217385145663156,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.34346748811357397
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 21179,
+            "wrong": 7686
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 17582,
+            "outcomes": {
+              "swapped": 3085,
+              "correct": 9119,
+              "missed": 2881,
+              "added": 2497
+            },
+            "missed_by_mark": {
+              "acute accent": 1666,
+              "circumflex accent": 631,
+              "caron": 305,
+              "grave accent": 273,
+              "diaeresis": 3,
+              "dot below": 2,
+              "vertical line below": 2
+            },
+            "added_by_mark": {
+              "acute accent": 1764,
+              "circumflex accent": 388,
+              "grave accent": 216,
+              "caron": 129
+            },
+            "top_swaps": {
+              "circumflex accent -> acute accent": 1417,
+              "caron -> acute accent": 559,
+              "acute accent -> circumflex accent": 423,
+              "acute accent -> caron": 182,
+              "grave accent -> acute accent": 143,
+              "caron -> circumflex accent": 115,
+              "circumflex accent -> caron": 101,
+              "acute accent -> grave accent": 73,
+              "caron -> grave accent": 23,
+              "circumflex accent -> grave accent": 23
+            },
+            "rows_skipped_skeleton_mismatch": 0
+          }
+        },
+        "46": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 3499,
+                "wrong": 1808,
+                "words_with_marks": 2102,
+                "wrong_with_marks": 1501,
+                "share_of_words": 0.1652108220407007,
+                "error_rate": 0.5167190625893112,
+                "share_of_all_errors": 0.23017186505410567
+              },
+              "one_form": {
+                "words": 2747,
+                "wrong": 742,
+                "words_with_marks": 1358,
+                "wrong_with_marks": 554,
+                "share_of_words": 0.1297039520279522,
+                "error_rate": 0.27011285038223515,
+                "share_of_all_errors": 0.09446212603437301
+              },
+              "ambiguous": {
+                "words": 14933,
+                "wrong": 5305,
+                "words_with_marks": 9882,
+                "wrong_with_marks": 3417,
+                "share_of_words": 0.705085225931347,
+                "error_rate": 0.35525346547914016,
+                "share_of_all_errors": 0.6753660089115213
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 9804,
+              "reference_is_most_frequent_and_correct": 8625,
+              "reference_is_other_and_correct": 1003,
+              "reference_is_other": 5129,
+              "model_picked_most_frequent_when_wrong": 3347,
+              "wrong": 5305,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.24217385145663156,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.34346748811357397
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 21179,
+            "wrong": 7855
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 18114,
+            "outcomes": {
+              "swapped": 3318,
+              "missed": 2336,
+              "correct": 9431,
+              "added": 3029
+            },
+            "missed_by_mark": {
+              "acute accent": 1331,
+              "circumflex accent": 533,
+              "grave accent": 236,
+              "caron": 230,
+              "diaeresis": 3,
+              "dot below": 2,
+              "vertical line below": 2,
+              "grave-macron": 1
+            },
+            "added_by_mark": {
+              "acute accent": 2072,
+              "circumflex accent": 463,
+              "grave accent": 301,
+              "caron": 193
+            },
+            "top_swaps": {
+              "circumflex accent -> acute accent": 1461,
+              "caron -> acute accent": 571,
+              "acute accent -> circumflex accent": 462,
+              "acute accent -> caron": 216,
+              "grave accent -> acute accent": 146,
+              "caron -> circumflex accent": 146,
+              "circumflex accent -> caron": 133,
+              "acute accent -> grave accent": 83,
+              "caron -> grave accent": 34,
+              "circumflex accent -> grave accent": 31
+            },
+            "rows_skipped_skeleton_mismatch": 0
+          }
+        }
+      }
+    },
+    "fon": {
+      "train_examples": 2637,
+      "train_word_forms": 7784,
+      "seeds": {
+        "45": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 6113,
+                "wrong": 2240,
+                "words_with_marks": 2585,
+                "wrong_with_marks": 1958,
+                "share_of_words": 0.12637214975296135,
+                "error_rate": 0.3664321936855881,
+                "share_of_all_errors": 0.14818735115109818
+              },
+              "one_form": {
+                "words": 7201,
+                "wrong": 1479,
+                "words_with_marks": 4304,
+                "wrong_with_marks": 1249,
+                "share_of_words": 0.14886403572240714,
+                "error_rate": 0.20538814053603666,
+                "share_of_all_errors": 0.0978433448002117
+              },
+              "ambiguous": {
+                "words": 35059,
+                "wrong": 11397,
+                "words_with_marks": 23530,
+                "wrong_with_marks": 6979,
+                "share_of_words": 0.7247638145246315,
+                "error_rate": 0.32508057845346416,
+                "share_of_all_errors": 0.7539693040486901
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 22597,
+              "reference_is_most_frequent_and_correct": 21064,
+              "reference_is_other_and_correct": 2598,
+              "reference_is_other": 12462,
+              "model_picked_most_frequent_when_wrong": 9039,
+              "wrong": 11397,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.2576230541831187,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.35545794232579364
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 48373,
+            "wrong": 15116
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 43569,
+            "outcomes": {
+              "correct": 25150,
+              "added": 5983,
+              "swapped": 4824,
+              "missed": 7612
+            },
+            "missed_by_mark": {
+              "grave accent": 3422,
+              "acute accent": 3360,
+              "caron": 717,
+              "circumflex accent": 60,
+              "diaeresis": 29,
+              "breve": 11,
+              "tilde below": 5,
+              "cedilla": 4,
+              "tilde": 3,
+              "dot below": 1
+            },
+            "added_by_mark": {
+              "acute accent": 3536,
+              "grave accent": 2096,
+              "caron": 351
+            },
+            "top_swaps": {
+              "grave accent -> acute accent": 2105,
+              "acute accent -> grave accent": 1396,
+              "grave accent -> caron": 428,
+              "caron -> acute accent": 397,
+              "acute accent -> caron": 220,
+              "caron -> grave accent": 138,
+              "circumflex accent -> acute accent": 69,
+              "breve -> caron": 25,
+              "tilde below -> acute accent": 9,
+              "breve -> grave accent": 9
+            },
+            "rows_skipped_skeleton_mismatch": 0
+          }
+        },
+        "46": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 6113,
+                "wrong": 2246,
+                "words_with_marks": 2585,
+                "wrong_with_marks": 1946,
+                "share_of_words": 0.12637214975296135,
+                "error_rate": 0.3674137084901031,
+                "share_of_all_errors": 0.14761748274728886
+              },
+              "one_form": {
+                "words": 7201,
+                "wrong": 1513,
+                "words_with_marks": 4304,
+                "wrong_with_marks": 1270,
+                "share_of_words": 0.14886403572240714,
+                "error_rate": 0.21010970698514095,
+                "share_of_all_errors": 0.09944134078212291
+              },
+              "ambiguous": {
+                "words": 35059,
+                "wrong": 11456,
+                "words_with_marks": 23530,
+                "wrong_with_marks": 7001,
+                "share_of_words": 0.7247638145246315,
+                "error_rate": 0.32676345588864486,
+                "share_of_all_errors": 0.7529411764705882
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 22597,
+              "reference_is_most_frequent_and_correct": 20991,
+              "reference_is_other_and_correct": 2612,
+              "reference_is_other": 12462,
+              "model_picked_most_frequent_when_wrong": 9068,
+              "wrong": 11456,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.2576230541831187,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.35545794232579364
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 48373,
+            "wrong": 15215
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 43670,
+            "outcomes": {
+              "correct": 25187,
+              "added": 6084,
+              "swapped": 4750,
+              "missed": 7649
+            },
+            "missed_by_mark": {
+              "grave accent": 3430,
+              "acute accent": 3414,
+              "caron": 695,
+              "circumflex accent": 61,
+              "diaeresis": 29,
+              "breve": 10,
+              "cedilla": 4,
+              "tilde": 3,
+              "tilde below": 2,
+              "dot below": 1
+            },
+            "added_by_mark": {
+              "acute accent": 3640,
+              "grave accent": 2078,
+              "caron": 366
+            },
+            "top_swaps": {
+              "grave accent -> acute accent": 2098,
+              "acute accent -> grave accent": 1382,
+              "grave accent -> caron": 400,
+              "caron -> acute accent": 398,
+              "acute accent -> caron": 186,
+              "caron -> grave accent": 140,
+              "circumflex accent -> acute accent": 69,
+              "breve -> caron": 29,
+              "tilde below -> acute accent": 12,
+              "circumflex accent -> caron": 12
+            },
+            "rows_skipped_skeleton_mismatch": 0
+          }
+        }
+      }
+    },
+    "ibo": {
+      "train_examples": 6998,
+      "train_word_forms": 16561,
+      "seeds": {
+        "45": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 2309,
+                "wrong": 254,
+                "words_with_marks": 711,
+                "wrong_with_marks": 167,
+                "share_of_words": 0.10702697691665894,
+                "error_rate": 0.11000433087916847,
+                "share_of_all_errors": 0.21237458193979933
+              },
+              "one_form": {
+                "words": 8564,
+                "wrong": 224,
+                "words_with_marks": 1487,
+                "wrong_with_marks": 157,
+                "share_of_words": 0.3969593028645592,
+                "error_rate": 0.026156001868285848,
+                "share_of_all_errors": 0.18729096989966554
+              },
+              "ambiguous": {
+                "words": 10701,
+                "wrong": 718,
+                "words_with_marks": 5306,
+                "wrong_with_marks": 354,
+                "share_of_words": 0.4960137202187819,
+                "error_rate": 0.06709653303429586,
+                "share_of_all_errors": 0.6003344481605352
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 9827,
+              "reference_is_most_frequent_and_correct": 9715,
+              "reference_is_other_and_correct": 268,
+              "reference_is_other": 874,
+              "model_picked_most_frequent_when_wrong": 595,
+              "wrong": 718,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.04051172707889126,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.08167460984954678
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 21574,
+            "wrong": 1196
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 12270,
+            "outcomes": {
+              "correct": 10642,
+              "added": 891,
+              "missed": 728,
+              "swapped": 9
+            },
+            "missed_by_mark": {
+              "dot below": 698,
+              "dot above": 27,
+              "acute accent": 2,
+              "grave accent": 1
+            },
+            "added_by_mark": {
+              "dot below": 881,
+              "grave accent": 5,
+              "acute accent": 3,
+              "dot above": 2
+            },
+            "top_swaps": {
+              "acute accent -> dot below": 8,
+              "acute accent+dot below -> dot below": 1
+            },
+            "rows_skipped_skeleton_mismatch": 0
+          }
+        },
+        "46": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 2309,
+                "wrong": 257,
+                "words_with_marks": 711,
+                "wrong_with_marks": 160,
+                "share_of_words": 0.10702697691665894,
+                "error_rate": 0.11130359462970983,
+                "share_of_all_errors": 0.21984602224123181
+              },
+              "one_form": {
+                "words": 8564,
+                "wrong": 215,
+                "words_with_marks": 1487,
+                "wrong_with_marks": 147,
+                "share_of_words": 0.3969593028645592,
+                "error_rate": 0.025105091078935077,
+                "share_of_all_errors": 0.18391787852865696
+              },
+              "ambiguous": {
+                "words": 10701,
+                "wrong": 697,
+                "words_with_marks": 5306,
+                "wrong_with_marks": 319,
+                "share_of_words": 0.4960137202187819,
+                "error_rate": 0.06513409961685823,
+                "share_of_all_errors": 0.5962360992301112
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 9827,
+              "reference_is_most_frequent_and_correct": 9732,
+              "reference_is_other_and_correct": 272,
+              "reference_is_other": 874,
+              "model_picked_most_frequent_when_wrong": 594,
+              "wrong": 697,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.04051172707889126,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.08167460984954678
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 21574,
+            "wrong": 1169
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 12318,
+            "outcomes": {
+              "correct": 10728,
+              "added": 939,
+              "missed": 642,
+              "swapped": 9
+            },
+            "missed_by_mark": {
+              "dot below": 605,
+              "dot above": 34,
+              "acute accent": 2,
+              "grave accent": 1
+            },
+            "added_by_mark": {
+              "dot below": 938,
+              "grave accent": 1
+            },
+            "top_swaps": {
+              "acute accent -> dot below": 8,
+              "acute accent+dot below -> dot below": 1
+            },
+            "rows_skipped_skeleton_mismatch": 0
+          }
+        }
+      }
+    },
+    "wol": {
+      "train_examples": 3360,
+      "train_word_forms": 11420,
+      "seeds": {
+        "45": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 3879,
+                "wrong": 453,
+                "words_with_marks": 1053,
+                "wrong_with_marks": 271,
+                "share_of_words": 0.09890614243096459,
+                "error_rate": 0.11678267594740913,
+                "share_of_all_errors": 0.3731466227347611
+              },
+              "one_form": {
+                "words": 28934,
+                "wrong": 291,
+                "words_with_marks": 3663,
+                "wrong_with_marks": 218,
+                "share_of_words": 0.7377546597312528,
+                "error_rate": 0.01005737194995507,
+                "share_of_all_errors": 0.2397034596375618
+              },
+              "ambiguous": {
+                "words": 6406,
+                "wrong": 470,
+                "words_with_marks": 3514,
+                "wrong_with_marks": 325,
+                "share_of_words": 0.1633391978377827,
+                "error_rate": 0.07336871682797377,
+                "share_of_all_errors": 0.3871499176276771
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 5904,
+              "reference_is_most_frequent_and_correct": 5768,
+              "reference_is_other_and_correct": 168,
+              "reference_is_other": 502,
+              "model_picked_most_frequent_when_wrong": 328,
+              "wrong": 470,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.012799918406894617,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.07836403371838901
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 39219,
+            "wrong": 1214
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 9453,
+            "outcomes": {
+              "correct": 8166,
+              "added": 494,
+              "missed": 609,
+              "swapped": 184
+            },
+            "missed_by_mark": {
+              "tilde": 241,
+              "acute accent": 205,
+              "diaeresis": 80,
+              "grave accent": 80,
+              "cedilla": 2,
+              "circumflex accent": 1
+            },
+            "added_by_mark": {
+              "tilde": 166,
+              "acute accent": 156,
+              "grave accent": 97,
+              "diaeresis": 75
+            },
+            "top_swaps": {
+              "acute accent -> diaeresis": 142,
+              "diaeresis -> acute accent": 37,
+              "grave accent -> acute accent": 4,
+              "circumflex accent -> acute accent": 1
+            },
+            "rows_skipped_skeleton_mismatch": 27
+          }
+        },
+        "46": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 3879,
+                "wrong": 477,
+                "words_with_marks": 1053,
+                "wrong_with_marks": 276,
+                "share_of_words": 0.09890614243096459,
+                "error_rate": 0.12296983758700696,
+                "share_of_all_errors": 0.3819055244195356
+              },
+              "one_form": {
+                "words": 28934,
+                "wrong": 300,
+                "words_with_marks": 3663,
+                "wrong_with_marks": 222,
+                "share_of_words": 0.7377546597312528,
+                "error_rate": 0.01036842469067533,
+                "share_of_all_errors": 0.2401921537229784
+              },
+              "ambiguous": {
+                "words": 6406,
+                "wrong": 472,
+                "words_with_marks": 3514,
+                "wrong_with_marks": 295,
+                "share_of_words": 0.1633391978377827,
+                "error_rate": 0.07368092413362473,
+                "share_of_all_errors": 0.377902321857486
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 5904,
+              "reference_is_most_frequent_and_correct": 5737,
+              "reference_is_other_and_correct": 197,
+              "reference_is_other": 502,
+              "model_picked_most_frequent_when_wrong": 299,
+              "wrong": 472,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.012799918406894617,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.07836403371838901
+            },
+            "rows_skipped_word_count_mismatch": 0,
+            "words": 39219,
+            "wrong": 1249
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 9494,
+            "outcomes": {
+              "correct": 8190,
+              "added": 535,
+              "missed": 565,
+              "swapped": 204
+            },
+            "missed_by_mark": {
+              "tilde": 211,
+              "acute accent": 201,
+              "diaeresis": 80,
+              "grave accent": 70,
+              "cedilla": 2,
+              "circumflex accent": 1
+            },
+            "added_by_mark": {
+              "tilde": 198,
+              "acute accent": 161,
+              "grave accent": 103,
+              "diaeresis": 73
+            },
+            "top_swaps": {
+              "acute accent -> diaeresis": 156,
+              "diaeresis -> acute accent": 43,
+              "grave accent -> acute accent": 4,
+              "circumflex accent -> acute accent": 1
+            },
+            "rows_skipped_skeleton_mismatch": 27
+          }
+        }
+      }
+    },
+    "yor": {
+      "train_examples": 6644,
+      "train_word_forms": 16502,
+      "seeds": {
+        "45": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 5315,
+                "wrong": 1965,
+                "words_with_marks": 3529,
+                "wrong_with_marks": 1854,
+                "share_of_words": 0.12975440652311898,
+                "error_rate": 0.36970837253057387,
+                "share_of_all_errors": 0.34275248560962845
+              },
+              "one_form": {
+                "words": 7873,
+                "wrong": 755,
+                "words_with_marks": 5957,
+                "wrong_with_marks": 717,
+                "share_of_words": 0.1922025291733802,
+                "error_rate": 0.09589737076082815,
+                "share_of_all_errors": 0.13169370312227455
+              },
+              "ambiguous": {
+                "words": 27774,
+                "wrong": 3013,
+                "words_with_marks": 24303,
+                "wrong_with_marks": 2543,
+                "share_of_words": 0.6780430643035008,
+                "error_rate": 0.10848275365449701,
+                "share_of_all_errors": 0.525553811268097
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 22577,
+              "reference_is_most_frequent_and_correct": 21896,
+              "reference_is_other_and_correct": 2865,
+              "reference_is_other": 5197,
+              "model_picked_most_frequent_when_wrong": 1903,
+              "wrong": 3013,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.12687368780821248,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.18711744797292432
+            },
+            "rows_skipped_word_count_mismatch": 1,
+            "words": 40962,
+            "wrong": 5733
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 66131,
+            "outcomes": {
+              "correct": 57993,
+              "added": 2056,
+              "missed": 2080,
+              "swapped": 4002
+            },
+            "missed_by_mark": {
+              "grave accent": 830,
+              "acute accent": 822,
+              "dot below": 516,
+              "diaeresis": 35,
+              "vertical line below": 21,
+              "breve": 14,
+              "circumflex accent": 1
+            },
+            "added_by_mark": {
+              "acute accent": 864,
+              "grave accent": 841,
+              "dot below": 552
+            },
+            "top_swaps": {
+              "grave accent -> acute accent": 666,
+              "acute accent -> grave accent": 602,
+              "dot below -> acute accent+dot below": 206,
+              "grave accent -> dot below+grave accent": 188,
+              "acute accent+dot below -> dot below+grave accent": 179,
+              "acute accent+dot below -> dot below": 178,
+              "vertical line below -> dot below": 169,
+              "acute accent -> dot below+grave accent": 160,
+              "dot below -> dot below+grave accent": 159,
+              "acute accent -> acute accent+dot below": 154
+            },
+            "rows_skipped_skeleton_mismatch": 4
+          }
+        },
+        "46": {
+          "word_level": {
+            "groups": {
+              "unseen": {
+                "words": 5315,
+                "wrong": 1970,
+                "words_with_marks": 3529,
+                "wrong_with_marks": 1863,
+                "share_of_words": 0.12975440652311898,
+                "error_rate": 0.37064910630291625,
+                "share_of_all_errors": 0.340006903693476
+              },
+              "one_form": {
+                "words": 7873,
+                "wrong": 725,
+                "words_with_marks": 5957,
+                "wrong_with_marks": 688,
+                "share_of_words": 0.1922025291733802,
+                "error_rate": 0.09208687920741776,
+                "share_of_all_errors": 0.1251294442526752
+              },
+              "ambiguous": {
+                "words": 27774,
+                "wrong": 3099,
+                "words_with_marks": 24303,
+                "wrong_with_marks": 2617,
+                "share_of_words": 0.6780430643035008,
+                "error_rate": 0.11157917476776842,
+                "share_of_all_errors": 0.5348636520538488
+              }
+            },
+            "ambiguous_detail": {
+              "reference_is_most_frequent": 22577,
+              "reference_is_most_frequent_and_correct": 21908,
+              "reference_is_other_and_correct": 2767,
+              "reference_is_other": 5197,
+              "model_picked_most_frequent_when_wrong": 2002,
+              "wrong": 3099,
+              "share_of_all_words_needing_a_non_majority_spelling": 0.12687368780821248,
+              "share_of_ambiguous_words_needing_a_non_majority_spelling": 0.18711744797292432
+            },
+            "rows_skipped_word_count_mismatch": 1,
+            "words": 40962,
+            "wrong": 5794
+          },
+          "mark_level": {
+            "letters_with_marks_in_reference_or_output": 66161,
+            "outcomes": {
+              "correct": 57976,
+              "added": 2086,
+              "missed": 2071,
+              "swapped": 4028
+            },
+            "missed_by_mark": {
+              "grave accent": 835,
+              "acute accent": 826,
+              "dot below": 509,
+              "diaeresis": 21,
+              "breve": 14,
+              "vertical line below": 13,
+              "circumflex accent": 1
+            },
+            "added_by_mark": {
+              "acute accent": 888,
+              "grave accent": 842,
+              "dot below": 517
+            },
+            "top_swaps": {
+              "grave accent -> acute accent": 706,
+              "acute accent -> grave accent": 593,
+              "dot below -> acute accent+dot below": 184,
+              "vertical line below -> dot below": 182,
+              "acute accent -> acute accent+dot below": 170,
+              "acute accent -> dot below+grave accent": 169,
+              "grave accent -> dot below+grave accent": 163,
+              "dot below+grave accent -> acute accent+dot below": 161,
+              "acute accent+dot below -> dot below": 159,
+              "dot below -> dot below+grave accent": 153
+            },
+            "rows_skipped_skeleton_mismatch": 4
+          }
+        }
+      }
+    }
+  }
+}

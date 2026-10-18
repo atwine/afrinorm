@@ -13,6 +13,51 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-18 (40) — Claude (Claude Code) — five-seed aggregation, #21 and #20 analyses
+
+**Branch:** `development`. Not pushed. All the numbers below come from committed scripts.
+
+**Five seeds, `results/train_5seed.json` (`scripts/aggregate_seeds.py`):**
+- All five seeds rank the languages the same way: ibo < wol < yor < fon < bbj.
+- Five-seed DER: ibo 0.0602 ± 0.0030, wol 0.0866 ± 0.0029, yor 0.0946 ± 0.0014,
+  fon 0.3301 ± 0.0029, bbj 0.3873 ± 0.0079.
+- Wolof's worst seed (0.0898) is still below Yorùbá's best (0.0927).
+- §6 is unchanged: DSS ρ 0.8, p 0.133; DTS 0.7, p 0.233; RS and density 0.5, p 0.450.
+  The script reproduces the draft's p-values.
+- Pooling is valid: seeds 45-46 were projected exactly as `generate_predictions` projects
+  seeds 42-44.
+
+**#21, `results/projection_on_off.json` (`scripts/projection_on_off.py`):**
+- AfriADR's bbj references contain 3,999 U+00A0 no-break spaces that the inputs lack; wol
+  has 233 and fon 3. Raw CER counts each one, so it shows projection "hurting" bbj.
+- **User decision:** keep Table 2 as reported and add a short note on the artifact's size.
+  - bbj CER is about 0.126 raw and 0.086 with whitespace collapsed (seeds 45-46).
+  - wol CER is 0.0084 raw and 0.0072 collapsed.
+  - DER and diacritic F1 are unaffected.
+  - The evaluator already corrects for this in SVR (`_to_letter_units` docstring).
+- With whitespace collapsed, projection makes no bbj, fon or ibo sentence worse. It lowers
+  CER in fon (0.085 vs 0.108), wol (0.007 vs 0.024) and yor (0.048 vs 0.052).
+
+**#20, `results/error_analysis.json` (`scripts/error_analysis.py`):** test words split by
+how their undiacritized form appears in training.
+- bbj: 71% of words are ambiguous (two or more spellings in training) and cause 67% of the
+  errors. fon: 72% of words and 75% of the errors.
+- When the reference is the majority spelling, the model gets it right 88-93% of the time.
+  When it isn't, only 20-21%. Most wrong ambiguous words come out as the majority spelling.
+- Share of ambiguous words that need a non-majority spelling (model-free):
+  - bbj 0.34 and fon 0.36
+  - yor 0.19
+  - ibo 0.08 and wol 0.08
+- Mark level: bbj errors are mostly contour tones collapsed to acute (circumflex → acute
+  1417, caron → acute 559). fon errors are low/high swaps (grave ↔ acute).
+- **User decision:** do both the word-level and mark-level analyses, word-level first.
+
+**Next:** draft the paper edits (paper-writing-coach standard) in `PENDING_PAPER_EDITS.md` for
+the user to review: five seeds in Table 2, §4.4, §5.1 and Figure 3; the NBSP note; #21
+(new appendix); #20 (new §5.5).
+
+---
+
 ## 2026-10-18 (39) — Claude (Claude Code) — GPU runs #19 and #23 done, results saved
 
 **Branch:** `development`. Not pushed.
