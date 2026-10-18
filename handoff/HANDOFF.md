@@ -13,6 +13,49 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-18 (41) — Claude (Claude Code) — extra GPU runs done: joint model, ByT5-base, Ewe seeds
+
+**Branch:** `development`. Not pushed. The code ran from `gpu-approved` 8077dc0, after the
+user merged PR #30 (Ewe seed and model-size options) and PR #31 (joint script). Results are in
+`results/gpu/<job>/`, each with a `PROVENANCE.json`. The summary is
+`results/extra_runs_summary.json` (`scripts/summarize_extra_runs.py`).
+
+**Joint model (#25), one ByT5-small for all five languages, seeds 42-44.** Inputs carry a
+`<lang> ` prefix. The five training splits are pooled for 5 epochs: the same data and
+updates as the five separate models combined. The checkpoint is chosen by the mean of the
+per-language validation CERs.
+- DER, joint vs separate (same seeds):
+  - ibo 0.0572 vs 0.0596
+  - wol 0.0729 vs 0.0852
+  - yor 0.0926 vs 0.0938
+  - fon 0.3188 vs 0.3300
+  - bbj 0.3786 vs 0.3888
+- The joint model is lower in 14 of 15 language-seed pairs. The exception is yor seed 42:
+  +0.1%, a tie. The mean relative change is -5.1%.
+- Exact sign-flip test over the 15 pairs: p = 0.0001. The pairs share a model within each
+  seed, though, so the conservative unit is the seed. All 3 seeds favour the joint model
+  (-5.5%, -5.7%, -4.2%); with n = 3 the smallest possible p is 0.25.
+- The ranking (ibo < wol < yor < fon < bbj) is the same in all three seeds.
+- CER and F1 move the same way. The largest change is bbj F1, 0.598 → 0.624.
+- No raw output echoed the tag.
+
+**ByT5-base on yor, seeds 42-44:** DER 0.0890 ± 0.0008 vs ByT5-small 0.0946 ± 0.0014 (5 seeds).
+Every base seed beats every small seed. The ranking is unchanged.
+
+**Ewe at 10 epochs, seeds 42-44:** DER 0.634, 0.576 and 0.724, mean 0.645 ± 0.075. That spread
+is far wider than any main language's.
+
+**Incident:** after PR #30, the runner checked the first new job with its old code and rejected
+it. It only updates its own code when it starts a job. Fixed by queuing a `gpu_status` job first
+(`handoff/gpu_runner/decisions.tsv` V4). A structural fix (update at the start of every cycle) is
+still open. The runner is now idle and the user has not decided whether to stop it. Thirteen
+checkpoints are kept on the server: 10 per-language and 3 joint.
+
+**Open decision for the user:** in the paper, the joint model can be either a supporting
+result or the headline system.
+
+---
+
 ## 2026-10-18 (40) — Claude (Claude Code) — five-seed aggregation, #21 and #20 analyses
 
 **Branch:** `development`. Not pushed. All the numbers below come from committed scripts.

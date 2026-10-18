@@ -1,0 +1,41 @@
+{
+ "job_id": "0012-joint-seed44",
+ "run_plan": "#25 joint multilingual model (one model, five languages)",
+ "task": "train_joint",
+ "args": {
+  "languages": [
+   "bbj",
+   "fon",
+   "ibo",
+   "wol",
+   "yor"
+  ],
+  "seeds": [
+   44
+  ],
+  "save_predictions": true,
+  "keep_checkpoint": true
+ },
+ "max_hours": 6.0,
+ "state": "done",
+ "code_commit": "8077dc0f188bfa930c5c05eef1f64a542de6ad7c",
+ "code_branch": "gpu-approved (atwine/afrinorm)",
+ "server": "kla-ac-gpu-02, GPU 1 (NVIDIA A100 80GB PCIe)",
+ "started_at": "2026-10-18T15:45:07Z",
+ "finished_at": "2026-10-18T18:34:17Z",
+ "elapsed_minutes": 169.2,
+ "exit_code": 0,
+ "script_errors": 0,
+ "concurrent_jobs": 1,
+ "copied_from": "atwine/afrinorm-gpu-mailbox results/0012-joint-seed44 at 46f9c5896da5d6af10057caf27ff2015bf122832",
+ "sha256": {
+  "predictions/bbj_seed44.jsonl": "bde711f58798e8ba2e515514c64cc7a6f731d929096a762dff917194d78f2cca",
+  "predictions/fon_seed44.jsonl": "a14d1f1c3131ec984fda23bccb6dfd1f03bb8028d8c7bc72295c47f2ccf1cdfb",
+  "predictions/ibo_seed44.jsonl": "d29972c1c46c843d9dceb8dab3c2f7e03eae2c28598b17eba2388353cb6f4875",
+  "predictions/wol_seed44.jsonl": "84249f07dfb751c6df52927804aa788dc265d617488cea5a5e6eba90a6fa644d",
+  "predictions/yor_seed44.jsonl": "145fb1ad915057b40c36c10ba99f2d43416b7b7782902550f35df459bda8acaa",
+  "result.json": "085b7796ac0de9a9ad5526229571e992645a9c3bb57516c91b8e626dbbebc889",
+  "run.log": "3b14c4c75b850e84dbe58d23ef688d562b42d896f3a63252c1dbee43d98e6632",
+  "status.json": "9b1cd08882c8435ea837f6a8a50577233074397663c6eec558cf956d6aae2c2e"
+ }
+}

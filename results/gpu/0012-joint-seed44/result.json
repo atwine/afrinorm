@@ -1,0 +1,448 @@
+{
+  "summary": {
+    "joint": {
+      "languages": [
+        "bbj",
+        "fon",
+        "ibo",
+        "wol",
+        "yor"
+      ],
+      "tag_format": "<{lang}> ",
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "selection": "unweighted mean of per-language validation CER",
+      "n_train_pooled": 21871,
+      "n_validation_pooled": 6910,
+      "seeds": {
+        "44": {
+          "seed": 44,
+          "train_minutes": 151.5605907122294,
+          "elapsed_minutes": 168.7143910209338,
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0012-joint-seed44/joint_seed44"
+        }
+      }
+    },
+    "bbj": {
+      "lang": "bbj",
+      "n_train": 2232,
+      "n_validation": 1133,
+      "n_test": 1430,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "model": "joint",
+      "seeds_requested": [
+        44
+      ],
+      "seeds": {
+        "44": {
+          "seed": 44,
+          "scores": {
+            "cer": 0.12490995241428991,
+            "wer": 0.5942943116717783,
+            "der": 0.38395757374875705,
+            "wder": 0.4181532004197272,
+            "bleu": 35.33080767753774,
+            "chrf": 69.68167692166453,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.6212313657330035,
+            "diacritic_recall": 0.616042426251243,
+            "diacritic_f1": 0.6186260151777393
+          },
+          "scores_unprojected": {
+            "cer": 0.11506813177893445,
+            "wer": 0.5158844974249175,
+            "der": 0.38395757374875705,
+            "wder": 0.4181532004197272,
+            "bleu": 35.29991030477189,
+            "chrf": 69.65794305864395,
+            "skeleton_violation_rate": 0.008391608391608392,
+            "diacritic_precision": 0.6211483189626362,
+            "diacritic_recall": 0.616042426251243,
+            "diacritic_f1": 0.6185848365839047
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0012-joint-seed44/predictions/bbj_seed44.jsonl"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.12490995241428991,
+          "std": 0.0
+        },
+        "wer": {
+          "mean": 0.5942943116717783,
+          "std": 0.0
+        },
+        "der": {
+          "mean": 0.38395757374875705,
+          "std": 0.0
+        },
+        "wder": {
+          "mean": 0.4181532004197272,
+          "std": 0.0
+        },
+        "bleu": {
+          "mean": 35.33080767753774,
+          "std": 0.0
+        },
+        "chrf": {
+          "mean": 69.68167692166453,
+          "std": 0.0
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.6212313657330035,
+          "std": 0.0
+        },
+        "diacritic_recall": {
+          "mean": 0.616042426251243,
+          "std": 0.0
+        },
+        "diacritic_f1": {
+          "mean": 0.6186260151777393,
+          "std": 0.0
+        }
+      }
+    },
+    "fon": {
+      "lang": "fon",
+      "n_train": 2637,
+      "n_validation": 1227,
+      "n_test": 1579,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "model": "joint",
+      "seeds_requested": [
+        44
+      ],
+      "seeds": {
+        "44": {
+          "seed": 44,
+          "scores": {
+            "cer": 0.08250347781772104,
+            "wer": 0.3069130902174812,
+            "der": 0.31804395253551854,
+            "wder": 0.32854465958775764,
+            "bleu": 45.51525798219964,
+            "chrf": 70.9214590034835,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.7048341857779244,
+            "diacritic_recall": 0.6819560474644815,
+            "diacritic_f1": 0.6932064041540459
+          },
+          "scores_unprojected": {
+            "cer": 0.0967407223760267,
+            "wer": 0.31410733482179776,
+            "der": 0.31804395253551854,
+            "wder": 0.32854465958775764,
+            "bleu": 45.167689201901396,
+            "chrf": 70.34591341195224,
+            "skeleton_violation_rate": 0.029765674477517417,
+            "diacritic_precision": 0.7045435804403397,
+            "diacritic_recall": 0.6819560474644815,
+            "diacritic_f1": 0.693065826652426
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0012-joint-seed44/predictions/fon_seed44.jsonl"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.08250347781772104,
+          "std": 0.0
+        },
+        "wer": {
+          "mean": 0.3069130902174812,
+          "std": 0.0
+        },
+        "der": {
+          "mean": 0.31804395253551854,
+          "std": 0.0
+        },
+        "wder": {
+          "mean": 0.32854465958775764,
+          "std": 0.0
+        },
+        "bleu": {
+          "mean": 45.51525798219964,
+          "std": 0.0
+        },
+        "chrf": {
+          "mean": 70.9214590034835,
+          "std": 0.0
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.7048341857779244,
+          "std": 0.0
+        },
+        "diacritic_recall": {
+          "mean": 0.6819560474644815,
+          "std": 0.0
+        },
+        "diacritic_f1": {
+          "mean": 0.6932064041540459,
+          "std": 0.0
+        }
+      }
+    },
+    "ibo": {
+      "lang": "ibo",
+      "n_train": 6998,
+      "n_validation": 1500,
+      "n_test": 1500,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "model": "joint",
+      "seeds_requested": [
+        44
+      ],
+      "seeds": {
+        "44": {
+          "seed": 44,
+          "scores": {
+            "cer": 0.014218375042852246,
+            "wer": 0.05678131083711875,
+            "der": 0.059231918446260655,
+            "wder": 0.08781982942430704,
+            "bleu": 87.41499258385096,
+            "chrf": 94.73830716563,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.9145664246048697,
+            "diacritic_recall": 0.9407680815537394,
+            "diacritic_f1": 0.9274822387801074
+          },
+          "scores_unprojected": {
+            "cer": 0.014226945491943779,
+            "wer": 0.05678131083711875,
+            "der": 0.059231918446260655,
+            "wder": 0.08781982942430704,
+            "bleu": 87.41499258385096,
+            "chrf": 94.73780446363203,
+            "skeleton_violation_rate": 0.0006666666666666666,
+            "diacritic_precision": 0.9145664246048697,
+            "diacritic_recall": 0.9407680815537394,
+            "diacritic_f1": 0.9274822387801074
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0012-joint-seed44/predictions/ibo_seed44.jsonl"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.014218375042852246,
+          "std": 0.0
+        },
+        "wer": {
+          "mean": 0.05678131083711875,
+          "std": 0.0
+        },
+        "der": {
+          "mean": 0.059231918446260655,
+          "std": 0.0
+        },
+        "wder": {
+          "mean": 0.08781982942430704,
+          "std": 0.0
+        },
+        "bleu": {
+          "mean": 87.41499258385096,
+          "std": 0.0
+        },
+        "chrf": {
+          "mean": 94.73830716563,
+          "std": 0.0
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9145664246048697,
+          "std": 0.0
+        },
+        "diacritic_recall": {
+          "mean": 0.9407680815537394,
+          "std": 0.0
+        },
+        "diacritic_f1": {
+          "mean": 0.9274822387801074,
+          "std": 0.0
+        }
+      }
+    },
+    "wol": {
+      "lang": "wol",
+      "n_train": 3360,
+      "n_validation": 1506,
+      "n_test": 1500,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "model": "joint",
+      "seeds_requested": [
+        44
+      ],
+      "seeds": {
+        "44": {
+          "seed": 44,
+          "scores": {
+            "cer": 0.007543715833253705,
+            "wer": 0.03929615759503412,
+            "der": 0.07346278317152104,
+            "wder": 0.08444714459295262,
+            "bleu": 93.8253544300542,
+            "chrf": 97.51154043170357,
+            "skeleton_violation_rate": 0.018,
+            "diacritic_precision": 0.9303509532062392,
+            "diacritic_recall": 0.926537216828479,
+            "diacritic_f1": 0.9284401686304183
+          },
+          "scores_unprojected": {
+            "cer": 0.0204937613470059,
+            "wer": 0.044272302877956186,
+            "der": 0.07346278317152104,
+            "wder": 0.08444714459295262,
+            "bleu": 93.31191014354897,
+            "chrf": 96.6697891796205,
+            "skeleton_violation_rate": 0.012666666666666666,
+            "diacritic_precision": 0.9303509532062392,
+            "diacritic_recall": 0.926537216828479,
+            "diacritic_f1": 0.9284401686304183
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0012-joint-seed44/predictions/wol_seed44.jsonl"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.007543715833253705,
+          "std": 0.0
+        },
+        "wer": {
+          "mean": 0.03929615759503412,
+          "std": 0.0
+        },
+        "der": {
+          "mean": 0.07346278317152104,
+          "std": 0.0
+        },
+        "wder": {
+          "mean": 0.08444714459295262,
+          "std": 0.0
+        },
+        "bleu": {
+          "mean": 93.8253544300542,
+          "std": 0.0
+        },
+        "chrf": {
+          "mean": 97.51154043170357,
+          "std": 0.0
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.018,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9303509532062392,
+          "std": 0.0
+        },
+        "diacritic_recall": {
+          "mean": 0.926537216828479,
+          "std": 0.0
+        },
+        "diacritic_f1": {
+          "mean": 0.9284401686304183,
+          "std": 0.0
+        }
+      }
+    },
+    "yor": {
+      "lang": "yor",
+      "n_train": 6644,
+      "n_validation": 1544,
+      "n_test": 1558,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "model": "joint",
+      "seeds_requested": [
+        44
+      ],
+      "seeds": {
+        "44": {
+          "seed": 44,
+          "scores": {
+            "cer": 0.04713301380826656,
+            "wer": 0.13663535439795046,
+            "der": 0.09375048569341478,
+            "wder": 0.1408288224332239,
+            "bleu": 72.87077022937315,
+            "chrf": 86.40198894470343,
+            "skeleton_violation_rate": 0.0025673940949935813,
+            "diacritic_precision": 0.9077873956906215,
+            "diacritic_recall": 0.9062495143065852,
+            "diacritic_f1": 0.9070178031157397
+          },
+          "scores_unprojected": {
+            "cer": 0.05020560610102757,
+            "wer": 0.13773331706721972,
+            "der": 0.09375048569341478,
+            "wder": 0.1408288224332239,
+            "bleu": 72.77067898250898,
+            "chrf": 86.34985616495499,
+            "skeleton_violation_rate": 0.027599486521181,
+            "diacritic_precision": 0.9077026059341823,
+            "diacritic_recall": 0.9062495143065852,
+            "diacritic_f1": 0.9069754781107334
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0012-joint-seed44/predictions/yor_seed44.jsonl"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.04713301380826656,
+          "std": 0.0
+        },
+        "wer": {
+          "mean": 0.13663535439795046,
+          "std": 0.0
+        },
+        "der": {
+          "mean": 0.09375048569341478,
+          "std": 0.0
+        },
+        "wder": {
+          "mean": 0.1408288224332239,
+          "std": 0.0
+        },
+        "bleu": {
+          "mean": 72.87077022937315,
+          "std": 0.0
+        },
+        "chrf": {
+          "mean": 86.40198894470343,
+          "std": 0.0
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0025673940949935813,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9077873956906215,
+          "std": 0.0
+        },
+        "diacritic_recall": {
+          "mean": 0.9062495143065852,
+          "std": 0.0
+        },
+        "diacritic_f1": {
+          "mean": 0.9070178031157397,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "errors": {}
+}
