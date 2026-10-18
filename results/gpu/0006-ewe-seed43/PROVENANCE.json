@@ -1,0 +1,31 @@
+{
+ "job_id": "0006-ewe-seed43",
+ "run_plan": "Ewe at 10 epochs, extra seeds for section 5.4 (with seed 42 in results/train_ext_t14.json)",
+ "task": "train_ext",
+ "args": {
+  "languages": [
+   "ewe"
+  ],
+  "seed": 43,
+  "save_predictions": true
+ },
+ "max_hours": 1.5,
+ "state": "done",
+ "code_commit": "8077dc0f188bfa930c5c05eef1f64a542de6ad7c",
+ "code_branch": "gpu-approved (atwine/afrinorm)",
+ "server": "kla-ac-gpu-02, GPU 1 (NVIDIA A100 80GB PCIe)",
+ "started_at": "2026-10-18T04:10:07Z",
+ "finished_at": "2026-10-18T04:52:54Z",
+ "elapsed_minutes": 42.8,
+ "exit_code": 0,
+ "script_errors": 0,
+ "concurrent_jobs": 1,
+ "copied_from": "atwine/afrinorm-gpu-mailbox results/0006-ewe-seed43 at 98430113c4b1620b763289ffa9dfda9fe2fcd8ca",
+ "sha256": {
+  "predictions/ewe.jsonl": "8c9b542da7ebb46c3222539eae7cbc8030028eec04800a186eb1d0a0d5f139f0",
+  "result.json": "f0c9f369df3e12fa89f17dbc4e5abc447e4fed93918d03aa40dc6b7f2939c5ca",
+  "run.log": "b47de1f12dc8d113be78efe56df1f75b389250aac6dcc53ac8d8f7df8ba2f5e2",
+  "status.json": "132ee21390592d5e7d454e8c29b3e2b851035f188cd911d86eadee8996932143",
+  "watcher_report.md": "2a9528f87f34bbcf130eebae37094922144d87a6e7af083d2311d64e1f66bd9e"
+ }
+}
