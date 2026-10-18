@@ -1,0 +1,301 @@
+{
+  "_about": "Run plan #21, from the seeds 45-46 predictions. CER/WER as in the paper, and with every whitespace run collapsed to one plain space. Produced by scripts/projection_on_off.py.",
+  "source": "results/gpu/0004-seeds-45-46/predictions",
+  "languages": {
+    "bbj": {
+      "seeds": {
+        "45": {
+          "projected": {
+            "cer": 0.12639129861301351,
+            "wer": 0.6032058329957757,
+            "cer_whitespace_collapsed": 0.08606632372974402,
+            "wer_whitespace_collapsed": 0.36290665281646917
+          },
+          "unprojected": {
+            "cer": 0.11424628902484806,
+            "wer": 0.5087089867484521,
+            "cer_whitespace_collapsed": 0.08665595835959579,
+            "wer_whitespace_collapsed": 0.36446480003777326
+          },
+          "sentences": {
+            "changed": 266,
+            "changed_after_collapsing_whitespace": 37,
+            "helped": 29,
+            "hurt": 0,
+            "tied": 8,
+            "edits_projected": 248,
+            "edits_unprojected": 306
+          }
+        },
+        "46": {
+          "projected": {
+            "cer": 0.1286234641179395,
+            "wer": 0.6110178809096696,
+            "cer_whitespace_collapsed": 0.08830286887745765,
+            "wer_whitespace_collapsed": 0.3708862552528448
+          },
+          "unprojected": {
+            "cer": 0.11681327935551294,
+            "wer": 0.5211503963890979,
+            "cer_whitespace_collapsed": 0.08922798527946649,
+            "wer_whitespace_collapsed": 0.37239718589168513
+          },
+          "sentences": {
+            "changed": 242,
+            "changed_after_collapsing_whitespace": 36,
+            "helped": 28,
+            "hurt": 0,
+            "tied": 8,
+            "edits_projected": 287,
+            "edits_unprojected": 378
+          }
+        }
+      },
+      "whitespace_in_reference": {
+        "U+0020": 15962,
+        "U+00A0": 3999
+      },
+      "whitespace_in_input": {
+        "U+0020": 19961
+      },
+      "rows_whose_whitespace_differs_input_vs_reference": 327,
+      "n_test": 1430
+    },
+    "fon": {
+      "seeds": {
+        "45": {
+          "projected": {
+            "cer": 0.08458787286108471,
+            "wer": 0.31253617795418837,
+            "cer_whitespace_collapsed": 0.08465494184309814,
+            "wer_whitespace_collapsed": 0.31248837161226306
+          },
+          "unprojected": {
+            "cer": 0.10803502150967131,
+            "wer": 0.3280823616968494,
+            "cer_whitespace_collapsed": 0.10808773856737791,
+            "wer_whitespace_collapsed": 0.3280342339734976
+          },
+          "sentences": {
+            "changed": 190,
+            "changed_after_collapsing_whitespace": 189,
+            "helped": 185,
+            "hurt": 0,
+            "tied": 4,
+            "edits_projected": 4198,
+            "edits_unprojected": 9297
+          }
+        },
+        "46": {
+          "projected": {
+            "cer": 0.08488170828569985,
+            "wer": 0.31458281650541636,
+            "cer_whitespace_collapsed": 0.08494905813851958,
+            "wer_whitespace_collapsed": 0.3145349678539681
+          },
+          "unprojected": {
+            "cer": 0.10521144672626016,
+            "wer": 0.3277929380633424,
+            "cer_whitespace_collapsed": 0.10526146479106255,
+            "wer_whitespace_collapsed": 0.3277448163231555
+          },
+          "sentences": {
+            "changed": 137,
+            "changed_after_collapsing_whitespace": 134,
+            "helped": 132,
+            "hurt": 0,
+            "tied": 2,
+            "edits_projected": 3002,
+            "edits_unprojected": 7422
+          }
+        }
+      },
+      "whitespace_in_reference": {
+        "U+0020": 47001,
+        "U+00A0": 3
+      },
+      "whitespace_in_input": {
+        "U+0020": 47004
+      },
+      "rows_whose_whitespace_differs_input_vs_reference": 3,
+      "n_test": 1579
+    },
+    "ibo": {
+      "seeds": {
+        "45": {
+          "projected": {
+            "cer": 0.013952691121014741,
+            "wer": 0.05543710021321962,
+            "cer_whitespace_collapsed": 0.013952691121014741,
+            "wer_whitespace_collapsed": 0.05543710021321962
+          },
+          "unprojected": {
+            "cer": 0.013961261570106274,
+            "wer": 0.055483452303698895,
+            "cer_whitespace_collapsed": 0.013961261570106274,
+            "wer_whitespace_collapsed": 0.055483452303698895
+          },
+          "sentences": {
+            "changed": 89,
+            "changed_after_collapsing_whitespace": 1,
+            "helped": 1,
+            "hurt": 0,
+            "tied": 0,
+            "edits_projected": 1,
+            "edits_unprojected": 2
+          }
+        },
+        "46": {
+          "projected": {
+            "cer": 0.013627014055536511,
+            "wer": 0.05418559377027904,
+            "cer_whitespace_collapsed": 0.013627014055536511,
+            "wer_whitespace_collapsed": 0.05418559377027904
+          },
+          "unprojected": {
+            "cer": 0.013644154953719574,
+            "wer": 0.0542782979512376,
+            "cer_whitespace_collapsed": 0.013644154953719574,
+            "wer_whitespace_collapsed": 0.0542782979512376
+          },
+          "sentences": {
+            "changed": 90,
+            "changed_after_collapsing_whitespace": 4,
+            "helped": 2,
+            "hurt": 0,
+            "tied": 2,
+            "edits_projected": 6,
+            "edits_unprojected": 8
+          }
+        }
+      },
+      "whitespace_in_reference": {
+        "U+0009": 173,
+        "U+0020": 20249
+      },
+      "whitespace_in_input": {
+        "U+0009": 173,
+        "U+0020": 20249
+      },
+      "rows_whose_whitespace_differs_input_vs_reference": 0,
+      "n_test": 1500
+    },
+    "wol": {
+      "seeds": {
+        "45": {
+          "projected": {
+            "cer": 0.008393641150466955,
+            "wer": 0.042553737239008876,
+            "cer_whitespace_collapsed": 0.007223303705715766,
+            "wer_whitespace_collapsed": 0.03095438435452204
+          },
+          "unprojected": {
+            "cer": 0.024491930738630364,
+            "wer": 0.04919714769404401,
+            "cer_whitespace_collapsed": 0.023968692310400854,
+            "wer_whitespace_collapsed": 0.044111272597465515
+          },
+          "sentences": {
+            "changed": 203,
+            "changed_after_collapsing_whitespace": 59,
+            "helped": 32,
+            "hurt": 24,
+            "tied": 3,
+            "edits_projected": 387,
+            "edits_unprojected": 3716
+          }
+        },
+        "46": {
+          "projected": {
+            "cer": 0.008499253172132508,
+            "wer": 0.04340019494177397,
+            "cer_whitespace_collapsed": 0.007328936977178183,
+            "wer_whitespace_collapsed": 0.03184680894464418
+          },
+          "unprojected": {
+            "cer": 0.02322458647864374,
+            "wer": 0.04950495049504951,
+            "cer_whitespace_collapsed": 0.022670912118148298,
+            "wer_whitespace_collapsed": 0.04400928121573727
+          },
+          "sentences": {
+            "changed": 192,
+            "changed_after_collapsing_whitespace": 66,
+            "helped": 41,
+            "hurt": 21,
+            "tied": 4,
+            "edits_projected": 344,
+            "edits_unprojected": 3394
+          }
+        }
+      },
+      "whitespace_in_reference": {
+        "U+0020": 37526,
+        "U+00A0": 233
+      },
+      "whitespace_in_input": {
+        "U+0020": 37759
+      },
+      "rows_whose_whitespace_differs_input_vs_reference": 164,
+      "n_test": 1500
+    },
+    "yor": {
+      "seeds": {
+        "45": {
+          "projected": {
+            "cer": 0.04843472581253507,
+            "wer": 0.14002683908747102,
+            "cer_whitespace_collapsed": 0.048442890657343946,
+            "wer_whitespace_collapsed": 0.14002683908747102
+          },
+          "unprojected": {
+            "cer": 0.05181089758332337,
+            "wer": 0.14136879346102232,
+            "cer_whitespace_collapsed": 0.051819310915865495,
+            "wer_whitespace_collapsed": 0.14136879346102232
+          },
+          "sentences": {
+            "changed": 46,
+            "changed_after_collapsing_whitespace": 46,
+            "helped": 36,
+            "hurt": 3,
+            "tied": 7,
+            "edits_projected": 907,
+            "edits_unprojected": 1641
+          }
+        },
+        "46": {
+          "projected": {
+            "cer": 0.04837952954380284,
+            "wer": 0.14151518848359157,
+            "cer_whitespace_collapsed": 0.04838769032614196,
+            "wer_whitespace_collapsed": 0.14151518848359157
+          },
+          "unprojected": {
+            "cer": 0.053085011453225764,
+            "wer": 0.14385750884469928,
+            "cer_whitespace_collapsed": 0.053093518561111365,
+            "wer_whitespace_collapsed": 0.14385750884469928
+          },
+          "sentences": {
+            "changed": 64,
+            "changed_after_collapsing_whitespace": 64,
+            "helped": 53,
+            "hurt": 4,
+            "tied": 7,
+            "edits_projected": 1173,
+            "edits_unprojected": 2196
+          }
+        }
+      },
+      "whitespace_in_reference": {
+        "U+0020": 39443
+      },
+      "whitespace_in_input": {
+        "U+0020": 39443
+      },
+      "rows_whose_whitespace_differs_input_vs_reference": 0,
+      "n_test": 1558
+    }
+  }
+}
