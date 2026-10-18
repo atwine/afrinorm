@@ -29,18 +29,29 @@ because it is the ground truth, not a transcription.
 | `train_ext.json` | `scripts/kaggle/train_ext/` (T10 follow-up) | First real training run on the 3 language-extension languages (Ewe, Bambara, Twi), sourced from MAFAND-MT. Pipeline generalized with zero code changes. Genuine finding: `bam`/`twi`'s real MAFAND-MT text is 86%/99.9% already-undiacritized, leaving almost no training signal — a data-source limitation, not a pipeline bug. `ewe` (only 37% already-undiacritized) shows real, if modest, improvement (DER 1.0 → 0.87). |
 | `train_ext_t14.json` | `scripts/train_ext_server.py` (T14, GPU server) | **T14 complete.** `ewe`-only re-run with CER-based checkpoint selection (T9's `metric_for_best_model` mechanism) and 10 epochs (up from 5, justified in the script's own docstring). Real, substantial improvement: DER **1.0 → 0.634** (37% relative reduction from the original T10 run), `cer_improved=True`. Sample predictions show genuine diacritic learning (e.g. `atɔ` → `atɔ̃` correctly restored) alongside remaining gaps (`démocratique`'s accents still missed) — real progress, not yet saturated. |
 | `train_3seed.json` | `scripts/train_3seed_server.py` (T9, all 5 languages) | **T9 complete** — 3-seed reruns with `metric_for_best_model="cer"`, all 5 AfriADR languages, run directly on a GPU server (not Kaggle) after a real infrastructure move. Final DER ranking, best to worst: `ibo` **0.0596 ± 0.0015** < `wol` **0.0852 ± 0.0029** < `yor` **0.0938 ± 0.0010** < `fon` **0.330 ± 0.004** < `bbj` **0.389 ± 0.003** — tight cross-seed variance throughout. `bbj` closely reproduces its original Kaggle number (0.390), confirming that result was genuinely stable, not a fluke. `fon` is a first-ever clean 3-seed result for that language (its two prior Kaggle attempts both hit CUDA OOM). `wol` and `yor` have **swapped positions** relative to this project's earlier historical ranking (`wol` was 0.150, worse than `yor`'s 0.096 pre-T9 — now `wol` at 0.085 is notably better than `yor`'s 0.094), a genuine change under the corrected pipeline, not noise. Getting here required fixing 4 real bugs surfaced only at full training scale: `generation_max_length` was never set, so CER-based checkpoint selection was silently choosing checkpoints based on generations truncated to ~21 bytes; `fp16` was upgraded to `bf16` on hardware that supports it; a tokenizer decode path (`transformers==5.0.0`, upstream) rebuilt its full added-tokens dict on every call, making real-scale eval passes take 20+ minutes; and `compute_metrics` never sanitized `-100` cross-batch padding in *predictions* (only ever did so for labels), crashing every seed on the real eval set. |
+| `reproduce_ayoola_yad_nfd.json` | `scripts/rescore_yad_nfd.py` (run plan #17, laptop CPU) | The calibration rerun reproduces `reproduce_ayoola_yad.json` exactly. Rescoring under NFD does not explain the CER gap to the published number (CER 0.111 NFC, 0.096 NFD, against 0.3485 published): the NFD hypothesis is ruled out. |
+| `bilstm_crf_baseline_3seed.json` | `scripts/train_bilstm_crf_local.py` (run plan #18, #15, laptop CPU) | BiLSTM-CRF, seeds 42-44, all five languages. It beats ByT5 on `fon` in every seed; `ibo` and `bbj` vary widely across seeds. |
+| `gpu/<job-id>/` | the GPU mailbox runner (`docs/GPU_RUNNER.md`), jobs 0003-0012 | One folder per GPU job: `result.json`, predictions, the server's status and log, the cloud watcher's report, and `PROVENANCE.json` (code commit, server and GPU, times, source mailbox commit, SHA-256 of every file). Jobs: 0003 Ewe 5 epochs (#19); 0004 seeds 45-46, all five languages (#23); 0006-0007 Ewe 10 epochs seeds 43-44; 0008 ByT5-base on `yor`; 0010-0012 joint multilingual model seeds 42-44 (#25). |
+| `train_5seed.json` | `scripts/aggregate_seeds.py` | Seeds 42-44 (`train_3seed.json`) pooled with 45-46 (`gpu/0004-seeds-45-46`). All five seeds rank the languages identically. The Section 6 correlations and exact p-values are unchanged (DSS ρ 0.8, p 0.133). |
+| `projection_on_off.json` | `scripts/projection_on_off.py` (run plan #21) | Scores with and without skeleton projection, seeds 45-46. Raw CER makes projection look harmful for `bbj` only because AfriADR's `bbj` references use 3,999 U+00A0 no-break spaces that the inputs lack. With whitespace collapsed, projection never makes a `bbj`, `fon` or `ibo` sentence worse. |
+| `error_analysis.json` | `scripts/error_analysis.py` (run plan #20) | Word-level and mark-level errors, seeds 45-46. In `bbj` and `fon`, most errors fall on words with several spellings in training; the model mostly outputs the majority spelling. A third of their ambiguous words need another spelling, against 8% for `ibo` and `wol`. Mark errors are tone confusions. |
+| `extra_runs_summary.json` | `scripts/summarize_extra_runs.py` | The joint model against the separate models, seed by seed: joint DER lower in 14 of 15 pairs (mean -5.1%), same ranking. ByT5-base on `yor`: DER 0.0890 ± 0.0008 against 0.0946 ± 0.0014. Ewe at 10 epochs over three seeds: DER 0.645 ± 0.075. |
 
-## Final ranking (best to worst DER) — T9's 3-seed mean ± std, `train_3seed.json`
+## Final ranking (best to worst DER) — 5-seed mean ± std, `train_5seed.json`
 
-The authoritative numbers as of T9's completion. Supersedes the single-seed table below.
+The authoritative numbers as of 2026-10-18 (seeds 42-46). The joint model
+(`extra_runs_summary.json`) gives the same order.
 
-| Language | Train | DER (3-seed mean ± std) |
+| Language | Train | DER (5-seed mean ± std) |
 |---|---|---|
-| `ibo` | 6,998 | **0.0596 ± 0.0015** |
-| `wol` | 3,360 | **0.0852 ± 0.0029** |
-| `yor` | 6,644 | **0.0938 ± 0.0010** |
-| `fon` | 2,637 | **0.330 ± 0.004** |
-| `bbj` | 2,232 | **0.389 ± 0.003** |
+| `ibo` | 6,998 | **0.0602 ± 0.0030** |
+| `wol` | 3,360 | **0.0866 ± 0.0029** |
+| `yor` | 6,644 | **0.0946 ± 0.0014** |
+| `fon` | 2,637 | **0.330 ± 0.003** |
+| `bbj` | 2,232 | **0.387 ± 0.008** |
+
+The earlier 3-seed table (`train_3seed.json`, seeds 42-44): `ibo` 0.0596 ± 0.0015, `wol`
+0.0852 ± 0.0029, `yor` 0.0938 ± 0.0010, `fon` 0.330 ± 0.004, `bbj` 0.389 ± 0.003.
 
 ## Earlier single-seed ranking (pre-T9, historical)
 
