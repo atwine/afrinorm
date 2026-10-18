@@ -53,7 +53,9 @@ checkpoints are kept on the server: 10 per-language and 3 joint.
 
 **Open decision for the user:** in the paper, the joint model can be either a supporting
 result or the headline system. **Parked by the user until 2026-10-19.** Do not draft paper
-edits before they decide.
+edits before they decide. **Start from `handoff/POSITIONING_NOTES_2026-10-18.md`.** It covers
+where the debate is, three possible angles, the venues, and a paper to check first (Chen et
+al. 2024).
 
 **To do later (user, 2026-10-18): publish the server's models on HuggingFace (run plan #26).**
 The user expects these models to matter a lot. 13 checkpoints are kept on kla-ac-gpu-02:
