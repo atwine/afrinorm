@@ -52,7 +52,8 @@ still open. The runner is now idle and the user has not decided whether to stop 
 checkpoints are kept on the server: 10 per-language and 3 joint.
 
 **Open decision for the user:** in the paper, the joint model can be either a supporting
-result or the headline system.
+result or the headline system. **Parked by the user until 2026-10-19.** Do not draft paper
+edits before they decide.
 
 ---
 
