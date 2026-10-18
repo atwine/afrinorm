@@ -205,6 +205,28 @@ def test_build_compute_metrics_unwraps_tuple_predictions():
     assert result == {"cer": pytest.approx(compute_cer(["hello"], ["hello!"]))}
 
 
+def test_build_compute_metrics_with_groups_averages_each_group_equally():
+    # Group 1 (one sentence) is perfect, group 2 (two sentences) has CER 0.2 on its
+    # 10 characters; equal weight gives 0.1, not the pooled 2/15.
+    tokenizer = _StubTokenizer({(1,): "abcde", (2,): "hello", (3,): "hallo", (4,): "world",
+                                (5,): "wurld"})
+    compute_metrics = build_compute_metrics(tokenizer, metric_name="cer", group_sizes=(1, 2))
+    predictions = np.array([[1], [3], [5]])
+    labels = np.array([[1], [2], [4]])
+    result = compute_metrics((predictions, labels))
+    group2 = compute_cer(["hello", "world"], ["hallo", "wurld"])
+    assert result == {"cer": pytest.approx((0.0 + group2) / 2)}
+    assert result["cer"] != pytest.approx(compute_cer(["abcde", "hello", "world"],
+                                                      ["abcde", "hallo", "wurld"]))
+
+
+def test_build_compute_metrics_with_groups_refuses_a_size_mismatch():
+    tokenizer = _StubTokenizer({(1,): "a"})
+    compute_metrics = build_compute_metrics(tokenizer, metric_name="cer", group_sizes=(2,))
+    with pytest.raises(ValueError, match="sum to 2"):
+        compute_metrics((np.array([[1]]), np.array([[1]])))
+
+
 def test_build_compute_metrics_rejects_an_unknown_metric_name():
     tokenizer = _StubTokenizer({})
     with pytest.raises(ValueError, match="cer"):

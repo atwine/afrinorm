@@ -192,6 +192,23 @@ def test_build_argv_passes_model_and_seed_only_as_fixed_values(world):
     assert gpu_runner.build_argv(ewe, cfg)[-2:] == ["--seed", "43"]
 
 
+def test_build_argv_for_joint_job(world):
+    cfg = world["cfg"]
+    job = gpu_runner.parse_job({"id": "0010-joint", "task": "train_joint", "max_hours": 6,
+                                "args": {"languages": ["bbj", "fon", "ibo", "wol", "yor"],
+                                         "seeds": [42], "save_predictions": True}})
+    out = cfg.work / "out" / "0010-joint"
+    assert gpu_runner.build_argv(job, cfg) == [
+        sys.executable, str(cfg.code / "scripts" / "train_joint_server.py"),
+        "--languages", "bbj,fon,ibo,wol,yor", "--output", str(out / "result.json"),
+        "--work-dir", str(cfg.work / "scratch" / "0010-joint"), "--seeds", "42",
+        "--predictions-dir", str(out / "predictions"),
+    ]
+    with pytest.raises(gpu_runner.JobError, match="options not allowed"):
+        gpu_runner.parse_job({"id": "0011-joint", "task": "train_joint", "max_hours": 6,
+                              "args": {"languages": ["yor"], "seeds": [42], "model": "byt5-base"}})
+
+
 # ------------------------------------------------------------------ end to end
 
 
