@@ -1,0 +1,60 @@
+{
+ "job_id": "0004-seeds-45-46",
+ "run_plan": "#23 (also feeds #20, #21, #26)",
+ "task": "train_3seed",
+ "args": {
+  "languages": [
+   "bbj",
+   "fon",
+   "ibo",
+   "wol",
+   "yor"
+  ],
+  "seeds": [
+   45,
+   46
+  ],
+  "save_predictions": true,
+  "keep_checkpoint": true
+ },
+ "max_hours": 10.0,
+ "state": "done",
+ "code_commit": "7462e4c64d019917b7bcdd01e8ada23d0e2d5412",
+ "code_branch": "gpu-approved (atwine/afrinorm)",
+ "server": "kla-ac-gpu-02, GPU 1 (NVIDIA A100 80GB PCIe)",
+ "started_at": "2026-10-17T16:35:07Z",
+ "finished_at": "2026-10-17T22:20:21Z",
+ "elapsed_minutes": 345.2,
+ "exit_code": 0,
+ "script_errors": 0,
+ "concurrent_jobs": 1,
+ "checkpoints_on_server": {
+  "bbj_seed45": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/bbj_seed45",
+  "bbj_seed46": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/bbj_seed46",
+  "fon_seed45": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/fon_seed45",
+  "fon_seed46": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/fon_seed46",
+  "ibo_seed45": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/ibo_seed45",
+  "ibo_seed46": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/ibo_seed46",
+  "wol_seed45": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/wol_seed45",
+  "wol_seed46": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/wol_seed46",
+  "yor_seed45": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/yor_seed45",
+  "yor_seed46": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/yor_seed46"
+ },
+ "copied_from": "atwine/afrinorm-gpu-mailbox results/0004-seeds-45-46 at e2f3fd8dea5c7018ae2b138f26d1f47324fe9283",
+ "sha256": {
+  "predictions/bbj_seed45.jsonl": "09dbb4f220cbcd2e87d6140acf172ff9afcfdfa3316d36e621830b846cdf6f2a",
+  "predictions/bbj_seed46.jsonl": "a0468159bc3981d9b30e802c6b531fd0477a995be89e4dccc717e34da304b32e",
+  "predictions/fon_seed45.jsonl": "f5352e1fbf8da98c25fa2ddd9308cff41e34f2efd1fff3d023c7b0e786095574",
+  "predictions/fon_seed46.jsonl": "6977542d32d45caa1261906b0582db2b501f514f263773cf762980efcdc7a278",
+  "predictions/ibo_seed45.jsonl": "5aec3bb9d5cd78d2a1a361e4bfb68bacfdb2b0760d1cc38cd563e82cbf573f45",
+  "predictions/ibo_seed46.jsonl": "bb38b923f3c96581dff0a441338cb5bb445022f948343670e44a7e601f9c36c4",
+  "predictions/wol_seed45.jsonl": "b230e272850fe546de6c28c62866b5949117c55ad36614dc7ac45251fa2403ff",
+  "predictions/wol_seed46.jsonl": "56e19009667b397c882fd3e2f8f577eaaf470f3c3da695a04a8577bc8c538637",
+  "predictions/yor_seed45.jsonl": "f429ac2c4047bce9b78e091a799566c4c983dbb3f36db23cc1f43b34c6b2b35c",
+  "predictions/yor_seed46.jsonl": "f0ded4c4951e8ebaf92404cf089599817a71e22646a5c2c7872a6052f1093342",
+  "result.json": "7af038ade8f2591a9b717d7304e016ccbac8af671de61bbb38e92ad392138e72",
+  "run.log": "48af80b554886281fdbef6c60cd60aba67c21ec7df93db38a2f879627f896bdb",
+  "status.json": "9deaad43136325f4035fcdbadaa35c134d4821fd45b7feab3be0539036cea4cb",
+  "watcher_report.md": "1ceb411b687521b3519bb38fee8dae80bcc6d1d02f2463a1d4a1da80d8b0b177"
+ }
+}

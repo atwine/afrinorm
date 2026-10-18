@@ -1,0 +1,585 @@
+{
+  "summary": {
+    "bbj": {
+      "lang": "bbj",
+      "n_train": 2232,
+      "n_validation": 1133,
+      "n_test": 1430,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "seeds_requested": [
+        45,
+        46
+      ],
+      "seeds": {
+        "45": {
+          "seed": 45,
+          "elapsed_minutes": 14.653690870602926,
+          "scores": {
+            "cer": 0.12639129861301351,
+            "wer": 0.6032058329957757,
+            "der": 0.39549221080543584,
+            "wder": 0.42437415679808127,
+            "bleu": 34.64767074284194,
+            "chrf": 69.20182754491971,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.62029793891572,
+            "diacritic_recall": 0.6045077891945642,
+            "diacritic_f1": 0.6123010810447862
+          },
+          "scores_unprojected": {
+            "cer": 0.11424628902484806,
+            "wer": 0.5087089867484521,
+            "der": 0.39549221080543584,
+            "wder": 0.42437415679808127,
+            "bleu": 34.487993137845166,
+            "chrf": 69.10143515313035,
+            "skeleton_violation_rate": 0.02727272727272727,
+            "diacritic_precision": 0.6194552000543442,
+            "diacritic_recall": 0.6045077891945642,
+            "diacritic_f1": 0.611890223444944
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/bbj_seed45.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/bbj_seed45"
+        },
+        "46": {
+          "seed": 46,
+          "elapsed_minutes": 15.303152585029602,
+          "scores": {
+            "cer": 0.1286234641179395,
+            "wer": 0.6110178809096696,
+            "der": 0.3748094133244945,
+            "wder": 0.4101334132813671,
+            "bleu": 33.610791356147594,
+            "chrf": 68.66874422628781,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.5977310178729877,
+            "diacritic_recall": 0.6251905866755054,
+            "diacritic_f1": 0.6111525127174935
+          },
+          "scores_unprojected": {
+            "cer": 0.11681327935551294,
+            "wer": 0.5211503963890979,
+            "der": 0.3748094133244945,
+            "wder": 0.4101334132813671,
+            "bleu": 33.47685331663452,
+            "chrf": 68.54167710105868,
+            "skeleton_violation_rate": 0.025874125874125874,
+            "diacritic_precision": 0.5971633001962895,
+            "diacritic_recall": 0.6251905866755054,
+            "diacritic_f1": 0.610855625364337
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/bbj_seed46.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/bbj_seed46"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.1275073813654765,
+          "std": 0.001578379365263867
+        },
+        "wer": {
+          "mean": 0.6071118569527226,
+          "std": 0.005523952054868594
+        },
+        "der": {
+          "mean": 0.38515081206496515,
+          "std": 0.014624946352681648
+        },
+        "wder": {
+          "mean": 0.4172537850397242,
+          "std": 0.010069726309806954
+        },
+        "bleu": {
+          "mean": 34.12923104949476,
+          "std": 0.7331844456041198
+        },
+        "chrf": {
+          "mean": 68.93528588560376,
+          "std": 0.37694682954204234
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.6090144783943539,
+          "std": 0.015957222899817467
+        },
+        "diacritic_recall": {
+          "mean": 0.6148491879350348,
+          "std": 0.01462494635268161
+        },
+        "diacritic_f1": {
+          "mean": 0.6117267968811398,
+          "std": 0.0008121604528847648
+        }
+      }
+    },
+    "fon": {
+      "lang": "fon",
+      "n_train": 2637,
+      "n_validation": 1227,
+      "n_test": 1579,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "seeds_requested": [
+        45,
+        46
+      ],
+      "seeds": {
+        "45": {
+          "seed": 45,
+          "elapsed_minutes": 36.06490774552027,
+          "scores": {
+            "cer": 0.08458787286108471,
+            "wer": 0.31253617795418837,
+            "der": 0.330867876336934,
+            "wder": 0.3348565041585851,
+            "bleu": 44.538318777472774,
+            "chrf": 70.13733683667608,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.6994465611702867,
+            "diacritic_recall": 0.6691321236630661,
+            "diacritic_f1": 0.683953605373727
+          },
+          "scores_unprojected": {
+            "cer": 0.10803502150967131,
+            "wer": 0.3280823616968494,
+            "der": 0.330867876336934,
+            "wder": 0.3348565041585851,
+            "bleu": 43.87934268635715,
+            "chrf": 69.07978504931337,
+            "skeleton_violation_rate": 0.12032932235592148,
+            "diacritic_precision": 0.6949241524135835,
+            "diacritic_recall": 0.6691321236630661,
+            "diacritic_f1": 0.6817842959187823
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/fon_seed45.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/fon_seed45"
+        },
+        "46": {
+          "seed": 46,
+          "elapsed_minutes": 36.33088009754817,
+          "scores": {
+            "cer": 0.08488170828569985,
+            "wer": 0.31458281650541636,
+            "der": 0.3298834672484436,
+            "wder": 0.33587560406324996,
+            "bleu": 44.40978540725065,
+            "chrf": 70.0780891007372,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.699231004136476,
+            "diacritic_recall": 0.6701165327515564,
+            "diacritic_f1": 0.6843642588340783
+          },
+          "scores_unprojected": {
+            "cer": 0.10521144672626016,
+            "wer": 0.3277929380633424,
+            "der": 0.3298834672484436,
+            "wder": 0.33587560406324996,
+            "bleu": 43.826311043170975,
+            "chrf": 69.16054490691329,
+            "skeleton_violation_rate": 0.08676377454084863,
+            "diacritic_precision": 0.6958311462275879,
+            "diacritic_recall": 0.6701165327515564,
+            "diacritic_f1": 0.6827317945868289
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/fon_seed46.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/fon_seed46"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.08473479057339228,
+          "std": 0.00020777302129819473
+        },
+        "wer": {
+          "mean": 0.31355949722980236,
+          "std": 0.0014471919982111281
+        },
+        "der": {
+          "mean": 0.3303756717926888,
+          "std": 0.0006960823419332307
+        },
+        "wder": {
+          "mean": 0.3353660541109175,
+          "std": 0.0007206124532950911
+        },
+        "bleu": {
+          "mean": 44.47405209236172,
+          "std": 0.09088681769282374
+        },
+        "chrf": {
+          "mean": 70.10771296870664,
+          "std": 0.041894475852333614
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.6993387826533813,
+          "std": 0.00015242184034001046
+        },
+        "diacritic_recall": {
+          "mean": 0.6696243282073112,
+          "std": 0.0006960823419331523
+        },
+        "diacritic_f1": {
+          "mean": 0.6841589321039026,
+          "std": 0.00029037584653212223
+        }
+      }
+    },
+    "ibo": {
+      "lang": "ibo",
+      "n_train": 6998,
+      "n_validation": 1500,
+      "n_test": 1500,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "seeds_requested": [
+        45,
+        46
+      ],
+      "seeds": {
+        "45": {
+          "seed": 45,
+          "elapsed_minutes": 30.479397185643514,
+          "scores": {
+            "cer": 0.013952691121014741,
+            "wer": 0.05543710021321962,
+            "der": 0.06476843307847789,
+            "wder": 0.09035181236673774,
+            "bleu": 87.5950338224009,
+            "chrf": 94.86136352020175,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.9220239126667822,
+            "diacritic_recall": 0.9352315669215221,
+            "diacritic_f1": 0.9285807774529907
+          },
+          "scores_unprojected": {
+            "cer": 0.013961261570106274,
+            "wer": 0.055483452303698895,
+            "der": 0.06476843307847789,
+            "wder": 0.09035181236673774,
+            "bleu": 87.5902226567097,
+            "chrf": 94.860285773092,
+            "skeleton_violation_rate": 0.0006666666666666666,
+            "diacritic_precision": 0.9220239126667822,
+            "diacritic_recall": 0.9352315669215221,
+            "diacritic_f1": 0.9285807774529907
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/ibo_seed45.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/ibo_seed45"
+        },
+        "46": {
+          "seed": 46,
+          "elapsed_minutes": 30.38447691599528,
+          "scores": {
+            "cer": 0.013627014055536511,
+            "wer": 0.05418559377027904,
+            "der": 0.05721065119957817,
+            "wder": 0.0834221748400853,
+            "bleu": 87.93045896726677,
+            "chrf": 94.98917619600479,
+            "skeleton_violation_rate": 0.0,
+            "diacritic_precision": 0.9188078108941419,
+            "diacritic_recall": 0.9427893488004219,
+            "diacritic_f1": 0.930644111906311
+          },
+          "scores_unprojected": {
+            "cer": 0.013644154953719574,
+            "wer": 0.0542782979512376,
+            "der": 0.05721065119957817,
+            "wder": 0.0834221748400853,
+            "bleu": 87.91671439332644,
+            "chrf": 94.98448016619629,
+            "skeleton_violation_rate": 0.0026666666666666666,
+            "diacritic_precision": 0.9185717955304392,
+            "diacritic_recall": 0.9427893488004219,
+            "diacritic_f1": 0.9305230288836845
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/ibo_seed46.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/ibo_seed46"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.013789852588275626,
+          "std": 0.00023028846147659195
+        },
+        "wer": {
+          "mean": 0.05481134699174933,
+          "std": 0.0008849486925019388
+        },
+        "der": {
+          "mean": 0.06098954213902803,
+          "std": 0.005344158817298801
+        },
+        "wder": {
+          "mean": 0.08688699360341151,
+          "std": 0.004899993686260719
+        },
+        "bleu": {
+          "mean": 87.76274639483384,
+          "std": 0.23718139451514383
+        },
+        "chrf": {
+          "mean": 94.92526985810326,
+          "std": 0.09037720978192908
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9204158617804621,
+          "std": 0.0022741273724200405
+        },
+        "diacritic_recall": {
+          "mean": 0.9390104578609719,
+          "std": 0.005344158817298835
+        },
+        "diacritic_f1": {
+          "mean": 0.9296124446796509,
+          "std": 0.0014589977837986207
+        }
+      }
+    },
+    "wol": {
+      "lang": "wol",
+      "n_train": 3360,
+      "n_validation": 1506,
+      "n_test": 1500,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "seeds_requested": [
+        45,
+        46
+      ],
+      "seeds": {
+        "45": {
+          "seed": 45,
+          "elapsed_minutes": 36.661628953615825,
+          "scores": {
+            "cer": 0.008393641150466955,
+            "wer": 0.042553737239008876,
+            "der": 0.08975188781014024,
+            "wder": 0.09829890643985419,
+            "bleu": 93.1799073711424,
+            "chrf": 97.20102598168022,
+            "skeleton_violation_rate": 0.018,
+            "diacritic_precision": 0.9239023322019052,
+            "diacritic_recall": 0.9102481121898598,
+            "diacritic_f1": 0.9170243981959464
+          },
+          "scores_unprojected": {
+            "cer": 0.024491930738630364,
+            "wer": 0.04919714769404401,
+            "der": 0.08975188781014024,
+            "wder": 0.09829890643985419,
+            "bleu": 92.46176432467298,
+            "chrf": 96.15511092429713,
+            "skeleton_violation_rate": 0.024666666666666667,
+            "diacritic_precision": 0.9221857923497268,
+            "diacritic_recall": 0.9102481121898598,
+            "diacritic_f1": 0.9161780673181324
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/wol_seed45.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/wol_seed45"
+        },
+        "46": {
+          "seed": 46,
+          "elapsed_minutes": 35.52655332485835,
+          "scores": {
+            "cer": 0.008499253172132508,
+            "wer": 0.04340019494177397,
+            "der": 0.08748651564185544,
+            "wder": 0.09574726609963548,
+            "bleu": 93.03735349323662,
+            "chrf": 97.16629102396097,
+            "skeleton_violation_rate": 0.018,
+            "diacritic_precision": 0.9178602430555556,
+            "diacritic_recall": 0.9125134843581446,
+            "diacritic_f1": 0.9151790544195608
+          },
+          "scores_unprojected": {
+            "cer": 0.02322458647864374,
+            "wer": 0.04950495049504951,
+            "der": 0.08748651564185544,
+            "wder": 0.09574726609963548,
+            "bleu": 92.32226434736631,
+            "chrf": 96.1973818976795,
+            "skeleton_violation_rate": 0.03333333333333333,
+            "diacritic_precision": 0.9165673420738975,
+            "diacritic_recall": 0.9125134843581446,
+            "diacritic_f1": 0.914535920860587
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/wol_seed46.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/wol_seed46"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.008446447161299732,
+          "std": 7.467897669453293e-05
+        },
+        "wer": {
+          "mean": 0.04297696609039142,
+          "std": 0.0005985359816127829
+        },
+        "der": {
+          "mean": 0.08861920172599784,
+          "std": 0.001601860022105448
+        },
+        "wder": {
+          "mean": 0.09702308626974483,
+          "std": 0.0018042821877177978
+        },
+        "bleu": {
+          "mean": 93.10863043218951,
+          "std": 0.1008008137516184
+        },
+        "chrf": {
+          "mean": 97.18365850282059,
+          "std": 0.02456132414751091
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.018,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9208812876287304,
+          "std": 0.00427240220791746
+        },
+        "diacritic_recall": {
+          "mean": 0.9113807982740022,
+          "std": 0.0016018600221054677
+        },
+        "diacritic_f1": {
+          "mean": 0.9161017263077535,
+          "std": 0.0013048550979026258
+        }
+      }
+    },
+    "yor": {
+      "lang": "yor",
+      "n_train": 6644,
+      "n_validation": 1544,
+      "n_test": 1558,
+      "epochs": 5,
+      "metric_for_best_model": "cer",
+      "seeds_requested": [
+        45,
+        46
+      ],
+      "seeds": {
+        "45": {
+          "seed": 45,
+          "elapsed_minutes": 54.37394312620163,
+          "scores": {
+            "cer": 0.04843472581253507,
+            "wer": 0.14002683908747102,
+            "der": 0.09578651248814908,
+            "wder": 0.14449670186647737,
+            "bleu": 72.44324901202768,
+            "chrf": 86.19911020693203,
+            "skeleton_violation_rate": 0.0025673940949935813,
+            "diacritic_precision": 0.9054237024356081,
+            "diacritic_recall": 0.9042134875118509,
+            "diacritic_f1": 0.904818190301409
+          },
+          "scores_unprojected": {
+            "cer": 0.05181089758332337,
+            "wer": 0.14136879346102232,
+            "der": 0.09578651248814908,
+            "wder": 0.14449670186647737,
+            "bleu": 72.3290295024223,
+            "chrf": 86.13555202378078,
+            "skeleton_violation_rate": 0.03080872913992298,
+            "diacritic_precision": 0.9052969002863189,
+            "diacritic_recall": 0.9042134875118509,
+            "diacritic_f1": 0.9047548695618366
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/yor_seed45.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/yor_seed45"
+        },
+        "46": {
+          "seed": 46,
+          "elapsed_minutes": 55.1794251481692,
+          "scores": {
+            "cer": 0.04837952954380284,
+            "wer": 0.14151518848359157,
+            "der": 0.09606627189505913,
+            "wder": 0.14609400420031354,
+            "bleu": 72.14589293823578,
+            "chrf": 86.07436434890595,
+            "skeleton_violation_rate": 0.0025673940949935813,
+            "diacritic_precision": 0.9046367298688774,
+            "diacritic_recall": 0.9039337281049409,
+            "diacritic_f1": 0.9042850923564898
+          },
+          "scores_unprojected": {
+            "cer": 0.053085011453225764,
+            "wer": 0.14385750884469928,
+            "der": 0.09606627189505913,
+            "wder": 0.14609400420031354,
+            "bleu": 71.97212764189469,
+            "chrf": 85.95269479238178,
+            "skeleton_violation_rate": 0.04236200256739409,
+            "diacritic_precision": 0.9034422766248291,
+            "diacritic_recall": 0.9039337281049409,
+            "diacritic_f1": 0.9036879355485289
+          },
+          "predictions_file": "/home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/yor_seed46.jsonl",
+          "checkpoint": "/home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/yor_seed46"
+        }
+      },
+      "aggregated": {
+        "cer": {
+          "mean": 0.04840712767816896,
+          "std": 3.902965591675577e-05
+        },
+        "wer": {
+          "mean": 0.1407710137855313,
+          "std": 0.001052421950771746
+        },
+        "der": {
+          "mean": 0.0959263921916041,
+          "std": 0.00019781977372682427
+        },
+        "wder": {
+          "mean": 0.14529535303339547,
+          "std": 0.0011294633118606584
+        },
+        "bleu": {
+          "mean": 72.29457097513173,
+          "std": 0.21026249620526202
+        },
+        "chrf": {
+          "mean": 86.136737277919,
+          "std": 0.08820864213518133
+        },
+        "skeleton_violation_rate": {
+          "mean": 0.0025673940949935813,
+          "std": 0.0
+        },
+        "diacritic_precision": {
+          "mean": 0.9050302161522428,
+          "std": 0.000556473638543032
+        },
+        "diacritic_recall": {
+          "mean": 0.904073607808396,
+          "std": 0.00019781977372682427
+        },
+        "diacritic_f1": {
+          "mean": 0.9045516413289494,
+          "std": 0.0003769571718889654
+        }
+      }
+    }
+  },
+  "errors": {}
+}

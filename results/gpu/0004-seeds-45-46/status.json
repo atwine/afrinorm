@@ -1,0 +1,57 @@
+{
+  "state": "done",
+  "started_at": "2026-10-17T16:35:07Z",
+  "code_commit": "7462e4c64d019917b7bcdd01e8ada23d0e2d5412",
+  "task": "train_3seed",
+  "args": {
+    "languages": [
+      "bbj",
+      "fon",
+      "ibo",
+      "wol",
+      "yor"
+    ],
+    "seeds": [
+      45,
+      46
+    ],
+    "save_predictions": true,
+    "keep_checkpoint": true
+  },
+  "max_hours": 10.0,
+  "message": null,
+  "id": "0004-seeds-45-46",
+  "updated_at": "2026-10-17T22:20:21Z",
+  "log_tail": [
+    "100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4155/4155 [49:32<00:00,  1.40it/s]",
+    "",
+    "Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]",
+    "Writing model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00,  1.57it/s]",
+    "Writing model shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:00<00:00,  1.57it/s]",
+    "    Removed intermediate checkpoint /home/atwiine.mugume/gpu-runner/work/scratch/0004-seeds-45-46/yor_seed46/checkpoint-4155 (redundant with final/).",
+    "    Generating predictions on 1558 test examples ...",
+    "    Saved 1558 predictions to /home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/predictions/yor_seed46.jsonl",
+    "      cer: 0.0484",
+    "      wer: 0.1415",
+    "      der: 0.0961",
+    "      wder: 0.1461",
+    "      bleu: 72.1459",
+    "      chrf: 86.0744",
+    "      skeleton_violation_rate: 0.0026",
+    "      diacritic_precision: 0.9046",
+    "      diacritic_recall: 0.9039",
+    "      diacritic_f1: 0.9043",
+    "    elapsed=55.2min",
+    "    Kept checkpoint at /home/atwiine.mugume/gpu-runner/work/checkpoints/0004-seeds-45-46/yor_seed46",
+    "    Wrote (updated) /home/atwiine.mugume/gpu-runner/work/out/0004-seeds-45-46/result.json",
+    "",
+    "============================================================",
+    "DONE",
+    "============================================================"
+  ],
+  "elapsed_minutes": 345.2,
+  "finished_at": "2026-10-17T22:20:21Z",
+  "exit_code": 0,
+  "script_errors": 0,
+  "results_not_copied": []
+}

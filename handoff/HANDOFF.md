@@ -13,6 +13,41 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-10-18 (39) — Claude (Claude Code) — GPU runs #19 and #23 done, results saved
+
+**Branch:** `development`. Not pushed.
+
+**#19, `results/gpu/0003-ewe-5ep/`:** Ewe at 5 epochs, CER selection, one seed. Took 23.8 min
+with no errors.
+- CER 0.0111 → 0.0101, DER 1.000 → 0.761, diacritic F1 0.00 → 0.34.
+- The earlier 10-epoch run (`results/train_ext_t14.json`) reached CER 0.0097 and F1 0.45.
+
+**#23, `results/gpu/0004-seeds-45-46/`:** seeds 45 and 46 for all five languages. Took
+345.2 min with no errors.
+- Every projected score and run time is inside the seeds 42-44 range in
+  `results/train_3seed.json` (checked by the cloud watcher; see `watcher_report.md`).
+- The folder holds 10 prediction files with and without projection, which feed #20 and #21.
+- The 10 checkpoints are kept on the server under
+  `~/gpu-runner/work/checkpoints/0004-seeds-45-46/` (for #26).
+- `PROVENANCE.json` in each folder records the code commit (7462e4c, `gpu-approved`), the
+  server and GPU, the times, the source mailbox commit, and a SHA-256 for every file.
+
+**Finding for #21 (projection on/off):** projection *raises* CER for `bbj`:
+- `bbj`: 0.126 and 0.129 with projection, 0.114 and 0.117 without.
+- `fon`, `wol` and `yor`: projection lowers CER.
+- `ibo`: projection makes almost no difference.
+- DER is identical with and without projection in every language.
+
+The appendix and §5.5 need to explain this; it is not an error.
+
+**Next:**
+1. Re-aggregate five seeds and recompute the §6 permutation p-values.
+2. Error analysis (#20) and projection scoring (#21) from the saved predictions.
+3. The parked paper edits.
+4. Server: the runner is idle. The user decides when to stop it and clean up the checkpoints.
+
+---
+
 ## 2026-10-17 (38) — Claude (Claude Code) — GPU runs now go through the mailbox
 
 **Branches:** `gpu-runs` (pushed) and `gpu-approved` (at 7462e4c after the user merged PRs #28
