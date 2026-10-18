@@ -96,7 +96,11 @@ def main() -> None:
     parser.add_argument("--keep-checkpoint-dir", type=Path, default=None,
                          help="Move each scored checkpoint to <dir>/<lang>_seed<seed> instead "
                               "of deleting it.")
+    parser.add_argument("--model-name", default=None,
+                         help="Hugging Face model to fine-tune (default: TrainConfig's "
+                              "google/byt5-small). Recorded in the results only when given.")
     args = parser.parse_args()
+    model_override = {} if args.model_name is None else {"model_name": args.model_name}
 
     languages = list(LANGUAGES) if args.languages == "all" else [s.strip() for s in args.languages.split(",") if s.strip()]
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
@@ -180,6 +184,7 @@ def main() -> None:
                     per_device_eval_batch_size=args.eval_batch_size,
                     seed=seed,
                     metric_for_best_model=METRIC_FOR_BEST_MODEL,
+                    **model_override,
                 )
                 model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
 
@@ -223,6 +228,7 @@ def main() -> None:
                 "n_test": len(test_examples),
                 "epochs": epochs,
                 "metric_for_best_model": METRIC_FOR_BEST_MODEL,
+                **model_override,
                 "seeds_requested": seeds,
                 "seeds": per_seed_results,
             }

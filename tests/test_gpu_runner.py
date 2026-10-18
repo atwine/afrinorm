@@ -147,6 +147,14 @@ def received(world, job_id: str) -> dict:
       "args": {"languages": ["ewe"], "epochs": 0}}, "epochs must be"),
     ({"id": "0001-x", "task": "gpu_status", "max_hours": 1, "extra": 1},
      "job may only have the fields"),
+    ({"id": "0001-x", "task": "train_ext", "max_hours": 1,
+      "args": {"languages": ["ewe"], "seed": True}}, "seed must be"),
+    ({"id": "0001-x", "task": "train_ext", "max_hours": 1,
+      "args": {"languages": ["ewe"], "seed": "43; rm -rf ~"}}, "seed must be"),
+    ({"id": "0001-x", "task": "train_3seed", "max_hours": 1,
+      "args": {"languages": ["yor"], "seeds": [42], "model": "evil/model"}}, "model must be one of"),
+    ({"id": "0001-x", "task": "train_ext", "max_hours": 1,
+      "args": {"languages": ["ewe"], "model": "byt5-base"}}, "options not allowed"),
 ])
 def test_parse_job_rejects(job, message):
     with pytest.raises(gpu_runner.JobError, match=message.replace("[", r"\[").replace("]", r"\]")):
@@ -168,6 +176,16 @@ def test_build_argv_for_seeds_job(world):
         "--predictions-dir", str(out / "predictions"),
         "--keep-checkpoint-dir", str(cfg.work / "checkpoints" / "0003-seeds"),
     ]
+
+
+def test_build_argv_passes_model_and_seed_only_as_fixed_values(world):
+    cfg = world["cfg"]
+    base = gpu_runner.parse_job({"id": "0005-base", "task": "train_3seed", "max_hours": 9,
+                                 "args": {"languages": ["yor"], "seeds": [42], "model": "byt5-base"}})
+    assert gpu_runner.build_argv(base, cfg)[-2:] == ["--model-name", "google/byt5-base"]
+    ewe = gpu_runner.parse_job({"id": "0006-ewe", "task": "train_ext", "max_hours": 2,
+                                "args": {"languages": ["ewe"], "seed": 43}})
+    assert gpu_runner.build_argv(ewe, cfg)[-2:] == ["--seed", "43"]
 
 
 # ------------------------------------------------------------------ end to end

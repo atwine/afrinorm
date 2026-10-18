@@ -81,9 +81,37 @@ def test_3seed_default_path_is_unchanged(tmp_path, monkeypatch, tiny):
     monkeypatch.setattr(sys, "argv", ["x", "--languages", "yor", "--seeds", "45",
                                       "--output", str(out), "--work-dir", str(tmp_path / "scratch")])
     module.main()
-    entry = json.loads(out.read_text(encoding="utf-8"))["summary"]["yor"]["seeds"]["45"]
+    summary = json.loads(out.read_text(encoding="utf-8"))["summary"]["yor"]
+    entry = summary["seeds"]["45"]
     assert set(entry) == {"seed", "elapsed_minutes", "scores"}
+    assert "model_name" not in summary
     assert not (tmp_path / "scratch" / "yor_seed45" / "final").exists()
+
+
+def test_3seed_model_name_reaches_training_and_the_results(tmp_path, monkeypatch, tiny):
+    module = load_script("train_3seed_server")
+    seen = []
+    fake_training(module, monkeypatch, tiny, seen)
+    out = tmp_path / "result.json"
+    monkeypatch.setattr(sys, "argv", ["x", "--languages", "yor", "--seeds", "42", "--output",
+                                      str(out), "--work-dir", str(tmp_path / "scratch"),
+                                      "--model-name", "google/byt5-base"])
+    module.main()
+    assert seen[0].model_name == "google/byt5-base"
+    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["yor"]["model_name"] == "google/byt5-base"
+
+
+def test_ext_seed_reaches_training_and_the_results(tmp_path, monkeypatch, tiny):
+    module = load_script("train_ext_server")
+    seen = []
+    fake_training(module, monkeypatch, tiny, seen)
+    out = tmp_path / "ewe.json"
+    monkeypatch.setattr(sys, "argv", ["x", "--languages", "ewe", "--seed", "43", "--output",
+                                      str(out), "--work-dir", str(tmp_path / "s")])
+    module.main()
+    assert seen[0].seed == 43
+    assert seen[0].num_train_epochs == 10
+    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["ewe"]["seed"] == 43
 
 
 def test_ext_epochs_override_beats_ewes_hardcoded_ten(tmp_path, monkeypatch, tiny):
@@ -111,3 +139,5 @@ def test_ext_without_epochs_keeps_ewes_ten(tmp_path, monkeypatch, tiny):
                                       str(tmp_path / "ewe.json"), "--work-dir", str(tmp_path / "s")])
     module.main()
     assert seen[0].num_train_epochs == 10
+    assert seen[0].seed == 42
+    assert "seed" not in json.loads((tmp_path / "ewe.json").read_text(encoding="utf-8"))["summary"]["ewe"]

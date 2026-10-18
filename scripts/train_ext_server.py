@@ -92,7 +92,11 @@ def main() -> None:
                          help="Save per-sentence test predictions (with and without skeleton "
                               "projection) as <lang>.jsonl here, and also score the unprojected "
                               "output. Scores of the default path are unchanged.")
+    parser.add_argument("--seed", type=int, default=None,
+                         help="Training seed (default: TrainConfig's 42). Recorded in the "
+                              "results only when given.")
     args = parser.parse_args()
+    seed_override = {} if args.seed is None else {"seed": args.seed}
 
     languages = [s.strip() for s in args.languages.split(",") if s.strip()]
     output_path = Path(args.output)
@@ -155,6 +159,7 @@ def main() -> None:
                 per_device_train_batch_size=lang_config["per_device_train_batch_size"],
                 per_device_eval_batch_size=lang_config["per_device_eval_batch_size"],
                 metric_for_best_model=lang_config["metric_for_best_model"],
+                **seed_override,
             )
             model, tokenizer, checkpoint_dir = train_byt5(config, train_examples, val_examples)
             print(f"  Trained. Checkpoint at {checkpoint_dir}.")
@@ -193,6 +198,7 @@ def main() -> None:
                 "epochs": lang_config["num_train_epochs"],
                 "batch_size": lang_config["per_device_train_batch_size"],
                 "metric_for_best_model": lang_config["metric_for_best_model"],
+                **seed_override,
                 "elapsed_minutes": elapsed_minutes,
                 "before": before_scores,
                 "after": after_scores,
