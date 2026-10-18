@@ -148,7 +148,7 @@ MODELS = {"byt5-small": "google/byt5-small", "byt5-base": "google/byt5-base"}
 
 
 def _model(value) -> str:
-    if value not in MODELS:
+    if not isinstance(value, str) or value not in MODELS:
         raise JobError(f"model must be one of {sorted(MODELS)}")
     return value
 
@@ -757,9 +757,12 @@ def tick(cfg: Config) -> str:
         job_id = pending[0]
         try:
             job = load_job(box.root / "jobs" / f"{job_id}.json")
-        except JobError as exc:
+        except Exception as exc:  # noqa: BLE001 -- any job that can't be checked is rejected,
+            # never retried: an unexpected error here would otherwise block the queue each tick.
+            reason = str(exc) if isinstance(exc, JobError) else (
+                f"job could not be checked ({type(exc).__name__})")
             box.write_status(state.update(job_id, state="rejected", finished_at=now_iso(),
-                                          message=str(exc)[:MESSAGE_CAP_CHARS]))
+                                          message=reason[:MESSAGE_CAP_CHARS]))
             box.publish(f"{job_id}: rejected")
             return "rejected"
         problem = resource_problem(cfg, job)

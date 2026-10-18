@@ -155,6 +155,10 @@ def received(world, job_id: str) -> dict:
       "args": {"languages": ["yor"], "seeds": [42], "model": "evil/model"}}, "model must be one of"),
     ({"id": "0001-x", "task": "train_ext", "max_hours": 1,
       "args": {"languages": ["ewe"], "model": "byt5-base"}}, "options not allowed"),
+    ({"id": "0001-x", "task": "train_3seed", "max_hours": 1,
+      "args": {"languages": ["yor"], "seeds": [42], "model": ["byt5-base"]}}, "model must be one of"),
+    ({"id": "0001-x", "task": "train_3seed", "max_hours": 1,
+      "args": {"languages": ["yor"], "seeds": [42], "seed": 42}}, "options not allowed"),
 ])
 def test_parse_job_rejects(job, message):
     with pytest.raises(gpu_runner.JobError, match=message.replace("[", r"\[").replace("]", r"\]")):
@@ -358,6 +362,24 @@ def test_job_files_that_are_odd_are_rejected_not_crashed_on(world):
     assert gpu_runner.tick(world["cfg"]) == "rejected"
     assert "plain file" in received(world, "0002-dir")["message"]
     assert gpu_runner.tick(world["cfg"]) == "idle"  # the badly named file is skipped
+
+
+def test_an_unexpected_error_while_checking_a_job_rejects_it_and_the_queue_moves_on(
+        world, monkeypatch):
+    real_parse = gpu_runner.parse_job
+
+    def parse(raw):
+        if raw.get("id") == "0001-bad":
+            raise TypeError("unhashable type: 'list'")
+        return real_parse(raw)
+
+    monkeypatch.setattr(gpu_runner, "parse_job", parse)
+    send(world, {"id": "0001-bad", "task": "gpu_status", "max_hours": 1})
+    send(world, {"id": "0002-ewe", "task": "train_ext", "max_hours": 1,
+                 "args": {"languages": ["ewe"], "epochs": 5}})
+    assert gpu_runner.tick(world["cfg"]) == "rejected"
+    assert received(world, "0001-bad")["message"] == "job could not be checked (TypeError)"
+    assert gpu_runner.tick(world["cfg"]) == "done"
 
 
 def test_a_broken_local_mailbox_history_is_reset_not_fatal(world):
