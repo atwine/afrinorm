@@ -19,7 +19,20 @@ none), added (output has marks, reference none) or swapped (both have marks,
 different ones). Counts are kept per combining mark.
 
 Whitespace is collapsed before splitting into words (see projection_on_off.py
-for the U+00A0 artifact). Writes results/error_analysis.json. Run from the repo root:
+for the U+00A0 artifact).
+
+Read the numbers with these limits (from the 2026-10-18 review):
+  * A "word" is a whitespace token, punctuation and capitals included, so "kpɔ,"
+    and "kpɔ" are different forms. With punctuation stripped and lower-cased,
+    bbj's unseen share falls from 16.5% to 13.6% of words (23.4% to 19.8% of
+    errors) and fon's from 12.6% to 10.4%. The ordering of the groups holds.
+  * "Most frequent spelling" breaks ties by first appearance: 510 of bbj's 14,933
+    ambiguous tokens (3.4%) have a tied top spelling.
+  * Word level counts words whose base letters differ from the reference; mark
+    level skips those rows. That is about 2.6% of wol's word errors (data noise,
+    not diacritics) and none for bbj, fon or ibo.
+
+Writes results/error_analysis.json. Run from the repo root:
     python scripts/error_analysis.py
 """
 

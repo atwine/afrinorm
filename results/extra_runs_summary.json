@@ -529,7 +529,8 @@
           "mean_relative_difference": -0.042326426521357804,
           "languages_where_joint_lower": 5
         }
-      }
+      },
+      "by_seed_exact_sign_flip_p_two_sided": 0.25
     }
   },
   "byt5_base_vs_small_yor": {

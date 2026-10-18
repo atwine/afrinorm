@@ -6,7 +6,8 @@
   test on them.
 * ByT5-base on Yoruba (results/gpu/0008-base-yor) against ByT5-small's five seeds.
 * Ewe at 10 epochs, seeds 42 (results/train_ext_t14.json), 43 and 44
-  (results/gpu/0006, 0007).
+  (results/gpu/0006, 0007). train_ext_t14.json records no seed: it ran before
+  --seed existed, with TrainConfig's default seed of 42.
 
 All scores are the projected (paper) scores. Writes results/extra_runs_summary.json.
 Run from the repo root:
@@ -86,6 +87,9 @@ def joint_vs_separate(separate: dict) -> dict:
             "languages_where_joint_lower": sum(p["difference"] < 0 for p in out["pairs"]
                                                if p["seed"] == s)}
         for s in JOINT_JOBS}
+    per_seed_means = [statistics.mean(p["difference"] for p in out["pairs"] if p["seed"] == s)
+                      for s in JOINT_JOBS]
+    out["der_paired"]["by_seed_exact_sign_flip_p_two_sided"] = exact_sign_flip_p(per_seed_means)
     return out
 
 
