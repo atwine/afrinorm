@@ -222,8 +222,8 @@ name, after observing that an unconstrained byte-level model can otherwise silen
 words that were already correct. Before training, all text is normalized to Unicode's
 composed form (NFC): without this step, a visually identical character can be represented by two
 different byte sequences depending on whether it arrives precomposed or as a base letter plus a
-combining mark, silently splitting one character into two distinct training targets. Reasat et
-al. (2023) document the same precompose-versus-decompose ambiguity for Indic abugida scripts;
+combining mark, silently splitting one character into two distinct training targets. Ansary et
+al. (2024) document the same precompose-versus-decompose ambiguity for Indic abugida scripts;
 we confirmed it was directly relevant here rather than assuming so, finding that one of the
 five AfriADR languages had the majority of its rows stored in decomposed form before this
 normalization was applied. An isolated ablation on that language (`bbj`), holding an unrelated
@@ -903,42 +903,41 @@ times for the final result.
 
 ## References
 
-**Verification note**: every entry below was checked against a real search result (title,
-authors, venue) before inclusion — none were reconstructed from memory. Malema et al. (2022) on
-Northern Sotho, previously flagged here as unverified, is now confirmed: "Automatic Diacritic
-Restoration for Northern Sotho," *International Journal of Computational Linguistics* 13(4),
-2022, by Gabofetswe Alafang Malema, Moffat Motlhanka, and Boago Okgetheng (all University of
-Botswana, Dept. of Computer Science) — cross-checked against the paper's own abstract (which
-independently matches the rule-based, morphological-analyzer-plus-diacritic-dictionary
-description already in Section 2), the authors' DBLP and ACL Anthology profiles, and their prior
-co-authored Setswana NLP work. One residual gap: the exact page range could not be confirmed
-because the publisher's site (cscjournals.org) blocks automated access; the BibTeX entry omits
-`pages` rather than guess it, and it should be filled in from the publisher page directly before
-final submission.
+**Verification note**: on 2026-10-19 every entry with a DOI was checked against its Crossref
+record (authors, venue, volume, pages, year), and the arXiv entries against their arXiv pages.
+Malema et al. (2022) has no Crossref record; its byline and journal follow the publisher page
+as recorded on 2026-09-15, and its page range is still to be confirmed.
 
 ```bibtex
 @article{abubakar2024hausa,
   author  = {Abubakar, Abdulqahar Mukhtar and Gupta, Deepa and Vekkot, Susmitha},
   title   = {Development of a diacritic-aware large vocabulary automatic speech recognition for Hausa language},
   journal = {International Journal of Speech Technology},
-  year    = {2024}
+  volume  = {27},
+  number  = {3},
+  pages   = {687--700},
+  year    = {2024},
+  doi     = {10.1007/s10772-024-10111-x}
 }
 
-@misc{adelani2022mafandmt,
-  author       = {Adelani, David Ifeoluwa and Alabi, Jesujoba O. and Fan, Angela and Kreutzer, Julia and Shen, Xiaoyu and Reid, Machel and Ruiter, Dana and Klakow, Dietrich and Nabende, Peter and Chang, Ernie and others},
-  title        = {A Few Thousand Translations Go a Long Way! Leveraging Pre-trained Models for African News Translation},
-  howpublished = {arXiv:2205.02022},
-  year         = {2022}
+@inproceedings{adelani2022mafandmt,
+  author    = {Adelani, David Ifeoluwa and Alabi, Jesujoba O. and Fan, Angela and Kreutzer, Julia and Shen, Xiaoyu and Reid, Machel and Ruiter, Dana and Klakow, Dietrich and Nabende, Peter and Chang, Ernie and others},
+  title     = {A Few Thousand Translations Go a Long Way! Leveraging Pre-trained Models for African News Translation},
+  booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
+  pages     = {3053--3070},
+  year      = {2022},
+  doi       = {10.18653/v1/2022.naacl-main.223}
 }
 
 @article{ayoola2026automatic,
-  author  = {Ayoola, Gbolahan and Olukanmi, Peter O.},
+  author  = {Ayoola, Joshua I. and Olukanmi, Peter O.},
   title   = {Automatic Diacritization Models for a High-Population Low-Resource African Language (Yor{\`u}b{\'a})},
   journal = {Applied Sciences},
   volume  = {16},
   number  = {12},
   pages   = {6195},
-  year    = {2026}
+  year    = {2026},
+  doi     = {10.3390/app16126195}
 }
 
 @inproceedings{chen2024interplay,
@@ -954,15 +953,18 @@ final submission.
   author    = {Cohen, Adi and Pinter, Yuval},
   title     = {The Degree of Language Diacriticity and Its Effect on Tasks},
   booktitle = {Proceedings of the Third Workshop on Computation and Written Language (CAWL 2026), LREC 2026},
-  year      = {2026}
+  pages     = {1--8},
+  year      = {2026},
+  doi       = {10.63317/3h3xz49xwjwv}
 }
 
 @inproceedings{cotosolano2026diacritic,
-  author    = {Coto-Solano, Rolando and others},
+  author    = {Coto-Solano, Rolando and Li, Daisy and Teleginski Ferraz, Manoela and Sasse, Olivia and Krupka, Cha and Loaiciga, Sharid and Nicholas, Sally Akevai Tenamu},
   title     = {Diacritic Restoration for Low-Resource Indigenous Languages: Case Study with Bribri and Cook Islands M{\=a}ori},
   booktitle = {Proceedings of the Fifteenth Language Resources and Evaluation Conference (LREC 2026)},
-  address   = {Palma de Mallorca, Spain},
-  year      = {2026}
+  pages     = {3470--3483},
+  year      = {2026},
+  doi       = {10.63317/4c9samfkamqy}
 }
 
 @inproceedings{gorman2025diacritics,
@@ -1003,10 +1005,13 @@ final submission.
 }
 
 @article{jimoh2025bridging,
-  author  = {Jimoh, Toheeb Aduramomi and others},
-  title   = {Bridging Gaps in Natural Language Processing for Yor{\`u}b{\'a}: A Systematic Review of a Decade of Progress and Prospects},
+  author  = {Jimoh, Toheeb Aduramomi and De Wille, Tabea and Nikolov, Nikola S.},
+  title   = {Bridging gaps in natural language processing for Yor{\`u}b{\'a}: A systematic review of a decade of progress and prospects},
   journal = {Natural Language Processing Journal},
-  year    = {2025}
+  volume  = {13},
+  pages   = {100194},
+  year    = {2025},
+  doi     = {10.1016/j.nlp.2025.100194}
 }
 
 @article{malema2022northernsotho,
@@ -1049,27 +1054,31 @@ final submission.
   title     = {Participatory Research for Low-resourced Machine Translation: A Case Study in African Languages},
   booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2020},
   pages     = {2144--2160},
-  year      = {2020}
+  year      = {2020},
+  doi       = {10.18653/v1/2020.findings-emnlp.195}
 }
 
 @article{ogheneruemu2023diacritic,
-  author  = {Ogheneruemu, Kingsley and others},
-  title   = {Diacritic Restoration for Yoruba Text with Under Dot and Diacritic Mark Based on LSTM},
+  author  = {Ogheneruemu, Kingsley and Ajao, Jumoke F. and Isiaka, Abdulrafiu and Asahiah, Franklin O. and Orimogunje, Olumide K.},
+  title   = {Diacritic Restoration for Yoruba Text with under dot and Diacritic Mark Based on LSTM},
   journal = {FUOYE Journal of Engineering and Technology},
   volume  = {8},
   number  = {3},
-  year    = {2023}
+  year    = {2023},
+  doi     = {10.46792/fuoyejet.v8i3.1020}
 }
 
 @inproceedings{ojo2025afrobench,
   author    = {Ojo, Jessica and Ogundepo, Odunayo and Oladipo, Akintunde and Ogueji, Kelechi and Lin, Jimmy and Stenetorp, Pontus and Adelani, David Ifeoluwa},
   title     = {AfroBench: How Good are Large Language Models on African Languages?},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2025},
-  year      = {2025}
+  pages     = {19048--19095},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.findings-acl.976}
 }
 
 @misc{olawole2024yad,
-  author       = {Olawole, Akindele Michael and others},
+  author       = {Olawole, Akindele Michael and Alabi, Jesujoba O. and Sakpere, Aderonke Busayo and Adelani, David I.},
   title        = {YAD: Leveraging T5 for Improved Automatic Diacritization of Yor{\`u}b{\'a} Text},
   howpublished = {arXiv:2412.20218},
   year         = {2024}
@@ -1079,14 +1088,18 @@ final submission.
   author    = {Orife, Iroro},
   title     = {Attentive Sequence-to-Sequence Learning for Diacritic Restoration of Yor{\`u}b{\'a} Language Text},
   booktitle = {Proceedings of Interspeech 2018},
-  year      = {2018}
+  pages     = {2848--2852},
+  year      = {2018},
+  doi       = {10.21437/interspeech.2018-42}
 }
 
-@misc{reasat2023unicode,
-  author       = {Reasat, Tahsin and others},
-  title        = {Unicode Normalization and Grapheme Parsing of Indic Languages},
-  howpublished = {arXiv:2306.01743},
-  year         = {2023}
+@inproceedings{ansary2024unicode,
+  author    = {Ansary, Nazmuddoha and Adib, Quazi Adibur Rahman and Reasat, Tahsin and Sushmit, Asif Shahriyar and Humayun, Ahmed Imtiaz and Mehnaz, Sazia and Fatema, Kanij and Rashid, Mohammad Mamun Or and Sadeque, Farig},
+  title     = {Unicode Normalization and Grapheme Parsing of Indic Languages},
+  booktitle = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)},
+  pages     = {17019--17030},
+  year      = {2024},
+  doi       = {10.63317/37suky3sqer9}
 }
 
 @article{scannell2011statistical,
@@ -1101,17 +1114,25 @@ final submission.
 }
 
 @article{siminyu2023consultative,
-  author  = {Siminyu, Kathleen and Abbott, Jade and T{\'u}b{\`o}s{\`u}n, K{\d{o}}l{\'a} and Anuoluwapo, Aremu and Sibanda, Blessing K. and Yeboah, Kofi and Adelani, David and Mokgesi-Selinga, Masabata and Apina, Frederick R. and Mthembu, Angela Thandizwe and Ramkilowan, Arshath and Oladimeji, Babatunde},
+  author  = {Siminyu, Kathleen and Abbott, Jade and Túbọ̀sún, Kọ́lá and Anuoluwapo, Aremu and Sibanda, Blessing K. and Yeboah, Kofi and Adelani, David and Mokgesi-Selinga, Masabata and Apina, Frederick R. and Mthembu, Angela Thandizwe and Ramkilowan, Arshath and Oladimeji, Babatunde},
   title   = {Consultative engagement of stakeholders toward a roadmap for African language technologies},
   journal = {Patterns},
-  year    = {2023}
+  volume  = {4},
+  number  = {8},
+  pages   = {100820},
+  year    = {2023},
+  doi     = {10.1016/j.patter.2023.100820}
 }
 
-@misc{stankevicius2022correcting,
-  author       = {Stankevi{\v{c}}ius, Lukas and Lukoševi{\v{c}}ius, Mantas},
-  title        = {Correcting Diacritics and Typos with a ByT5 Transformer Model},
-  howpublished = {arXiv:2201.13242},
-  year         = {2022}
+@article{stankevicius2022correcting,
+  author  = {Stankevi{\v{c}}ius, Lukas and Luko{\v{s}}evi{\v{c}}ius, Mantas and Kapo{\v{c}}i{\=u}t{\.e}-Dzikien{\.e}, Jurgita and Briedien{\.e}, Monika and Krilavi{\v{c}}ius, Tomas},
+  title   = {Correcting Diacritics and Typos with a {ByT5} Transformer Model},
+  journal = {Applied Sciences},
+  volume  = {12},
+  number  = {5},
+  pages   = {2636},
+  year    = {2022},
+  doi     = {10.3390/app12052636}
 }
 
 @inproceedings{toyin2026llms,

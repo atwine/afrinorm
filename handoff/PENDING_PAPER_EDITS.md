@@ -104,7 +104,7 @@ Source: `results/reproduce_ayoola_yad_nfd.json`.
   gives CER ≈ 0.345 under this harness, close to the published 0.3485. Check Ayoola & Olukanmi's
   methods section before saying anything about it.
 
-## 2. Reference fixes from the 2026-10-15 audit (not applied)
+## 2. Reference fixes from the 2026-10-15 audit (APPLIED 2026-10-19, checked against Crossref; Malema pages and the Aremu/Anuoluwapo name order still open)
 
 - Ayoola & Olukanmi 2026: first author is **Joshua I. Ayoola** (bib says Gbolahan). Also: it is an
   evaluation of existing models, not a new system (already reworded in Section 2).

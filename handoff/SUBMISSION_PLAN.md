@@ -47,7 +47,7 @@ single list to work through. Tick items as they land, and keep detail in the lin
 | D10 | §9.1 | Checkpoints "planned"; code availability while the repo is private | Depends on decisions Q5 and Q6. |
 | D11 | §9.4, Appendix A | Compute without the server runs | Add 20.5 GPU hours and the CPU runs (decision Q8 on how to report CPU time). |
 | D12 | §5.1 l.356 | "Identical across all three seeds" | Check again against five seeds and the BiLSTM-CRF SVR. |
-| D13 | References | Audit fixes not applied: Ayoola's first name, Ansary et al. 2024, Túbọ̀sún, Stankevičius, Adelani DOIs, Malema byline | Apply them. Coto-Solano's year (2025 or 2026) is also to check. |
+| D13 | References | Audit fixes not applied: Ayoola's first name, Ansary et al. 2024, Túbọ̀sún, Stankevičius, Adelani DOIs, Malema byline | DONE 2026-10-19. Coto-Solano is LREC 2026, pp. 3470-3483 (Crossref), so 2026 stands. Open: Malema pages, Aremu/Anuoluwapo order. |
 | D14 | Title, keywords | "Config-driven toolkit" | May no longer be the main story (Q1). |
 
 ## 4. Step-by-step plan
