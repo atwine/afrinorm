@@ -1925,3 +1925,20 @@ below for full detail.
 - Branching rule to keep following: no direct commits to `development` or `main`. New work
   in its own branch, merge to `development` only after the user has seen the diff and said
   go, `main` only reachable via a reviewed PR the user explicitly approves.
+
+## 42. 2026-10-19: full draft rewritten, six figures from code
+
+- PAPER_DRAFT.md now reflects every final result: 5.5 Ewe (three seeds, ablation, coverage
+  Table 8), new 5.6 error analysis, Methods (five seeds, new 4.5 joint training, ByT5-base),
+  6 (five-seed Table 9, PENDING 1b/1c applied, Chen et al. 2024 credited), 7 rewritten
+  (7.1 limitations, 7.2 future work), 8, 9.1 (release statement with [ACE organisation],
+  [repository URL], [collection URL] placeholders), 9.4 (37.8 GPU-h, 14.1 + 2.2 CPU-h),
+  abstract, 1, 2 (Gorman & Pinter 2025 and Janssen 2026 added, both checked against Crossref /
+  ACL Anthology), new title, keywords, Appendices B (five seeds), E, F.
+- scripts/make_paper_figures.py draws Figures 2-7 into paper_figures/ (PNG + PDF);
+  render_paper_html.py inlines them. Artifact: https://claude.ai/artifact/PVn5N9u9cTMabMZgt5L4wi (v4).
+- Still open before submission: front matter (authors, affiliations, funding, ethics
+  determination), reference audit D13 (Coto-Solano: arXiv 2512.19630 is December 2025; the bib
+  says LREC 2026, unverified), Ojo 2026 thesis not cited (unread), LRE formatting.
+- Release gap: the joint-training code (scripts/train_joint_server.py, TrainConfig.eval_group_sizes)
+  lives on gpu-runs/gpu-approved, not on development. Merge it before the public release.

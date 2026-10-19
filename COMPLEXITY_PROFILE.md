@@ -51,10 +51,10 @@ DSS -> lower accuracy -> higher error).
 | Diacritic Structural Surprisal (DSS) | +0.8 |
 | Diacritic Density | +0.5 |
 
-Every correlation strengthened under the multi-seed ranking relative to the original
-single-seed figures (RS/Density +0.100 -> +0.5, DTS +0.400 -> +0.7, DSS +0.600 -> +0.8) --
-consistent with the multi-seed result being the more reliable signal to explain, per T9's own
-motivation for moving off single-seed numbers in the first place.
+Against the original single-run figures the correlations were weaker (RS/Density +0.100 ->
++0.5, DTS +0.400 -> +0.7, DSS +0.600 -> +0.8). With five languages this mostly shows how much
+each correlation depends on single values: in the single runs Wolof and Yorùbá were in the
+opposite order. It is not evidence that the multi-seed result is "more explainable".
 
 ## Reading the result
 

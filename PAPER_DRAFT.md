@@ -1,10 +1,6 @@
 # AfriNorm — paper draft
 
-Working draft, written section by section per `PAPER_OUTLINE.md`'s suggested drafting order.
-This file holds real prose; `PAPER_OUTLINE.md` stays as the structural map and source-mapping
-reference. Placeholder sections are marked `[TODO]`.
-
-**Title:** AfriNorm: A Reusable, Config-Driven Toolkit for Diacritic Restoration in African Languages
+**Title:** AfriNorm: An Open, Extensible System for Diacritic Restoration in African Languages
 
 ## Authors and Affiliations
 
@@ -19,26 +15,27 @@ Corresponding author: name@example.com
 
 ## Keywords
 
-diacritic restoration, low-resource NLP, African languages, byte-level sequence-to-sequence
-models, ByT5, config-driven infrastructure, AfriADR, multi-seed evaluation, complexity profiling
+diacritic restoration, African languages, low-resource NLP, byte-level models, ByT5, multilingual
+models, evaluation protocol, error analysis, AfriADR
 
 ## Abstract
 
-Many African languages mark tone and vowel quality with diacritics, yet most digital text in many
-of these languages is written without them. Earlier statistical tools restored diacritics for
-many African languages with a single method. The neural systems developed since then each target
-one language, and their published scores rest on different test sets and metric definitions. We
-present AfriNorm, a configuration-driven package that fine-tunes the byte-level model ByT5-small
-separately for each language. A language is added through a configuration file and a data loader,
-without changes to training or evaluation code. We evaluated AfriNorm on the five AfriADR
-languages under one protocol: three seeds, nine metrics and calibration against a published
-evaluation. Final diacritic error rates ranged from 0.060 for Igbo to 0.389 for Ghomálá', and no
-seed standard deviation exceeded 0.004. The calibration agreed within 10% on word-level metrics
-but differed by a factor of about three on character-level ones. The unchanged code extended to
-Ewe, where the error rate fell from 1.0 to 0.634 in a single seed. It did not extend to Bambara
-and Twi, whose source text carried almost no diacritic marks. A retrospective complexity analysis
-was consistent with the ranking but not statistically significant across five languages. All
-scores were obtained on mechanically stripped input, not on naturally undiacritized text.
+Many African languages mark tone and vowel quality with diacritics, yet much digital text in
+these languages is written without them. Earlier statistical tools restored diacritics for many
+African languages with one method, but the neural systems developed since each target a single
+language and report scores on different test sets and metric definitions. We present AfriNorm,
+an open system that fine-tunes the byte-level model ByT5-small for diacritic restoration. A
+language is added through a configuration file and a data loader, without changes to training or
+evaluation code, and one model can serve several languages. On the five AfriADR languages, under
+one protocol with five seeds and nine metrics, diacritic error rates ranged from 0.0602 for Igbo
+to 0.387 for Ghomálá', and every seed ranked the languages identically. One joint model for all
+five languages lowered the error rate for every language, by 5.1% on average, at no extra
+training cost. A zero-shot 70B language model was behind on all five languages. An error analysis
+traced most errors in Fon and Ghomálá' to words whose tone marks vary across the training data.
+The unchanged code extended to Ewe, with an error rate of 0.645 over three seeds, but not to
+Bambara and Twi, whose source text carried almost no diacritic marks. Calibration against one
+published evaluation agreed within 10% on word-level metrics only. All scores were obtained on
+mechanically stripped input, not on naturally undiacritized text.
 
 ---
 
@@ -77,15 +74,18 @@ different metric definitions, so their numbers are not directly comparable (Sect
 missing for African languages is a reusable neural implementation to which a language can be
 added without new code, together with one evaluation protocol applied to every language.
 
-This paper presents AfriNorm, a package that fine-tunes ByT5-small separately for each language
-from a configuration file and a data loader. The system contribution is the package itself. Its
-training and evaluation code stayed unchanged when a second corpus, MAFAND-MT, was added for
-three further languages. The evaluation contribution is one protocol applied to all five AfriADR
-languages. It uses three seeds and nine metrics, reports a skeleton violation rate with every
-score, and calibrates the harness against a published evaluation. The analysis contribution
-applies the diacritic complexity measures of Cohen and Pinter (2026) to the five languages, after
-training, to test whether they are consistent with the observed difficulty ranking. Sections 3 to
-6 present these in turn, and Section 7 discusses what the results do and do not establish.
+This paper presents AfriNorm, an open system that fine-tunes ByT5-small for diacritic
+restoration from a configuration file and a data loader. The system contribution is AfriNorm
+itself. Its training and evaluation code stayed unchanged when a second corpus, MAFAND-MT, was
+added for three further languages, and one joint model serves all five AfriADR languages with a
+lower error rate than five separate models. The code and trained models are to be released
+(Section 9.1). The evaluation contribution is one protocol applied to all five AfriADR languages.
+It uses five seeds and nine metrics, reports a skeleton violation rate with every score, compares
+a BiLSTM-CRF tagger and a zero-shot 70B language model under the same harness, and calibrates
+the harness against a published evaluation. The analysis contribution explains where the
+remaining errors fall, through an error analysis and the diacritic complexity measures of Cohen
+and Pinter (2026). Sections 3 to 6 present these in turn, and Section 7 discusses what the
+results do and do not establish.
 
 ---
 
@@ -133,6 +133,15 @@ performance from about 10,000 words of data. Massively multilingual models perfo
 the same data constraints. Malik et al. (2026) applied ByT5-small with skeleton-preserving
 inference to Kashmiri and released the model, data and code.
 
+How text is handled before any model is trained also affects diacritics. Gorman and Pinter
+(2025) argued that common preprocessing steps, including inconsistent encoding of accented
+characters and the stripping of diacritics, degrade NLP systems across languages and scripts.
+Janssen (2026) released flexiPipe, a uniform NLP pipeline for 33 African languages that includes
+Unicode normalisation, which it identifies as an often overlooked step with a significant effect
+on African NLP. flexiPipe addresses tasks other than diacritic restoration. AfriNorm normalises
+all text before training (Section 3), and Section 5.1 reports an encoding artifact in the
+AfriADR references that affects one metric.
+
 Which languages are hardest to restore has also been studied. Cohen and Pinter (2026) proposed
 corpus-level, information-theoretic measures of how strongly a writing system relies on
 diacritics. Across 15 languages, higher values were associated with lower restoration accuracy,
@@ -145,8 +154,9 @@ These strands leave one combination unaddressed. Statistical packages covered ma
 languages but predate neural models. Neural systems for African languages each target a single
 language. Language-independent neural tools exist, but the twelve-language dataset built for them
 includes no African language. The multilingual neural study reports no released implementation.
-To our knowledge, no existing implementation lets a new African language be added to a byte-level
-model through configuration alone and scores every language under one protocol. AfriNorm
+Usable pipelines for many African languages exist, but for other tasks. To our knowledge, no
+existing implementation lets a new African language be added to a byte-level restoration model
+through configuration alone and scores every language under one protocol. AfriNorm
 addresses that combination, although none of its individual components is new.
 
 ---
@@ -154,9 +164,9 @@ addresses that combination, although none of its individual components is new.
 ## 3. System Design
 
 AfriNorm treats diacritic restoration as a byte-level sequence-to-sequence task and fine-tunes
-ByT5-small (300M parameters) independently per language; the package also supports swapping in
-ByT5-base for a higher-resource language, though we do not evaluate that configuration in this
-paper (Section 7). Byte-level input and output, rather than a subword
+ByT5-small (300M parameters). It trains either one model per language or one joint model for
+several languages at once (Section 4.5), and it can swap in the larger ByT5-base (Section 5.2).
+Byte-level input and output, rather than a subword
 vocabulary, is the single architectural choice that makes the rest of this section possible.
 It requires no language-specific vocabulary or tokenizer: every script this benchmark covers,
 including combining diacritic marks, is representable as UTF-8 bytes with no out-of-vocabulary
@@ -259,9 +269,10 @@ Languages span roughly a 3x range in training-set size, from `bbj`'s 2,232 examp
 
 ### 4.2 Model and training
 
-We fine-tune ByT5-small (300M parameters), a byte-level sequence-to-sequence model, on each
-language independently. Training runs for 5 epochs per seed (10 for the Ewe extension result,
-Section 5.5) with a batch size of 8, learning rate 5e-4, and mixed-precision training (`bf16`
+We fine-tune ByT5-small (300M parameters), a byte-level sequence-to-sequence model. The main
+experiments train one model per language. Section 4.5 describes the joint model, and one
+comparison uses ByT5-base (580M parameters) on Yorùbá with the same settings. Training runs for
+5 epochs per seed (10 for Ewe, Section 5.5) with a batch size of 8, learning rate 5e-4, and mixed-precision training (`bf16`
 where the GPU supports it, `fp16` otherwise). Inference uses greedy decoding with
 `no_repeat_ngram_size=0` — an earlier default of 3 was found to forbid the correct output for
 89-98% of real test references, since byte-level decoding legitimately repeats 3-byte
@@ -304,9 +315,10 @@ character-level edit-distance alignment would remove this limitation and is futu
 ### 4.4 Multi-seed protocol and checkpoint selection
 
 A single training seed conflates genuine cross-language difficulty with random-initialization
-noise. We train each language with three
-seeds (42, 43, 44) and report the mean and sample standard deviation across seeds. Within each
-seed, we select the best checkpoint by evaluation-time CER rather than validation loss:
+noise. We trained each per-language model with five seeds (42 to 46) and report the mean and
+sample standard deviation across seeds. The joint model, ByT5-base and the Ewe extension used
+three seeds (42 to 44), and Section 5.2 compares the joint model with the per-language models at
+those same seeds. Within each seed, we select the best checkpoint by evaluation-time CER rather than validation loss:
 on an imbalanced byte-level vocabulary, where the large majority of bytes (base letters) are
 almost always predicted correctly and only the diacritic marks are genuinely hard, loss and
 diacritic-restoration quality can diverge, and a loss-selected checkpoint is not guaranteed to
@@ -316,6 +328,22 @@ validation output, before the skeleton-preserving projection of Section 4.2 is a
 all test-set scores in Section 5 are computed after it. The two agree whenever the model already
 preserves the skeleton, which the near-zero violation rates in Table 2 show is the norm here,
 but they are not identical by construction.
+
+### 4.5 Joint training
+
+The joint model is one ByT5-small model trained on all five AfriADR languages at once. Each input
+begins with a plain-text language tag, for example `<yor> `, and the targets are untagged, so the
+model learns to drop the tag. The five training splits were pooled as they are, without up- or
+down-sampling, and trained for 5 epochs. The joint model therefore saw the same examples, and
+made about the same number of updates, as the five per-language models combined.
+
+Checkpoint selection used validation CER computed for each language separately and averaged
+with equal weight, so the larger languages do not choose the checkpoint for the smaller ones. At
+test time, each language was scored separately: the tagged input was decoded, and the output was
+projected onto the untagged input, exactly as for the per-language models. The 6-byte tag counts
+toward the 512-byte input limit. It pushed four Fon sentences past that limit (one training, two
+validation and one test sentence) that were not already over it. The full configuration is in
+`scripts/train_joint_server.py`.
 
 ---
 
@@ -623,19 +651,18 @@ collection.
 
 ## 6. Complexity Profiling
 
-Section 5.1 shows that final restoration quality varies substantially across languages, from
-`ibo`'s DER of 0.060 to `bbj`'s 0.389. Cohen & Pinter (2026) propose a corpus-level,
-information-theoretic framework for quantifying how strongly a writing system depends on its
-diacritics, and show that the resulting metrics predict restoration difficulty across fifteen
-languages. We apply this framework to the five AfriADR languages to test whether it explains
-the difficulty gradient already observed in Section 5.1.
+Section 5.1 established that restoration quality varies widely across languages, from a DER of
+0.0602 for `ibo` to 0.387 for `bbj`. Chen et al. (2024) proposed corpus-level diacritic-complexity
+metrics that correlate with model performance across 55 languages. Cohen & Pinter (2026)
+proposed an information-theoretic framework that quantifies how strongly a writing system
+depends on its diacritics, and found its metrics associated with restoration accuracy across
+fifteen languages. We apply the second framework to the five AfriADR languages to test whether it
+accounts for the difficulty gradient of Section 5.1.
 
-Two caveats govern how this section should be read, and we state them first. The framework's
-intended use is as a pre-registered prediction, computed before training to forecast
-per-language difficulty rather than to explain it after the fact. On this project's actual
-timeline, a more urgent decoding-constraint investigation (Section 4.2) took priority, and this
-analysis was run after final results were already known. What follows is therefore a
-retrospective consistency check, not a validated prediction. Second, the framework's published
+Two caveats govern how this section should be read. A complexity metric is most informative
+when computed before training, as a forecast of per-language difficulty. Here it was computed
+after the final results were known, so what follows is a retrospective consistency check, not a
+validated prediction. Second, the framework's published
 description defines each metric per base character; the aggregation from per-character values to
 one corpus-level number per language is our own information-theoretically motivated choice
 (a frequency-weighted average for the two token-level metrics, a plain average over distinct
@@ -654,25 +681,27 @@ distinct diacritized forms a base letter can structurally take; and diacritic de
 fraction of letters that carry a mark at all. Table 9 reports all four metrics alongside each
 language's final DER from Section 5.1, and Figure 7 plots them against DER.
 
-**Table 9: Complexity metrics and final DER**
+**Table 9: Complexity metrics against final DER (mean of five seeds), with the Spearman rank correlation and exact two-sided permutation p over the five languages. Generated by `scripts/make_paper_tables.py` (`paper_tables/table5_complexity.md`).**
 
-| Language | DER | RS | DTS | DSS | Density |
+| Language | DER (5 seeds) | RS | DTS | DSS | Density |
 |---|---:|---:|---:|---:|---:|
-| `ibo` | 0.060 | 0.259 | 0.007 | 2.105 | 0.120 |
-| `wol` | 0.085 | 0.255 | 0.029 | 1.742 | 0.059 |
-| `yor` | 0.094 | 1.086 | 0.572 | 2.254 | 0.454 |
+| `ibo` | 0.0602 | 0.259 | 0.007 | 2.105 | 0.120 |
+| `wol` | 0.0866 | 0.255 | 0.029 | 1.742 | 0.059 |
+| `yor` | 0.0946 | 1.086 | 0.572 | 2.254 | 0.454 |
 | `fon` | 0.330 | 0.772 | 0.326 | 2.506 | 0.265 |
-| `bbj` | 0.389 | 0.743 | 0.334 | 2.340 | 0.229 |
+| `bbj` | 0.387 | 0.743 | 0.334 | 2.340 | 0.229 |
+| Spearman ρ vs DER |  | +0.5 | +0.7 | +0.8 | +0.5 |
+| Exact p (two-sided) |  | 0.450 | 0.233 | 0.133 | 0.450 |
 
-We compute Spearman rank correlation between each metric and the multi-seed DER from Table 2. DSS
+We computed the Spearman rank correlation between each metric and the five-seed DER of Table 2. DSS
 correlates most strongly with DER ($\rho = 0.8$), followed by DTS ($\rho = 0.7$), with RS and
 density tied at $\rho = 0.5$. With five languages, none of these reaches conventional
 significance: the exact two-sided permutation $p$-values are 0.13 (DSS), 0.23 (DTS), and 0.45
-(RS, density). The *ordering* of the four correlations nonetheless matches Cohen & Pinter's own
-finding that structural surprisal is the strongest predictor for multi-diacritic scripts, and
-every correlation is stronger against the multi-seed DERs than against the earlier single-seed
-results mentioned in Section 5.1, consistent with that section's argument that the multi-seed
-result is the more reliable signal to explain.
+(RS, density). The ordering of the four correlations nonetheless matches the finding of Cohen &
+Pinter that, in scripts with several marks, structural complexity is most strongly associated
+with restoration accuracy. With five languages, the correlations also depend heavily on single
+values. Computed on the earlier single-run DERs of Section 5.1, in which Wolof and Yorùbá were in
+the opposite order, they were 0.6 for DSS, 0.4 for DTS and 0.1 for RS and density.
 
 Two languages illustrate a plausible mechanism behind this correlation. `bbj` has both the
 highest DSS of the five languages and the smallest training set (Table 1), suggesting that its
@@ -681,13 +710,14 @@ structurally possible diacritic forms per base letter, paired with too little da
 which form applies where. `ibo`, at the opposite end, has by far the lowest DTS (0.007 bits,
 near-deterministic given the base letter) alongside the largest training set, a combination
 the framework predicts should be easy and that matches `ibo`'s status as the strongest-
-performing language in Section 5.1.
+performing language in Section 5.1. The error analysis of Section 5.6 supports the `bbj`
+reading directly: most of its errors, and of Fon's, fall on words attested with several
+spellings, where the model falls back on the most frequent one.
 
 Given the two caveats that open this section and the $p$-values above, we treat the correlation
 as a plausible mechanism consistent with the observed ranking, not as a validated predictor.
-Applying the framework as a true pre-registered prediction to a language not yet trained —
-computing its profile first, forecasting its DER band, then training — is the direct test, and
-is left as future work.
+The direct test is a forecast for a language not yet trained: compute its profile first,
+predict its DER band, then train. We leave that test to future work.
 
 ![Figure 7](paper_figures/figure7_complexity.png)
 **Figure 7: Four complexity metrics against five-seed DER for the five AfriADR languages (n = 5), with Spearman ρ and the exact two-sided p. No line is fitted, because no correlation is significant. Generated by `scripts/make_paper_figures.py` (`paper_figures/figure7_complexity.pdf`).**
@@ -696,52 +726,83 @@ is left as future work.
 
 ## 7. Discussion
 
-Section 3 demonstrates the paper's system contribution empirically rather than by assertion: the
-AfriADR-to-MAFAND-MT swap in Section 5.5 required no change to training or evaluation code,
-only a new loader and per-language configurations. A second, less visible piece of evidence
-points the same direction. Producing a trustworthy multi-seed result at the scale Section 4.4
-describes surfaced infrastructure defects invisible at smaller scale: a checkpoint-selection
-step silently truncated at a small fixed length regardless of a language's real target length,
-a tokenizer performance defect that only manifested on a full-size evaluation set, and a
-padding sentinel handled correctly for one array but not a structurally identical second one.
-None of these were visible in small-scale testing; all were found only once the pipeline was
-run at the scale its results are actually reported at. We read this less as an engineering
-footnote than as a methodological point specific to a reusability claim: a pipeline is only as
-reusable as it is correct at the scale a new user will actually run it, and testing at a smaller
-scale than that is not sufficient evidence of either property.
+The results support the system claim of Section 3 in two ways. A second corpus and three further
+languages were added without any change to the training or evaluation code (Section 5.5). One
+joint model also matched or improved on five separate models for every AfriADR language, at no
+extra training cost (Section 5.2), so a single model can serve the five languages. That joint
+configuration is the one released with this paper (Section 9.1).
 
-Several limitations bound what the results in Section 5 and Section 6 establish. The reported
-numbers are automatic-metric scores against a synthetic benchmark: AfriADR's undiacritized
-inputs are produced by mechanically stripping diacritics from already-clean text, not collected
-as naturally occurring undiacritized writing. Section 5.5's Bambara and Twi finding is direct
-evidence that real text not built for this task can behave very differently from this synthetic
-condition, and the AfriADR numbers in Section 5.1 have not been separately validated against
-real user text of that kind. Section 5.4 shows that DER itself has no single standardized
-definition across this literature; our numbers are internally consistent and calibrated against
-one published result, but are not guaranteed comparable to every DER number reported elsewhere
-under a different definition. Section 6's complexity-profiling correlation is retrospective
-rather than pre-registered, uses our own corpus-level aggregation of the published metric
-definitions, and is computed over five languages — too few for any correlation to reach
-significance; we treat it as a plausible mechanism consistent with the observed difficulty
-ranking, not as a validated predictor.
+Producing these results at full scale also exposed defects that small-scale testing had not.
+A checkpoint-selection step truncated outputs at a fixed length regardless of the target length.
+A tokenizer performance defect appeared only on a full-size evaluation set. A padding value was
+handled correctly for one array but not for a structurally identical second one. For a system
+meant to be reused, this is a methodological point: a pipeline is reusable only if it is correct
+at the scale a new user will run it.
 
-The system as evaluated trains one independent model per language rather than a single joint
-multilingual model. A shared model, trained across languages with a language tag prepended to
-its input, is a stronger test of this paper's "one system, not one model per language" framing
-than five independent fine-tunes, and may specifically help the two smallest languages in
-Table 1, Fon and Ghomálá', where training data is scarcest. We did not train this variant and
-leave it as the most direct next test of the paper's own thesis. Two smaller experiments would
-also tighten specific claims made above: a matched-seed BiLSTM-CRF run, so that the `ibo` near-tie
-in Table 5 can be tested rather than eyeballed, and a single additional Ewe run with CER-based
-selection at 5 epochs, to separate the two changes Section 5.5 applied together. Similarly, AfriNorm's config
-supports substituting ByT5-base for ByT5-small on a higher-resource language, but we did not run
-that configuration here, so whether the larger model changes the difficulty ranking in Section
-5.1 or Section 6 remains untested rather than negative evidence either way. Separately, the language-
-extension result in Section 5.5 is incomplete by design rather than by oversight: Bambara has a
-real, well-diacritized candidate source, but its licensing terms are unresolved, and no usable
-Twi source was found at all despite checking every candidate we could locate. Both remain open
-rather than solved, and we report that honestly rather than omitting the two languages
-entirely.
+The two hardest languages fail for an identifiable reason. In Fon and Ghomálá', most words are
+attested in training with several spellings that differ in their tone marks, and the model
+falls back on the most frequent spelling when the sentence calls for another (Section 5.6). The
+complexity analysis of Section 6 is consistent with this account. More training text for these
+languages, or text that records the context deciding the tone, is therefore a more promising
+route than a larger model alone. On Yorùbá, ByT5-base reduced DER by 6%, but it did not change
+the ranking of the languages.
+
+The comparisons with other systems carry a measurement lesson. DER has no agreed definition
+(Section 5.4), a single Unicode artifact in the references raised Ghomálá' CER by about half
+(Section 5.1), and a model that rewrites base letters makes DER an upper bound (Section 4.3).
+Scores for the same task can therefore differ across papers for reasons unrelated to the
+models. The disagreement over whether LLMs outperform specialised models (Section 5.3) is easier
+to settle when every system is scored by the same harness, with its skeleton violation rate
+reported alongside its DER.
+
+### 7.1 Limitations
+
+**Synthetic benchmark.** AfriADR inputs were produced by stripping diacritics from clean text,
+not collected as naturally undiacritized writing. Real user text may differ in spelling,
+punctuation and partial diacritization, and the Bambara and Twi audit (Section 5.5) indicates
+how far real corpora can depart from the benchmark. We did not evaluate on naturally
+undiacritized text, so performance there is unknown in either direction.
+
+**No human evaluation.** All scores are automatic metrics against one reference per sentence.
+Where several written variants are acceptable, a reference-based score counts a legitimate
+variant as an error, which biases the reported error rates upward. Speaker-led evaluation was
+not conducted (Section 9.3).
+
+**Few seeds for the joint model.** The joint model was lower in 14 of 15 language-seed pairs,
+but the pairs are not independent. With the seed as the unit, three seeds cannot reach
+conventional significance (p = 0.25 at best). The direction is consistent, and the size is
+modest except for Wolof.
+
+**Ewe variance.** The three Ewe seeds spread about ten times more than any AfriADR language
+(standard deviation 0.075), so the Ewe estimate is far less precise than those of Table 2.
+
+**Baselines.** The BiLSTM-CRF tagger was ahead of ByT5 on Fon in every seed, and we did not
+establish why. The LLM baseline was one 4-bit quantized model with one zero-shot prompt. A
+few-shot prompt or an unquantized model could narrow the gap, and we did not test either. The
+diacritic precision results, which do not depend on the alignment limitation, bound how much of
+the gap a scoring artifact can explain.
+
+**Metric definitions.** The calibration of Section 5.4 matched one published source on
+word-level metrics only. Our character-level scores are internally consistent but not shown to
+be comparable to DER values defined differently elsewhere.
+
+**Complexity analysis.** The analysis of Section 6 was retrospective, used our own aggregation
+of the published metric definitions, and covered five languages, too few for significance.
+
+**Language coverage.** ByT5-base was tested on Yorùbá only. Bambara and Twi could not be
+evaluated: a well-diacritized Bambara source exists, but its licence is unresolved, and no
+usable Twi source was found.
+
+### 7.2 Future work
+
+Four extensions follow directly from these limitations. The complexity profile can be tested as
+a forecast: compute it for a language not yet trained, predict its DER band, then train. A
+speaker-led evaluation on naturally undiacritized text would establish how the benchmark scores
+transfer to real use. The LLM comparison can be extended to few-shot prompting and unquantized
+models under the same harness, with the skeleton violation rate reported alongside DER. A
+character-level edit-distance alignment would remove the harness limitation of Section 4.3.
+Beyond these, the joint model can be extended to Ewe and to new languages through the same
+configuration path, and Bambara can be added once its source licence is resolved.
 
 ---
 
@@ -749,16 +810,16 @@ entirely.
 
 Diacritic restoration for African languages once had statistical tools that covered many
 languages, but neural work has rebuilt it one language at a time. AfriNorm returns byte-level
-restoration to a shared implementation. A second corpus and three further languages were added
-without changes to the training or evaluation code. Under one protocol, final diacritic error
-rates on the five AfriADR languages ranged from 0.060 to 0.389, with seed standard deviations of
-0.004 or less. Calibration against one published evaluation agreed within 10% on word-level
-metrics but differed by a factor of about three on character-level ones. Ewe improved from an
-error rate of 1.0 to 0.634 in a single seed. Bambara and Twi text in MAFAND-MT carried almost no
-diacritic marks, so neither language could be evaluated. A complexity analysis run after training
-was consistent with the observed ranking but, with five languages, not statistically significant.
-These results support treating byte-level restoration as shared infrastructure for African
-languages, while its performance on naturally undiacritized text remains untested.
+restoration to one open, extensible system. Under one evaluation protocol and five seeds, final
+diacritic error rates on the five AfriADR languages ranged from 0.0602 to 0.387, and every seed
+ranked the languages in the same order. One joint model for all five languages was lower than
+the separate models for every language, by 5.1% on average, at no extra training cost. A
+zero-shot 70B LLM was behind on all five languages. Ewe was added through configuration alone
+and reached a DER of 0.645 over three seeds, while Bambara and Twi text in MAFAND-MT carried
+almost no diacritic marks. In the two hardest languages, errors concentrate on words whose tone
+marks vary across the training data. These results support treating byte-level restoration as
+shared infrastructure for African languages, while its performance on naturally undiacritized
+text remains untested.
 
 ---
 
@@ -766,18 +827,24 @@ languages, while its performance on naturally undiacritized text remains unteste
 
 ### 9.1 Data and code availability
 
-AfriNorm is developed at `github.com/atwine/afrinorm`. The repository is private at the time of
-writing and will be made public no later than submission. Every result reported in this paper
-is a committed, versioned artifact in that repository rather than a number available only on
-request: Table 1 and Table 2 correspond directly to `results/train_3seed.json`, Table 5 to
-`results/bilstm_crf_baseline.json` and `results/zeroshot_llm/`, Table 6 to
-`results/reproduce_ayoola_yad.json`, the Ewe result in Section 5.5 to
-`results/train_ext_t14.json`, the Bambara and Twi results there to `results/train_ext.json` and
-`results/mafand_diacritic_coverage.json`, and Table 9 to `COMPLEXITY_PROFILE.md`. The package installs from
-source (`pip install -e .`) as of this writing; a PyPI release (`pip install afrinorm`) and
-HuggingFace model and dataset cards for each trained checkpoint are planned but not yet
-published. Citation guidance, including a machine-readable `CITATION.cff` file, is tracked as a
-release-blocking task separate from this submission.
+Every number in this paper is computed from versioned result files by committed scripts. Tables
+1 to 9 and the appendix tables are generated by `scripts/make_paper_tables.py`, and Figures 2 to
+7 by `scripts/make_paper_figures.py`, from the files in `results/`. A test fails if a committed
+table differs from what the script produces. The main sources are `results/train_5seed.json`
+(Tables 2 and 9), `results/extra_runs_summary.json` (Tables 3, 4 and 7),
+`results/bilstm_crf_baseline_3seed.json` and `results/zeroshot_llm/` (Table 5),
+`results/reproduce_ayoola_yad.json` and `results/reproduce_ayoola_yad_nfd.json` (Table 6),
+`results/mafand_diacritic_coverage.json` (Table 8) and `results/error_analysis.json`
+(Section 5.6).
+
+The code, configurations, result files and documentation will be released as a public
+repository under the [ACE organisation] on GitHub ([repository URL]) before publication. The
+trained models will be released as one public collection on Hugging Face ([collection URL]):
+the three joint models (seeds 42 to 44) and ten per-language models (seeds 45 and 46 for each
+AfriADR language), under the Apache-2.0 licence and crediting AfriADR. The default joint model
+will be the one with the best validation score. No Ewe model is released, because none was
+kept and MAFAND-MT is licensed for non-commercial use only. Neither the repository nor the
+models are public at the time of submission.
 
 The five-language benchmark data are available from the AfriADR dataset repository
 (`huggingface.co/datasets/masakhane/AfriADR`). The Ewe, Bambara, and Twi language-extension
@@ -819,11 +886,15 @@ as validated for deployment, especially where multiple written variants may be l
 
 ### 9.4 Compute footprint
 
-The committed artifacts that record elapsed time account for 17.3 GPU-hours: 8.8 hours for the
-final three-seed AfriADR runs on one A100 80GB GPU per run, 4.3 hours for the first MAFAND-MT
-extension runs on a Tesla T4, 0.7 hours for the improved Ewe run on an A100 80GB, and 3.5 hours
-for earlier partial Phase 1 training on a Tesla T4. The BiLSTM-CRF baseline records a further
-2.2 CPU-hours. These totals are a lower bound on development compute: complete timings were not
+The committed artifacts that record elapsed time account for 37.8 GPU-hours. Of these, 17.3
+hours predate the final experiments: 8.8 hours for the three-seed AfriADR runs on one A100 80GB
+GPU per run, 4.3 hours for the first MAFAND-MT extension runs on a Tesla T4, 0.7 hours for an
+earlier Ewe run on an A100 80GB, and 3.5 hours for partial early training on a Tesla T4. The
+final experiments (seeds 45 and 46, the Ewe runs, ByT5-base and the joint model) took a further
+20.5 hours on one A100 80GB. The BiLSTM-CRF baseline records 14.1 CPU-hours for the three-seed
+comparison on a laptop, plus 2.2 hours for an earlier two-language run. Laptop wall-clock time
+varied with machine load: the same Igbo configuration took 33 minutes for one seed and 104 for
+another. These totals are a lower bound on development compute: complete timings were not
 recorded for all smoke tests, failed or out-of-memory attempts, rescoring jobs, the external
 checkpoint calibration run, or zero-shot LLM inference. Appendix A reports the per-language
 times for the final result.
@@ -892,6 +963,24 @@ final submission.
   booktitle = {Proceedings of the Fifteenth Language Resources and Evaluation Conference (LREC 2026)},
   address   = {Palma de Mallorca, Spain},
   year      = {2026}
+}
+
+@inproceedings{gorman2025diacritics,
+  author    = {Gorman, Kyle and Pinter, Yuval},
+  title     = {Don't Touch My Diacritics},
+  booktitle = {Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 2: Short Papers)},
+  pages     = {285--291},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.naacl-short.25}
+}
+
+@inproceedings{janssen2026udmorph,
+  author    = {Janssen, Maarten},
+  title     = {Advancing African {NLP}: {UDMorph} and {flexiPipe}},
+  booktitle = {Proceedings of the 7th Workshop on African Natural Language Processing (AfricaNLP 2026)},
+  pages     = {142--148},
+  year      = {2026},
+  doi       = {10.18653/v1/2026.africanlp-main.13}
 }
 
 @inproceedings{depauw2007automatic,
@@ -1042,7 +1131,7 @@ final submission.
 ### Appendix A: Hyperparameters and training configuration
 
 Model: `google/byt5-small` (300M parameters), `max_length=512` for both input and target on
-every language in Table 2, fine-tuned independently per language. Optimizer, learning-rate
+every language in Table 2, fine-tuned per language or jointly (Section 4.5). Optimizer, learning-rate
 schedule, and warmup are Hugging Face `Seq2SeqTrainingArguments` defaults (`adamw_torch`, linear
 decay, zero warmup steps, zero weight decay) — none of these were overridden for this paper's
 results. Checkpoint evaluation and saving both run every epoch (`eval_strategy="epoch"`,
@@ -1051,7 +1140,7 @@ results. Checkpoint evaluation and saving both run every epoch (`eval_strategy="
 
 | Hyperparameter | Value |
 |---|---|
-| Base model | `google/byt5-small` |
+| Base model | `google/byt5-small` (`google/byt5-base` for the Yorùbá comparison of Section 5.2) |
 | Max sequence length (input and target) | 512 |
 | Epochs | 5 (10 for the Ewe extension result, Section 5.5) |
 | Train / eval batch size | 8 / 8 |
@@ -1059,32 +1148,33 @@ results. Checkpoint evaluation and saving both run every epoch (`eval_strategy="
 | Optimizer | AdamW (`adamw_torch`, HF default) |
 | LR schedule | Linear decay, no warmup (HF default) |
 | Weight decay | 0.0 (HF default) |
-| Checkpoint selection metric | Evaluation-time CER (Section 4.4) |
+| Checkpoint selection metric | Evaluation-time CER (Section 4.4); for the joint model, the unweighted mean of per-language CER (Section 4.5) |
 | Mixed precision | `bf16` (A100) |
-| Seeds | 42, 43, 44 |
+| Seeds | 42 to 46 per language; 42 to 44 for the joint model, ByT5-base and Ewe |
 | Hardware | 2x A100 80GB, single GPU per run (`CUDA_VISIBLE_DEVICES`) |
 | `torch` / `transformers` / `accelerate` | 2.10.0+cu128 / 5.0.0 / 1.13.0 |
 
 Wall-clock per seed varied by language with training-set size (Table 1): `bbj` averaged 15.7
-minutes per seed, `ibo` 30.9, `fon` 36.3, `wol` 36.8, and `yor` 56.3 (mean of 3 seeds each,
-`results/train_3seed.json`).
+minutes per seed, `ibo` 30.9, `fon` 36.3, `wol` 36.8, and `yor` 56.3 (mean of seeds 42 to 44,
+`results/train_3seed.json`). One joint run took 168 to 172 minutes, and one ByT5-base Yorùbá run
+77 minutes (`results/extra_runs_summary.json`).
 
 ### Appendix B: Full metric results
 
-Table 2 reports DER, CER, diacritic F1, and SVR. The remaining five of the nine metrics defined
-in Section 4.3 are transcribed below in the same mean $\pm$ std, 3-seed form, from
-`results/train_3seed.json`.
+Table 2 reports DER, CER, diacritic F1 and SVR. Table B1 reports the remaining metrics of
+Section 4.3 in the same form, as the mean and sample standard deviation over seeds 42 to 46.
+Diacritic recall equals $1 - \text{DER}$ by construction (Section 4.3) and is listed for
+completeness.
 
-| Language | WER | WDER | BLEU | ChrF | Diacritic precision |
-|---|---:|---:|---:|---:|---:|
-| Igbo (`ibo`) | 0.0553 $\pm$ 0.0009 | 0.0863 $\pm$ 0.0010 | 87.68 $\pm$ 0.21 | 94.88 $\pm$ 0.09 | 0.918 $\pm$ 0.003 |
-| Wolof (`wol`) | 0.0425 $\pm$ 0.0004 | 0.0931 $\pm$ 0.0024 | 93.20 $\pm$ 0.07 | 97.21 $\pm$ 0.03 | 0.921 $\pm$ 0.002 |
-| Yorùbá (`yor`) | 0.1402 $\pm$ 0.0014 | 0.1441 $\pm$ 0.0013 | 72.36 $\pm$ 0.21 | 86.23 $\pm$ 0.11 | 0.905 $\pm$ 0.001 |
-| Fon (`fon`) | 0.3135 $\pm$ 0.0038 | 0.3384 $\pm$ 0.0053 | 44.38 $\pm$ 0.44 | 70.19 $\pm$ 0.20 | 0.698 $\pm$ 0.002 |
-| Ghomálá' (`bbj`) | 0.6220 $\pm$ 0.0224 | 0.4202 $\pm$ 0.0020 | 32.29 $\pm$ 2.72 | 67.69 $\pm$ 1.43 | 0.586 $\pm$ 0.029 |
+**Table B1: Remaining metrics, per-language ByT5-small, five seeds. Generated by `scripts/make_paper_tables.py` (`paper_tables/appendix_b_all_metrics.md`).**
 
-Diacritic recall is omitted, being exactly $1 - \text{DER}$ (Section 4.3) and already given by
-Table 2's DER column.
+| Language | WER | WDER | BLEU | ChrF | Diacritic precision | Diacritic recall |
+|---|---:|---:|---:|---:|---:|---:|
+| Igbo (`ibo`) | 0.0551 $\pm$ 0.0008 | 0.0865 $\pm$ 0.0026 | 87.71 $\pm$ 0.19 | 94.90 $\pm$ 0.08 | 0.919 $\pm$ 0.003 | 0.940 $\pm$ 0.003 |
+| Wolof (`wol`) | 0.0427 $\pm$ 0.0005 | 0.0947 $\pm$ 0.0029 | 93.16 $\pm$ 0.08 | 97.20 $\pm$ 0.03 | 0.921 $\pm$ 0.003 | 0.913 $\pm$ 0.003 |
+| Yorùbá (`yor`) | 0.140 $\pm$ 0.001 | 0.145 $\pm$ 0.001 | 72.33 $\pm$ 0.18 | 86.19 $\pm$ 0.10 | 0.905 $\pm$ 0.001 | 0.905 $\pm$ 0.001 |
+| Fon (`fon`) | 0.314 $\pm$ 0.003 | 0.337 $\pm$ 0.004 | 44.42 $\pm$ 0.32 | 70.16 $\pm$ 0.15 | 0.699 $\pm$ 0.002 | 0.670 $\pm$ 0.003 |
+| Ghomálá' (`bbj`) | 0.616 $\pm$ 0.018 | 0.419 $\pm$ 0.005 | 33.03 $\pm$ 2.20 | 68.19 $\pm$ 1.23 | 0.595 $\pm$ 0.026 | 0.613 $\pm$ 0.008 |
 
 ### Appendix C: Zero-shot LLM prompt template
 
@@ -1120,3 +1210,47 @@ effect size only.
 |---|---:|---:|---:|
 | Without NFC normalization | 0.391 | 0.117 | — |
 | With NFC normalization | 0.386 | 0.115 | 0.618 |
+
+### Appendix E: Skeleton projection and the whitespace artifact
+
+Seeds 45 and 46 saved each model's raw output as well as its projected output, so the effect of
+skeleton projection (Section 3) can be read directly. Table E1 reports CER both ways, before and
+after collapsing all whitespace to one plain space. Projection lowered CER for Wolof, Yorùbá and
+Fon, where the raw output occasionally changed base letters. For Ghomálá', projection raised CER
+from 0.116 to 0.128, because the projected output keeps the input's plain spaces while 3,999
+reference spaces are no-break spaces (U+00A0). With whitespace collapsed, the two outputs score
+almost the same (0.0872 and 0.0879). DER, WDER and diacritic F1 skip whitespace and are
+unaffected (`results/projection_on_off.json`).
+
+**Table E1: CER with and without skeleton projection, means of seeds 45 and 46. Generated by `scripts/make_paper_tables.py` (`paper_tables/appendix_projection.md`).**
+
+| Language | CER, projected | CER, unprojected | CER projected, whitespace collapsed | CER unprojected, whitespace collapsed | U+00A0 in test references |
+|---|---:|---:|---:|---:|---:|
+| Igbo (`ibo`) | 0.0138 | 0.0138 | 0.0138 | 0.0138 | 0 |
+| Wolof (`wol`) | 0.0084 | 0.0239 | 0.0073 | 0.0233 | 233 |
+| Yorùbá (`yor`) | 0.0484 | 0.0524 | 0.0484 | 0.0525 | 0 |
+| Fon (`fon`) | 0.0847 | 0.107 | 0.0848 | 0.107 | 3 |
+| Ghomálá' (`bbj`) | 0.128 | 0.116 | 0.0872 | 0.0879 | 3,999 |
+
+Means of seeds 45 and 46.
+
+### Appendix F: Error analysis by word group
+
+Table F1 reports the word-level error analysis of Section 5.6 for all five languages
+(`results/error_analysis.json`, produced by `scripts/error_analysis.py`). A word is a whitespace
+token, so punctuation and capitals create separate forms. With punctuation stripped and text
+lower-cased, the unseen share of Ghomálá' words falls from 16.5% to 13.6%, and the ordering of
+the groups is unchanged. The most frequent spelling breaks ties by first appearance, which
+affects 3.4% of the Ghomálá' several-spelling words.
+
+**Table F1: Word groups by how the undiacritized form appeared in training, means of seeds 45 and 46. Generated by `scripts/make_paper_tables.py` (`paper_tables/appendix_error_analysis.md`).**
+
+| Language | Unseen: share / error rate | One spelling: share / error rate | Several spellings: share / error rate | Share of errors on several-spelling words | Several-spelling words needing a non-majority spelling | Correct when the reference is the most frequent / a less frequent spelling |
+|---|---:|---:|---:|---:|---:|---:|
+| Igbo (`ibo`) | 11% / 11.1% | 40% / 2.6% | 50% / 6.6% | 60% | 8% | 98.9% / 30.9% |
+| Wolof (`wol`) | 10% / 12.0% | 74% / 1.0% | 16% / 7.4% | 38% | 8% | 97.4% / 36.4% |
+| Yorùbá (`yor`) | 13% / 37.0% | 19% / 9.4% | 68% / 11.0% | 53% | 19% | 97.0% / 54.2% |
+| Fon (`fon`) | 13% / 36.7% | 15% / 20.8% | 72% / 32.6% | 75% | 36% | 93.1% / 20.9% |
+| Ghomálá' (`bbj`) | 17% / 51.5% | 13% / 26.7% | 71% / 35.1% | 67% | 34% | 88.2% / 20.4% |
+
+Means of seeds 45 and 46. Word = whitespace token (see scripts/error_analysis.py).
