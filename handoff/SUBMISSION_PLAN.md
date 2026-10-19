@@ -79,7 +79,7 @@ Steps 3-4; never retype them.
 Section 5 order, approved 2026-10-19:
 - 5.1 Per-language benchmark: **applied 2026-10-19**
 - 5.2 One model for all five languages (joint model and the ByT5-base check): **applied 2026-10-19**
-- 5.3 Comparison to baselines (with the joint column)
+- 5.3 Comparison to baselines (with the joint column): **applied 2026-10-19**
 - 5.4 Calibration
 - 5.5 Language extension (Ewe)
 - 5.6 Where the errors come from (#20)
