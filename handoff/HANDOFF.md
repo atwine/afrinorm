@@ -1942,3 +1942,21 @@ below for full detail.
   says LREC 2026, unverified), Ojo 2026 thesis not cited (unread), LRE formatting.
 - Release gap: the joint-training code (scripts/train_joint_server.py, TrainConfig.eval_group_sizes)
   lives on gpu-runs/gpu-approved, not on development. Merge it before the public release.
+
+## 43. 2026-10-19: whole paper rewritten for flow and plain language
+
+- User feedback: sentences hard to follow, ideas out of place (e.g. §3 pointing to §5.2), too
+  much jargon. Rewrote title to §9 top to bottom with the paper-writing-coach rules; every number
+  kept (checked against the previous draft and paper_tables/).
+- New structure: §3 has subsections in pipeline order (3.1 adding a language, 3.2 text
+  preparation, 3.3 model, 3.4 skeleton projection, 3.5 scoring). All methods moved to §4 (4.1
+  data, 4.2 training incl. Ewe epochs and decoding, 4.3 joint model, 4.4 metrics, 4.5 baselines and
+  calibration). §5 results only: 5.1 main, 5.2 joint, 5.3 ByT5-base, 5.4 baselines, 5.5
+  calibration, 5.6 new languages, 5.7 errors. §6 renamed "Diacritic complexity and difficulty".
+- Workflow diagram is now Figure 1 (file renamed figure1_workflow.*); config listing Figure 2.
+- Fixed: broken LaTeX control characters in the old Ewe paragraph; wrong claim that bbj has the
+  highest DSS (Fon does); abstract reworded from the user's comment (248 words).
+- Cut on purpose (user may restore): the §7 paragraph on defects found at full scale; the Igbo
+  BiLSTM single-run near-tie detail; the Bambara 14% no-break-space detail.
+- Front matter: author list, affiliations (ACE, IDI, Makerere SCS) and corresponding email added;
+  which author has which affiliation is still a placeholder.

@@ -86,7 +86,7 @@ def fig1_workflow() -> None:
             ax.add_patch(FancyArrowPatch((x + w + 0.005, 0.5), (x + 1 - 0.005, 0.5),
                                          arrowstyle="-|>", mutation_scale=9, linewidth=0.9,
                                          color=INK_2))
-    save(fig, "figure2_workflow")
+    save(fig, "figure1_workflow")
 
 
 def fig2_main(five: dict) -> None:
