@@ -19,7 +19,6 @@ import matplotlib as mpl
 
 mpl.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "paper_figures"
@@ -28,6 +27,11 @@ spec = importlib.util.spec_from_file_location("make_paper_tables", ROOT / "scrip
 mpt = importlib.util.module_from_spec(spec)
 sys.modules["make_paper_tables"] = mpt
 spec.loader.exec_module(mpt)
+
+dspec = importlib.util.spec_from_file_location("_paper_diagrams", ROOT / "scripts" / "_paper_diagrams.py")
+diagrams = importlib.util.module_from_spec(dspec)
+sys.modules["_paper_diagrams"] = diagrams
+dspec.loader.exec_module(diagrams)
 LANGS, NAMES, load = mpt.LANGS, mpt.NAMES, mpt.load
 
 # Categorical slots in fixed order (dataviz reference palette, light mode). Text stays in ink.
@@ -57,36 +61,7 @@ def save(fig, name: str) -> None:
 
 
 def fig1_workflow() -> None:
-    stages = [
-        ("Data", "AfriADR:\n5 languages\nMAFAND-MT:\nEwe, Bambara, Twi"),
-        ("Add a language", "one config file\n+ a data loader\n+ coverage audit"),
-        ("Fine-tune", "ByT5, per language\nor one joint model\nwith a <lang> tag"),
-        ("Restore", "greedy decoding\n+ skeleton\nprojection"),
-        ("Evaluate", "one harness\n9 metrics\n5 seeds"),
-        ("Release", "code, configs,\nresults, models\n(planned)"),
-    ]
-    fig, ax = plt.subplots(figsize=(7.2, 1.75))
-    ax.set_axis_off()
-    ax.set_xlim(0, 6)
-    ax.set_ylim(0, 1)
-    w, h = 0.9, 0.78
-    for i, (title, body) in enumerate(stages):
-        x = i + (1 - w) / 2
-        accent = BLUE if i in (2, 3) else MUTED
-        ax.add_patch(FancyBboxPatch((x, 0.11), w, h, boxstyle="round,pad=0,rounding_size=0.05",
-                                    linewidth=0.9, edgecolor=accent, facecolor="white"))
-        ax.add_patch(FancyBboxPatch((x, 0.11 + h - 0.2), w, 0.2,
-                                    boxstyle="round,pad=0,rounding_size=0.05",
-                                    linewidth=0, facecolor="#eef4fc" if i in (2, 3) else "#f2f1ee"))
-        ax.text(i + 0.5, 0.11 + h - 0.1, title, ha="center", va="center", fontsize=7.2,
-                fontweight="bold", color=INK)
-        ax.text(i + 0.5, 0.11 + (h - 0.2) / 2, body, ha="center", va="center", fontsize=5.9,
-                color=INK_2, linespacing=1.4)
-        if i < len(stages) - 1:
-            ax.add_patch(FancyArrowPatch((x + w + 0.005, 0.5), (x + 1 - 0.005, 0.5),
-                                         arrowstyle="-|>", mutation_scale=9, linewidth=0.9,
-                                         color=INK_2))
-    save(fig, "figure1_workflow")
+    save(diagrams.draw_workflow(), "figure1_workflow")
 
 
 def fig2_main(five: dict) -> None:
