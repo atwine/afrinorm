@@ -75,7 +75,16 @@ Steps 3-4; never retype them.
   - Appendix B (all metrics)
 - A test compares the tables in the draft with the script's output, so no number drifts.
 
-### Step 3. Results sections (about 3 h)
+### Step 3. Results sections (about 3 h). In progress
+Section 5 order, approved 2026-10-19:
+- 5.1 Per-language benchmark: **applied 2026-10-19**
+- 5.2 One model for all five languages (joint model and the ByT5-base check)
+- 5.3 Comparison to baselines (with the joint column)
+- 5.4 Calibration
+- 5.5 Language extension (Ewe)
+- 5.6 Where the errors come from (#20)
+
+Each subsection is shown to the user before it changes `PAPER_DRAFT.md`. Earlier notes:
 - §5.1 at five seeds (PENDING 1a, redone with 5 seeds), the bbj SD and the NBSP note.
 - §5.2: BiLSTM-CRF at three seeds (fon win, ibo no tie), the LLM-versus-specialist debate (Toyin,
   Ayoola, Gali, Coto-Solano), and a source for Yorùbá's web data or a cut.

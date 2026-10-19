@@ -6,7 +6,7 @@ applied. Resume from here once the runs are in.
 
 ## 1. Drafted and approved in principle, not applied
 
-### 1a. Section 5.1: replace the seed-variance half of the paragraph
+### 1a. Section 5.1: replace the seed-variance half of the paragraph (APPLIED 2026-10-19, at five seeds)
 
 Keep the first half of the paragraph (the ellipsis artifact behind the `wol`/`yor` skeleton
 violation rates) as it is, ending at "as expected of a data artifact." Replace everything from
