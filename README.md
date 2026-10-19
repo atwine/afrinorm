@@ -5,7 +5,7 @@
 <h1 align="center">AfriNorm</h1>
 
 <p align="center">
-  Diacritic restoration for African languages — one toolkit, add a language with a config file.
+  Diacritic restoration for African languages — one toolkit whose shared code every new language reuses unchanged.
 </p>
 
 <p align="center">
@@ -21,9 +21,9 @@
 
 Most African-language text online is typed without the diacritics that carry its meaning:
 `Sugbon sibesibe, Mama o gbagbo` instead of `Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́`. Every language
-that has tackled this so far has done it with a one-off model. AfriNorm is one reusable,
-config-driven package: a byte-level ByT5 model, a shared evaluation harness, and a language
-definition that is a YAML file plus an aligned corpus — not a new codebase.
+that has tackled this so far has done it with a one-off model. AfriNorm is one reusable
+package: a byte-level ByT5 model, a shared evaluation harness, and a short recipe per language
+(a YAML config, a data loader and a run script) — not a new codebase.
 
 > **Status: research code, pre-release.** Trained on six languages with committed, reproducible
 > results (below). There is **no published checkpoint yet** — to restore text today you train a
@@ -33,24 +33,31 @@ definition that is a YAML file plus an aligned corpus — not a new codebase.
 ## Results
 
 Diacritic error rate (DER, lower is better) on the [AfriADR](https://huggingface.co/datasets/masakhane/AfriADR)
-benchmark, mean ± std across 3 seeds, fine-tuned ByT5-small:
+benchmark, mean ± std across 5 seeds (42 to 46), fine-tuned ByT5-small. Every seed ranks the
+languages in the same order.
 
 | Language | DER | CER | Diacritic F1 | Train size |
 |---|---:|---:|---:|---:|
-| Igbo (`ibo`) | 0.060 ± 0.002 | 0.014 | 0.929 | 6,998 |
-| Wolof (`wol`) | 0.085 ± 0.003 | 0.008 | 0.918 | 3,360 |
-| Yorùbá (`yor`) | 0.094 ± 0.001 | 0.048 | 0.906 | 6,644 |
-| Fon (`fon`) | 0.330 ± 0.004 | 0.084 | 0.684 | 2,637 |
-| Ghomálá' (`bbj`) | 0.389 ± 0.003 | 0.132 | 0.598 | 2,232 |
+| Igbo (`ibo`) | 0.0602 ± 0.0030 | 0.0139 | 0.929 | 6,998 |
+| Wolof (`wol`) | 0.0866 ± 0.0029 | 0.0084 | 0.917 | 3,360 |
+| Yorùbá (`yor`) | 0.0946 ± 0.0014 | 0.0480 | 0.905 | 6,644 |
+| Fon (`fon`) | 0.330 ± 0.003 | 0.0845 | 0.684 | 2,637 |
+| Ghomálá' (`bbj`) | 0.387 ± 0.008 | 0.130 | 0.604 | 2,232 |
+
+One joint model for all five languages had a lower DER than the five separate models on every
+language (14 of 15 language-seed pairs, mean −5.1%, seeds 42 to 44). Its training code is still
+on the `gpu-runs` branch and will be merged before release. ByT5-base lowered Yorùbá DER from
+0.0946 to 0.0890 (three seeds) without changing the ranking.
 
 A sixth language, Ewe, extended from [MAFAND-MT](https://github.com/masakhane-io/lafand-mt)
-with no pipeline changes: DER 1.0 → 0.634 (single seed). Two more candidates, Bambara and Twi,
+with no changes to the shared code: DER 1.0 → 0.645 ± 0.075 (three seeds, 10 epochs). Two more
+candidates, Bambara and Twi,
 did not extend — their MAFAND-MT text carries almost no diacritic marks (none in the Bambara
 test set, one in the Twi test set), so there was nothing to learn or score; a real finding
 about data availability, not a bug.
 
-Every number above is a committed artifact: [`results/train_3seed.json`](results/train_3seed.json),
-[`results/train_ext_t14.json`](results/train_ext_t14.json),
+Every number above is a committed artifact: [`results/train_5seed.json`](results/train_5seed.json),
+[`results/extra_runs_summary.json`](results/extra_runs_summary.json),
 [`results/mafand_diacritic_coverage.json`](results/mafand_diacritic_coverage.json), with baselines and a
 published-number calibration check in [`results/`](results/README.md). Why the languages rank
 the way they do: [`COMPLEXITY_PROFILE.md`](COMPLEXITY_PROFILE.md).
@@ -78,6 +85,16 @@ For training on a GPU, install the CUDA build of `torch` for your driver first, 
 [`scripts/server_requirements_pin.txt`](scripts/server_requirements_pin.txt).
 
 Check it works: `pytest` (no GPU or network needed).
+
+To rebuild the paper's tables, figures and HTML reading copy from `results/`:
+
+```bash
+pip install -e ".[paper]"
+python scripts/make_paper_tables.py
+python scripts/make_paper_figures.py
+python scripts/index_paper_figures.py
+python scripts/render_paper_html.py
+```
 
 ## Quickstart
 
@@ -122,12 +139,15 @@ scores = evaluate_all(references, hypotheses)   # both: list[str], same order
 
 Read `der` alongside `skeleton_violation_rate`: when a hypothesis rewrites base letters, the
 harness cannot cleanly separate a diacritic error from a base-letter one and DER is inflated
-for that span. It's near zero for AfriNorm's own output and high for unconstrained models.
+for that span. For AfriNorm's own output it never exceeds the data's own floor (zero for three AfriADR
+languages, 1.8% for Wolof and 0.3% for Yorùbá, where some inputs already differ from their
+references); for unconstrained models it is high.
 Details in the module docstring of [`metrics.py`](src/afrinorm/eval/metrics.py).
 
 ## Add a language
 
-A language is a config file plus an aligned corpus. No new model code.
+A language needs a config file, a data loader and a run script. No new model code, and no
+change to the shared training, decoding or scoring code.
 
 1. Copy [`configs/languages/TEMPLATE.yaml`](configs/languages/TEMPLATE.yaml) to
    `configs/languages/<iso_code>.yaml` and fill in `language`, `iso_code`, `script`,
@@ -149,6 +169,13 @@ A language is a config file plus an aligned corpus. No new model code.
    If most targets carry no mark at all, there is nothing for a model to learn from that corpus.
 5. Validate: `load_language_config("configs/languages/<iso_code>.yaml")` raises a specific
    `LanguageConfigError` on anything malformed.
+6. Write a run script that loads your splits and calls the shared training code.
+   [`scripts/train_ext_server.py`](scripts/train_ext_server.py) does this for Ewe, Bambara and
+   Twi. The run scripts do not read the config files yet; that is planned.
+
+Sentences longer than 511 bytes are cut at that point in training and decoding, so check how many
+of yours are that long ([`scripts/afriadr_length_audit.py`](scripts/afriadr_length_audit.py) shows
+how).
 
 Want it in the project? [CONTRIBUTING.md](CONTRIBUTING.md), or open a
 [new-language issue](.github/ISSUE_TEMPLATE/new_language.md).
@@ -156,12 +183,14 @@ Want it in the project? [CONTRIBUTING.md](CONTRIBUTING.md), or open a
 ## Roadmap
 
 - [x] Evaluation harness, validated against real data ([`VALIDATION.md`](VALIDATION.md))
-- [x] ByT5 baseline on all 5 AfriADR languages, 3 seeds, CER-based checkpoint selection
+- [x] ByT5 baseline on all 5 AfriADR languages, 5 seeds, CER-based checkpoint selection
 - [x] Comparison baselines: BiLSTM-CRF, zero-shot Llama 3.3 70B, published-number calibration
-- [x] Language extension: Ewe done; Bambara/Twi blocked on data (see above)
+- [x] Language extension: Ewe done (three seeds); Bambara/Twi blocked on data (see above)
+- [x] Joint multilingual model (one model, all five AfriADR languages), three seeds; training
+  code to be merged from the `gpu-runs` branch
+- [x] Larger model check: ByT5-base on Yorùbá, three seeds
 - [ ] Journal paper — drafted ([`PAPER_DRAFT.md`](PAPER_DRAFT.md)), under revision
 - [ ] `pip install afrinorm`, HuggingFace checkpoints and model cards
-- [ ] Joint multilingual model (one model, all languages) — the strongest test of the thesis
 
 ## Documentation
 
@@ -171,6 +200,7 @@ Want it in the project? [CONTRIBUTING.md](CONTRIBUTING.md), or open a
 | A 10-minute overview to show colleagues | [`docs/PRESENTATION.md`](docs/PRESENTATION.md) |
 | How the numbers were produced and what went wrong along the way | [`PHASE1_TRAINING_RESULTS.md`](PHASE1_TRAINING_RESULTS.md) |
 | Which JSON backs which claim | [`results/README.md`](results/README.md) |
+| The paper's figures: where each sits, what draws it, what it reads | [`paper_figures/README.md`](paper_figures/README.md) |
 | Working on the code: layout, tests, GPU runs, branching | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) |
 | What changed, in order | [`CHANGELOG.md`](CHANGELOG.md) |
 

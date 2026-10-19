@@ -82,8 +82,8 @@ Kaggle is still the fallback if server access lapses. Notes that cost real time 
 ## Comparison baselines
 
 - **BiLSTM-CRF** (`src/afrinorm/baselines/bilstm_crf.py`): CPU-trainable, ~60-70 min per
-  language. Currently single-seed for `ibo`/`yor` only — extending to 3 seeds and all 5
-  languages is open (P1.6 in `handoff/PAPER_REVISION_PLAN.md`).
+  language. Run with seeds 42 to 44 on all five AfriADR languages
+  (`scripts/train_bilstm_crf_local.py`, `results/bilstm_crf_baseline_3seed.json`).
 - **Zero-shot LLM** (`scripts/zeroshot_llm/zeroshot_llm.py`): any OpenAI-compatible endpoint
   via `--base-url`; `OPENROUTER_API_KEY` for OpenRouter; `--dry-run` estimates cost with no key.
   Per-sentence checkpointing so an interrupted run resumes without re-paying. The reported

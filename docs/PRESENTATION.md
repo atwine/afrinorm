@@ -61,7 +61,8 @@ One system, not one model per language:
 
 - Reads text **one byte at a time**, not from a fixed word-list — no per-language vocabulary
   needed.
-- Adding a new language = a config file + example sentences, not a new model built from zero.
+- Adding a new language = a config file, a data loader and a run script, not a new model built
+  from zero. The shared training and scoring code stays unchanged.
 - Same architecture the strongest recent single-language papers in this space converged on
   independently — we didn't invent the underlying method, we packaged it as reusable
   infrastructure. (Full literature grounding: `docs/design.html` Section 2.)
@@ -70,7 +71,7 @@ One system, not one model per language:
 
 ## Slide 6 — We didn't just claim it works
 
-**1. Automated checks** — 64 hand-verified unit tests confirming the scoring math itself
+**1. Automated checks** — hand-verified unit tests confirming the scoring math itself
 is correct, independent of any model.
 
 **2. Full-dataset training on real GPU hardware, all 5 languages** — not a demo, the actual
@@ -86,24 +87,26 @@ See [`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md) for the full w
 
 ## Slide 7 — Real results, all 5 languages, final numbers
 
-| Language | Training examples | Diacritic error rate |
+| Language | Training examples | Diacritic error rate (mean of 5 seeds) |
 |---|---|---|
-| **Igbo** | 6,998 | **0.06** — best result, ~94% accurate |
-| Yorùbá | 6,644 | 0.10 |
-| Wolof | 3,360 | 0.15 |
-| Fon | 2,637 | 0.33 |
-| Ghomálá' | 2,232 | 0.39 |
+| **Igbo** | 6,998 | **0.060** — best result, ~94% of marked letters right |
+| Wolof | 3,360 | 0.087 |
+| Yorùbá | 6,644 | 0.095 |
+| Fon | 2,637 | 0.330 |
+| Ghomálá' | 2,232 | 0.387 |
 
-**Igbo restores diacritics with about 94% accuracy.** The full ranking, best to worst:
-Igbo, Yorùbá, Wolof, Fon, Ghomálá'.
+**Igbo restores about 94 of every 100 marked letters correctly.** The full ranking, best to
+worst, is the same in all five seeds: Igbo, Wolof, Yorùbá, Fon, Ghomálá'. One joint model for
+all five languages lowered the error rate on every language (5.1% on average, three seeds).
 
 **We didn't just report these numbers — we explained them.** Using a published framework for
 measuring how "hard" a language's diacritic system structurally is (Cohen & Pinter, 2026), two
 findings line up with what actually happened: Igbo's diacritic marks are the most predictable
 of the five (once you know a mark occurs, which one it is is almost never in doubt) — a
-plausible reason it's the strongest result. Ghomálá' has the most distinct diacritic-marked
-letter forms of any of the five languages *and* the smallest training set — "more to learn,
-from less data" is a real, evidence-backed explanation, not a guess. Full breakdown:
+plausible reason it's the strongest result. Fon and Ghomálá' have the most distinct
+diacritic-marked letter forms *and* the two smallest training sets, and the error analysis finds
+the model failing exactly where a word has several tone spellings. "More to learn, from less
+data" fits the evidence; with five languages the correlation is not statistically significant. Full breakdown:
 [`COMPLEXITY_PROFILE.md`](../COMPLEXITY_PROFILE.md).
 
 ---
@@ -114,11 +117,14 @@ from less data" is a real, evidence-backed explanation, not a guess. Full breakd
 Yes, and we can say exactly how well, per language, right now — not a vague "mostly."
 
 **"Why not just use an LLM for this?"**
-Published evidence is mixed: [Ayoola et al. (2026)](https://www.mdpi.com/2076-3417/16/12/6195)
+Published evidence is mixed: [Ayoola and Olukanmi (2026)](https://www.mdpi.com/2076-3417/16/12/6195)
 found a specialized model narrowly ahead of GPT-5.2 and Gemini 3.1 Pro on YAD, while
 [Toyin, Magdy, and Aldarmaki (2026; LREC; preprint 2025)](https://aclanthology.org/2026.lrec-1.40/)
 found many off-the-shelf LLMs outperform specialized models on its Yorùbá MultiDiac evaluation.
-So it is genuinely unsettled; AfriNorm's planned zero-shot-LLM baseline ([GitHub issue #5](https://github.com/atwine/afrinorm/issues/5), not yet run) will test it on this benchmark.
+On AfriADR, a zero-shot Llama 3.3 70B (4-bit, one prompt, no examples) had a far higher error
+rate than AfriNorm on all five languages. It also changed letters in 57% to 83% of sentences,
+which inflates its scores, so its gap on the marks alone is not measured. Few-shot prompts or a
+full-precision model might narrow it.
 
 **"Isn't this already solved somewhere?"**
 The core technique is published and known. What's missing — and what we built — is the

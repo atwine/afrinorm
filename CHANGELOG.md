@@ -514,3 +514,51 @@ merges into `development` locally (no GitHub round-trip needed for that part).
   duplication rationale, baselines, branching, and a one-paragraph project history.
 - `CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/new_language.md` anchors updated
   (`#plugging-in` → `#add-a-language`).
+
+### Added (security scanners, 2026-10-15)
+
+- gitleaks pre-commit hook (`.pre-commit-config.yaml`) and a CI workflow
+  (`.github/workflows/security-scans.yml`).
+
+### Added (final experiments, 2026-10-15 to 2026-10-18)
+
+- Local CPU runners for the BiLSTM-CRF baseline (seeds 42 to 44, all five AfriADR languages) and
+  the published-number calibration rerun (`results/bilstm_crf_baseline_3seed.json`,
+  `results/reproduce_ayoola_yad*.json`).
+- GPU server runs of seeds 45 and 46 for all five languages, aggregated with seeds 42 to 44 into
+  `results/train_5seed.json` (`scripts/aggregate_seeds.py`). Every seed ranks the languages the
+  same way: Igbo, Wolof, Yorùbá, Fon, Ghomálá'.
+- Scoring with and without skeleton projection (`results/projection_on_off.json`) and a word-
+  and mark-level error analysis (`results/error_analysis.json`).
+- Ewe at 10 epochs over seeds 42 to 44 (DER 0.645 ± 0.075), ByT5-base on Yorùbá (DER 0.0890
+  against 0.0946 for ByT5-small) and one joint model for all five languages (lower DER in 14 of
+  15 language-seed pairs), summarised in `results/extra_runs_summary.json`. The joint training
+  code is on the `gpu-runs` branch and still has to be merged.
+
+### Added (paper tooling and data audits, 2026-10-19)
+
+- New install extra `pip install -e ".[paper]"` (matplotlib) for the paper's figures.
+- `scripts/make_paper_figures.py` and `scripts/_paper_diagrams.py` draw Figures 1 to 7 from
+  `results/` into `paper_figures/` (vector PDF and 300 dpi PNG). `scripts/index_paper_figures.py`
+  writes `paper_figures/README.md`, which lists each figure's section, drawing function, inputs,
+  sizes and smallest text, with the journal's artwork rules; `tests/test_paper_figures_index.py`
+  fails when it is stale.
+- `scripts/render_paper_html.py` builds an HTML reading copy of `PAPER_DRAFT.md` with the
+  paragraphs changed since a given date highlighted.
+- Data audits: `scripts/afriadr_diacritic_coverage.py` (94.9% to 99.8% of AfriADR training
+  sentences carry a mark, not all of them), `scripts/afriadr_length_audit.py` (test references
+  longer than the 511-byte limit: 32 Fon, 18 Yorùbá, 11 Wolof) and `scripts/length_cut_effect.py`
+  (that cut raises DER by at most 0.016 for Wolof and less elsewhere).
+
+### Changed (paper and README, 2026-10-19)
+
+- `PAPER_DRAFT.md` rewritten in plain language and checked claim by claim against `results/` and
+  the code; references audited against Crossref and six method references added. Corrections:
+  adding a language takes a config file, a data loader and a run script, and the run scripts do
+  not yet read the configs; the joint model's language tag cuts two Fon sentences, not four; DER
+  counts marked letters, not marks; the language model's diacritic precision shares DER's
+  alignment limitation, so its gap on the marks alone is unmeasured; complexity density is marks
+  per letter.
+- `README.md`: results updated to five seeds; the joint model, ByT5-base and three-seed Ewe
+  added; the claim that a language is "a config file" corrected; the paper tooling and the
+  511-byte limit documented.

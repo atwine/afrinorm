@@ -9,7 +9,8 @@ Useful issues are specific. A few shapes that are especially welcome:
 
 - **A new language.** Say which language, which script, and where the aligned corpus (text ↔
   correctly diacritized target) would come from. See [Add a language](README.md#add-a-language) in
-  the README for what "adding a language" actually involves — it's a config file, not new code.
+  the README for what "adding a language" actually involves — a config file, a data loader and
+  a run script, not new model code.
 - **A metric or eval-harness bug.** Include the exact input that produces the wrong output. If
   you're not sure it's wrong, say what you expected and why.
 - **A data-quality finding.** If you spot an encoding inconsistency or annotation error in
