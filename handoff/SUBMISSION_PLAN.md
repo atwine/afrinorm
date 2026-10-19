@@ -62,7 +62,11 @@ Effort is rough focused time. The order puts each decision before the work that 
 - Gorman & Pinter (2025), "Don't Touch My Diacritics": the normalisation angle.
 - Optional: Ojo (2026), "Evaluation Mirage"; the ÌròyìnSpeech corpus (Túbọ̀sún et al.).
 
-### Step 2. Tables from results, never typed by hand (about 1.5 h)
+### Step 2. Tables from results, never typed by hand: DONE 2026-10-19
+`scripts/make_paper_tables.py` writes 11 tables to `paper_tables/`. The drift test in
+`tests/test_paper_tables.py` fails if a committed table no longer matches `results/`.
+Rounding is half up (0.3485 → 0.349), as in the sources. Copy tables from `paper_tables/` in
+Steps 3-4; never retype them.
 - One script, `scripts/make_paper_tables.py`, writes every table as Markdown from `results/`:
   - Table 2 (5 seeds)
   - Table 3 (BiLSTM-CRF 3-seed, zero-shot LLM, ByT5)
