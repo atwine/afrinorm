@@ -17,6 +17,7 @@ import datetime as dt
 import html
 import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 from markdown_it import MarkdownIt
@@ -70,10 +71,22 @@ def math(text: str) -> str:
     return re.sub(r"\$([^$\n]+)\$", convert, text)
 
 
+ACCENTS = {"`": "\u0300", "'": "\u0301", "^": "\u0302", '"': "\u0308", "~": "\u0303",
+           "=": "\u0304", "v": "\u030c", "c": "\u0327", ".": "\u0307"}
+
+
+def latex_text(value: str) -> str:
+    r"""Turn BibTeX accents ({\'a}, {\=a}, {\v c}) into Unicode and drop protective braces."""
+    def accent(match: re.Match) -> str:
+        return unicodedata.normalize("NFC", match.group(2) + ACCENTS[match.group(1)])
+    value = re.sub(r"\\([`'^\"~=.]|[vc](?=\s|\{))\s*\{?([A-Za-z])\}?", accent, value)
+    return value.replace("{", "").replace("}", "")
+
+
 def bib_entries(code: str) -> list[dict]:
     entries = []
     for match in re.finditer(r"@(\w+)\{([^,]+),(.*?)\n\}", code, flags=re.DOTALL):
-        fields = {name.lower(): " ".join(value.split())
+        fields = {name.lower(): latex_text(" ".join(value.split()))
                   for name, value in re.findall(r"(\w+)\s*=\s*\{(.*?)\},?\s*$", match.group(3), flags=re.MULTILINE)}
         entries.append(fields | {"_key": match.group(2).strip()})
     return entries
@@ -152,8 +165,8 @@ def build(since: str) -> str:
             entry = {"level": level, "label": label, "anchor": anchor, "changed": 0}
             toc.append(entry)
             section = entry
-            changed = changed and False  # a renamed heading is shown by its section's count
-        if changed and not heading:
+            changed = False  # a renamed heading is shown by its section's count
+        if changed:
             changed_total += 1
             if section:
                 section["changed"] += 1
@@ -170,7 +183,8 @@ def build(since: str) -> str:
                            version=version, base=base_commit or "none", changed=changed_total)
 
 
-TEMPLATE = """<title>AfriNorm Paper Draft</title>
+TEMPLATE = """<meta charset="utf-8">
+<title>AfriNorm Paper Draft</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

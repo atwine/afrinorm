@@ -23,6 +23,9 @@ def test_committed_index_matches_the_paper_and_the_figures():
 
 
 def test_every_figure_in_the_paper_has_its_files():
-    for n, place in idx.figure_places().items():
+    places = idx.figure_places()
+    assert places, "no figures found in PAPER_DRAFT.md; did the caption format change?"
+    assert sorted(places) == list(range(1, len(places) + 1)), "figure numbers are not consecutive"
+    for n, place in places.items():
         for ext in ("pdf", "png"):
             assert (ROOT / "paper_figures" / f"{place['stem']}.{ext}").exists(), f"Figure {n}: no .{ext}"

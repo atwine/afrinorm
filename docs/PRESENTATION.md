@@ -17,7 +17,8 @@ Someone types on a normal keyboard:
 AfriNorm turns it into the correct, fully-marked Yorùbá:
 > `Ṣùgbọ́n ó dáadáa`
 
-Works today for five languages: **Yorùbá, Igbo, Wolof, Fon, Ghomálá'**.
+Works today for six languages: **Yorùbá, Igbo, Wolof, Fon, Ghomálá'** on the AfriADR
+benchmark, plus **Ewe**, added without changing the shared code.
 
 ---
 
@@ -80,7 +81,7 @@ Phase 1 deliverable.
 **3. We found a bug that was quietly wrecking almost every result, and proved it.** A
 decoding setting meant to stop a broken model from looping was instead forbidding the model
 from producing correct output for the vast majority of real sentences — confirmed directly by
-removing it and re-measuring: error rates dropped 55-84% across the board once it was gone.
+removing it and re-measuring: error rates dropped 55-82% in the three languages rescored once it was gone.
 See [`PHASE1_TRAINING_RESULTS.md`](../PHASE1_TRAINING_RESULTS.md) for the full writeup.
 
 ---
@@ -133,9 +134,9 @@ underlying idea.
 
 **"What's next?"**
 We already explained why Igbo and Ghomálá' landed where they did (previous slide). Next:
-train comparison baselines so these numbers aren't just standing alone, extend to more
-languages, and package and publish (arXiv preprint + AfricaNLP workshop submission — see
-`docs/design.html` Section 6-7).
+submit the journal paper (Language Resources and Evaluation), release the code and the
+trained models, and extend to more languages once well-marked text with a clear licence is
+available.
 
 ---
 

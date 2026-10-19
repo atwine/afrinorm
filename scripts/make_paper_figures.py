@@ -1,7 +1,8 @@
 """Draw the paper's figures from results/.
 
-Every number comes from the same result files as scripts/make_paper_tables.py, through its
-loaders, so a figure and its table cannot disagree. Writes a PNG (300 dpi, for the HTML reading
+Every number comes from the same result files as scripts/make_paper_tables.py, read through
+its loaders. Some figures compute their own means from those files, so a figure is not
+checked against its table by any test. Writes a PNG (300 dpi, for the HTML reading
 copy) and a PDF (vector, for the journal) per figure into paper_figures/.
 
 Usage: python scripts/make_paper_figures.py

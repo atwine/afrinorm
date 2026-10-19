@@ -326,7 +326,7 @@ def draw_config(configs_dir, code="bbj"):
              ((2,), "Script", "Latin letters with extensions"),
              ((3,), "Diacritic inventory", f"the {len(c.diacritic_inventory)} marks shown below"),
              ((4,), "Source corpus", "afriadr here; mafand_mt for Ewe, Bambara and Twi"),
-             ((5,), "Skeleton projection", "letters are locked during restoration (Section 3.4)"),
+             ((5,), "Skeleton projection", "declared here; projection always runs (Section 3.4)"),
              ((6,), "Metrics to report", ", ".join(c.eval_metrics))]
     cx0 = 35.0
     for idx, title, body in notes:

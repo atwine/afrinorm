@@ -12,7 +12,7 @@ For how to file an issue or open a PR, see [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 | Path | What it is |
 |---|---|
-| `src/afrinorm/data/` | Data loaders. Every loader exposes `load_split(lang, split)` and returns aligned (undiacritized, diacritized) pairs. `afriadr.py` (the 5 benchmark languages), `mafand_mt.py` (Ewe/Bambara/Twi, strips diacritics itself), `yad.py` (Yorùbá calibration set), `config.py` (YAML loader/validator). |
+| `src/afrinorm/data/` | Data loaders. The AfriADR and MAFAND-MT loaders expose `load_split(lang, split)` (the YAD loader is `load_split(split, diacritic_condition)`) and return aligned (undiacritized, diacritized) pairs. `afriadr.py` (the 5 benchmark languages), `mafand_mt.py` (Ewe/Bambara/Twi, strips diacritics itself), `yad.py` (Yorùbá calibration set), `config.py` (YAML loader/validator). |
 | `src/afrinorm/models/byt5.py` | ByT5 fine-tuning (`TrainConfig`, `train_byt5`), inference (`generate_predictions`), skeleton-preserving projection (`project_to_skeleton`), CER/DER-based checkpoint selection (`build_compute_metrics`). |
 | `src/afrinorm/eval/metrics.py` | The evaluation harness: CER, WER, DER, WDER, BLEU, ChrF, diacritic precision/recall/F1, plus the `skeleton_violation_rate` diagnostic. Standalone and importable. |
 | `src/afrinorm/eval/complexity.py` | Cohen & Pinter diacritic-complexity metrics (RS, DTS, DSS, density). |
@@ -107,8 +107,10 @@ languages on Kaggle; the results were being capped by `no_repeat_ngram_size=3` a
 byte level, found by an independent project audit (`docs/proposed-updates.html`) and confirmed
 by rescoring (`PHASE1_TRAINING_RESULTS.md`). Phase 1.5 added skeleton-preserving projection,
 NFC normalisation at the data layer, diacritic precision/recall/F1, three comparison
-baselines, and finally 3-seed reruns with CER-based checkpoint selection on the GPU server —
-the current headline numbers. Phase 2 extended the data pipeline to Ewe/Bambara/Twi from
+baselines, and 3-seed reruns with CER-based checkpoint selection on the GPU server. In
+October 2026 seeds 45 and 46 completed the current five-seed headline numbers
+(`results/train_5seed.json`), alongside the joint model, ByT5-base and three Ewe seeds
+(`results/extra_runs_summary.json`). Phase 2 extended the data pipeline to Ewe/Bambara/Twi from
 MAFAND-MT; Ewe trained, Bambara/Twi turned out to carry almost no diacritic marks in that
 corpus (none in the Bambara test split, one in the Twi test split; see
 `results/mafand_diacritic_coverage.json`).

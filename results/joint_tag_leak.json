@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "script": "scripts/joint_tag_leak_check.py",
+    "source": "results/gpu/001[0-2]-joint-seed4*/predictions",
+    "checked_fields": [
+      "hypothesis",
+      "hypothesis_unprojected"
+    ]
+  },
+  "per_run": {
+    "0010-joint-seed42": {
+      "n_outputs": 7567,
+      "n_with_tag": 0
+    },
+    "0011-joint-seed43": {
+      "n_outputs": 7567,
+      "n_with_tag": 0
+    },
+    "0012-joint-seed44": {
+      "n_outputs": 7567,
+      "n_with_tag": 0
+    }
+  },
+  "n_outputs": 22701,
+  "n_with_tag": 0
+}

@@ -2053,3 +2053,37 @@ the abstract and conclusion say the LLM "made more errors on all five languages"
 tighten); run-in bold labels still used in 5.6 ("Ewe.", "Bambara and Twi.") and possibly
 elsewhere, so ask whether to keep them; Discussion length grew by about 400 words; front-matter
 affiliation mapping still missing; nothing pushed since fb6d07c.
+
+## 48. 2026-10-19: docs brought up to date; code and security review before the push
+
+- Docs: README (five-seed results, joint model, ByT5-base, three Ewe seeds, the corrected
+  "adding a language" recipe, paper tooling, 511-byte limit), CHANGELOG (catch-up since
+  2026-09-15), docs/PRESENTATION.md (old ranking, Fon not Ghomálá' has most forms, LLM baseline
+  done, 55-82% not 55-84%, next steps), docs/DEVELOPMENT.md (YAD loader signature, five-seed
+  history), CONTRIBUTING.md. Still stale and left alone: docs/design.html (the original plan)
+  and COMPLEXITY_PROFILE.md (three-seed DERs); both need a pass before any public release.
+- Security review of origin/development..HEAD: gitleaks over 25 commits found nothing; no
+  server names, accounts, local paths or IPs in added lines; only personal data is the author
+  list and corresponding email. /security-review could not run (session folder is not a git
+  repo), so the same checks were run by hand.
+- Code review (two-axis skill). Fixed: Popović bib entry malformed; HTML copy showed raw BibTeX
+  accents (render_paper_html.latex_text); markdown-it-py added to the [paper] extra; charset
+  meta in the HTML template (no doctype on purpose: the artifact host adds it); dead code in the
+  renderer; a vacuous test; an unsafe font-size regex and empty min() in the figure index; a
+  zero-division guard; path bootstrap in afriadr_length_audit.py; Figure 2 no longer says the
+  config "locks" letters (no code reads skeleton_preserving); "nearly all wrong marks were tone
+  marks" scoped to Fon and Ghomálá' (in error_analysis.json the share is 0.7% ibo, 49% wol, 75%
+  yor); Figure 6 caption "proportional to". The 22,701 tag-leak count now has a script and JSON
+  (scripts/joint_tag_leak_check.py, results/joint_tag_leak.json).
+- Correction to entry 47: "leaving the long sentences out" was not a valid upper bound (it
+  changes DER's denominator). scripts/length_cut_effect.py now reports the assumption-free bound
+  (marked letters beyond the cut: wol 1.6%, fon 1.5%, yor 0.5% of marked letters, so the ranking
+  cannot change) and DER scored before the cut (wol 0.089 -> 0.074, yor 0.096 -> 0.092, fon
+  0.330 -> 0.322). Section 7.1 and results/README.md updated.
+- Reported, not changed (judgement calls): duplicated language-colour and name tables across
+  scripts, unused helpers in _paper_diagrams.py, 54 new lines over 100 characters (ruff does not
+  enforce E501; the repo already has about 90), Figure 1 close-up shows a config and loader but
+  no run script, the 5.6 run-in labels, "8.7 epochs" uses the rounded 63%, the abstract and
+  conclusion LLM sentence, joint code still only on gpu-runs.
+- Nothing pushed. Waiting for the author's yes to push development to the private
+  atwine/afrinorm.

@@ -33,14 +33,14 @@ def main() -> None:
             targets = [ex.target for ex in load_split(lang, split)]
             marked = sum(has_mark(t) for t in targets)
             summary[lang][split] = {"n_sentences": len(targets), "n_with_marks": marked,
-                                    "fraction_sentences_with_marks": marked / len(targets)}
+                                    "fraction_sentences_with_marks": marked / len(targets) if targets else 0.0}
     out = {"_meta": {"script": "scripts/afriadr_diacritic_coverage.py",
                      "definition": "A sentence is marked when its reference contains at least one "
                                    "combining mark after NFD decomposition, as DER counts marks.",
                      "source": "masakhane/AfriADR via afrinorm.data.afriadr.load_split"},
            "summary": summary}
     path = ROOT / "results" / "afriadr_diacritic_coverage.json"
-    path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     for lang, splits in summary.items():
         print(lang, {s: f"{v['fraction_sentences_with_marks']:.4f}" for s, v in splits.items()})
 

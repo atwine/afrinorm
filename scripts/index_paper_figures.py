@@ -131,10 +131,10 @@ def pdf_facts(path: Path) -> tuple[float, float, float]:
     sizes = []
     for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw, re.DOTALL):
         try:
-            sizes += [float(s) for s in re.findall(rb"([\d.]+) Tf", zlib.decompress(m.group(1)))]
+            sizes += [float(s) for s in re.findall(rb"(\d+(?:\.\d+)?) Tf", zlib.decompress(m.group(1)))]
         except zlib.error:
             continue
-    return float(box.group(1)) / 72 * 25.4, float(box.group(2)) / 72 * 25.4, min(sizes)
+    return float(box.group(1)) / 72 * 25.4, float(box.group(2)) / 72 * 25.4, min(sizes, default=0.0)
 
 
 def png_facts(path: Path) -> tuple[int, int, int]:

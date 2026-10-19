@@ -14,12 +14,15 @@ Usage: python scripts/afriadr_length_audit.py   (writes results/afriadr_length_a
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
 
 from afrinorm.data.afriadr import load_split
 from afrinorm.eval.metrics import compute_skeleton_violation_rate
 
-ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results" / "afriadr_length_audit.json"
 LANGS = ("ibo", "yor", "wol", "fon", "bbj")
 SPLITS = ("train", "validation", "test")
