@@ -25,19 +25,19 @@ models, evaluation protocol, error analysis, AfriADR
 Many African languages use tone marks and other diacritics to tell apart words that would otherwise
 be spelled the same. Much digital text drops these marks, and the intended meaning is lost for
 readers and language technologies. Neural systems that restore these marks have each been built for
-one language and scored in their own way. What is missing is one reusable system that adds a
-language without new code and scores every language the same way. We present AfriNorm, an open
-system built on the byte-level model ByT5-small, in which a new language needs only a configuration
-file and a data loader. We evaluated AfriNorm on the five languages of the AfriADR benchmark, with
-five training runs per language and two baselines. The diacritic error rate ranged from 0.0602 for
-Igbo to 0.387 for Ghomálá', and every run ranked the languages in the same order. One joint model
-for all five languages lowered the error rate for every language, by 5.1% on average, at no extra
-training cost. A large language model, prompted without examples, made more errors on all five
+one language and scored in their own way. What is missing is one reusable system that adds languages
+without rewriting its shared code and scores every language the same way. We present AfriNorm, an
+open system built on the byte-level model ByT5-small, whose shared training and scoring code new
+languages reuse unchanged. We evaluated AfriNorm on the five languages of the AfriADR benchmark,
+with five training runs per language and two baselines. The diacritic error rate ranged from 0.0602
+for Igbo to 0.387 for Ghomálá', and every run ranked the languages in the same order. One joint
+model for all five languages lowered the error rate for every language, by 5.1% on average, at no
+extra training cost. A large language model, prompted without examples, made more errors on all five
 languages. In Fon and Ghomálá', most errors fell on words whose tone marks vary across the training
-data. Ewe was added without code changes and averaged an error rate of 0.645, but the Bambara and
-Twi texts carried too few diacritics to evaluate. All test inputs were made by removing diacritics
-automatically, so naturally written text remains untested. The code and trained models will be
-released.
+data. Ewe was added without changing the shared code and averaged an error rate of 0.645, but the
+Bambara and Twi texts carried too few diacritics to evaluate. All test inputs were made by removing
+diacritics automatically, so naturally written text remains untested. The code and trained models
+will be released.
 
 ---
 
@@ -64,17 +64,18 @@ Neural restoration for African languages has, however, been built one language a
 alone has four separately published systems (Orife, 2018; Ogheneruemu et al., 2023; Olawole et
 al., 2024; Gali and Muhammad, 2026). Each is evaluated on its own test set with its own metric
 definitions, so their scores cannot be compared directly. What is missing for African languages
-is one reusable system that can take a new language without new code and score every language
-the same way.
+is one reusable system that can take new languages without rewriting its shared code and score
+every language the same way.
 
 This paper presents AfriNorm, a system built to fill that gap. AfriNorm fine-tunes the byte-level
-model ByT5-small to restore diacritics. A new language needs only a configuration file and a data
-loader. The same code trains either one model per language or one model for several languages,
+model ByT5-small to restore diacritics. New languages reuse its shared training and scoring code
+unchanged. Each needs only a configuration file, a data loader for its corpus and a run script.
+The same code trains either one model per language or one model for several languages,
 and it scores every language with the same evaluation code.
 
 The paper makes three contributions. The first is the system itself, together with trained
 models that are to be released (Section 9.1). We added three languages from a second corpus
-without changing the training or evaluation code, and one joint model reached a lower error rate on
+without changing the shared training or evaluation code, and one joint model reached a lower error rate on
 all five AfriADR languages than five separate models. The second is an evaluation under one protocol. Every
 AfriADR language was trained five times and scored on nine metrics, and the system was compared
 with a character tagger and a large language model under the same scoring code. The third is an
@@ -147,8 +148,8 @@ five AfriADR languages.
 **The gap.** These strands leave one combination unaddressed. The early tools covered many
 African languages but predate neural models. The neural systems each target one language. The
 language-independent neural tools were not tested on African languages. To our knowledge, no
-existing system lets a new African language be added to a neural restoration model through
-configuration alone and scores every language under one protocol. AfriNorm provides that
+existing system lets new African languages reuse one neural restoration code base unchanged and
+scores every language under one protocol. AfriNorm provides that
 combination, although none of its parts is new on its own.
 
 ---
@@ -161,13 +162,15 @@ to 5 are shared code that every language uses unchanged, and step 6 is the relea
 describes steps 1 to 5 in turn.
 
 ![Figure 1](paper_figures/figure1_workflow.png)
-**Figure 1: How AfriNorm works. Step 1 is the only one written for each language: a configuration file and a data loader. Steps 2 to 5 are shared code. The close-ups show each step on real files and data: the Ghomálá' configuration, the Unicode form of ọ́, a sentence as bytes, the two ways to train, the letter-by-letter skeleton projection of a Yorùbá word, and the reported metrics. Model weights are not yet public (Section 9.1). Generated by `scripts/make_paper_figures.py` (`paper_figures/figure1_workflow.pdf`).**
+**Figure 1: How AfriNorm works. Step 1 is the only one written for each language or corpus: a configuration file, a data loader and a run script. Steps 2 to 5 are shared code that every language reuses unchanged. The close-ups show each step on real files and data: the Ghomálá' configuration, the Unicode form of ọ́, a sentence as bytes, the two ways to train, the letter-by-letter skeleton projection of a Yorùbá word, and the reported metrics. Model weights are not yet public (Section 9.1). Generated by `scripts/make_paper_figures.py` (`paper_figures/figure1_workflow.pdf`).**
 
 ### 3.1 Adding a language
 
-A language is added with a short configuration file instead of new code. Figure 2 reproduces the file
-for Ghomálá' (`bbj`). It names the language, lists the diacritic marks it uses, names the source
-corpus and lists the metrics to report.
+Each language is described in a short configuration file. Figure 2 reproduces the file for
+Ghomálá' (`bbj`). It names the language, lists the diacritic marks it uses, names the source
+corpus and lists the metrics to report. The files are checked for errors when they are loaded.
+In this version, the run scripts do not yet read them to choose a loader or settings; each run
+script selects its loader directly (Section 7.2).
 
 ```yaml
 language: ghomala
@@ -183,13 +186,14 @@ eval_metrics: [cer, wer, der, wder, bleu, chrf]
 
 Each language also needs a data loader. A loader reads one corpus and returns pairs of sentences:
 the text without diacritics as input, and the original text as the target. Every loader has the
-same form, `load_split(language, split)`. Because of this, the training and evaluation code
+same form, `load_split(language, split)`. Because of this, the shared training and evaluation code
 never needs to know which language or corpus it is working with.
 
 AfriADR already provides such pairs. A second corpus, MAFAND-MT, provides only the original text.
-Its loader therefore removes the diacritics first, using the same rules as the scoring code. This
-second loader and three configuration files were the only new code needed to add Ewe, Bambara
-and Twi (Section 5.6).
+Its loader therefore removes the diacritics first, using the same rules as the scoring code.
+Adding Ewe, Bambara and Twi took three new parts: this loader (77 lines), three configuration
+files and a run script that sets each language's training options. The shared training,
+decoding, projection and scoring code did not change (Section 5.6).
 
 ### 3.2 Preparing the text
 
@@ -498,8 +502,8 @@ can be compared with this published study, and our character-level scores cannot
 
 ### 5.6 Adding new languages
 
-We added Ewe, Bambara and Twi from MAFAND-MT without changing the training or evaluation code.
-Only a new loader and three configuration files were needed (Section 3.1).
+We added Ewe, Bambara and Twi from MAFAND-MT without changing the shared training or evaluation
+code. The new parts were a loader, three configuration files and a run script (Section 3.1).
 
 **Ewe.** Over three seeds, AfriNorm lowered Ewe DER from 1.0 for the unchanged input to 0.645
 (Table 7). The seeds ranged from 0.576 to 0.724, with a standard deviation of 0.075. That spread
@@ -643,7 +647,7 @@ DER, and then train it. We leave that test to future work.
 ## 7. Discussion
 
 The results support AfriNorm's central claim. Three languages from a second corpus were added
-without changing the training or evaluation code (Section 5.6). One joint model also had a lower
+without changing the shared training or evaluation code (Section 5.6). One joint model also had a lower
 error rate than five separate models on every AfriADR language, at no extra training cost
 (Section 5.2). A single model can therefore serve all five languages, and it is the model that
 will be released as the default (Section 9.1).
@@ -705,8 +709,9 @@ forecast for a new language, as described in Section 6. A speaker-led evaluation
 written text would establish how well the benchmark scores carry over to real use. The comparison
 with large language models could be extended to few-shot prompts and full-precision models,
 scored by the same code. A character-level alignment would remove the scoring limitation of
-Section 4.4. Finally, the joint model could be extended to Ewe and other new languages, and to
-Bambara once the licence of its source is clear.
+Section 4.4. The run scripts could read the configuration files directly, so that a new language would need
+no run script of its own. Finally, the joint model could be extended to Ewe and other new
+languages, and to Bambara once the licence of its source is clear.
 
 ---
 
@@ -714,11 +719,11 @@ Bambara once the licence of its source is clear.
 
 Diacritic restoration for African languages once had tools that covered many languages, but
 neural systems have since been built one language at a time. AfriNorm brings neural restoration
-back into one open system to which a language can be added without new code. Across five seeds,
+back into one open system whose shared code new languages reuse unchanged. Across five seeds,
 DER on the five AfriADR languages ranged from 0.0602 to 0.387, and every seed ranked the
 languages in the same order. One joint model lowered DER on every language, by 5.1% on average,
 at no extra training cost. A large language model prompted without examples made more errors on
-all five languages. Ewe was added through configuration alone, while Bambara and Twi texts
+all five languages. Ewe was added without changing the shared code, while Bambara and Twi texts
 carried too few marks to test. In the two hardest languages, most errors fall on words whose tone
 marks vary in the training data. These results support a shared, extensible system for African
 diacritic restoration, while its performance on naturally written text remains to be tested.

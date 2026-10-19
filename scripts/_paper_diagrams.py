@@ -231,7 +231,7 @@ def draw_workflow():
         text(ax, sx, y, str(i + 1), size=8.5, color=c, weight="bold", ha="center", z=5)
     y = nodes[0][2]
     text(ax, sx + 4.0, y + 0.6, "Add a language", size=8.6, color=LANG_D, weight="bold")
-    text(ax, sx + 4.0, y - 1.8, "a configuration file and a data loader;\nno other code changes",
+    text(ax, sx + 4.0, y - 1.8, "a configuration file, a data loader and a\nrun script; the shared code is unchanged",
          size=6.0, color=INK2, va="top")
     yaml_card(ax, 3.0, y - 9.5, 27.0, 11.0)
     loader_card(ax, 3.0, y - 16.0, 27.0, 5.2)
