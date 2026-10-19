@@ -132,8 +132,10 @@ Total: about 2 working days of focused work after the decisions, plus the journa
   - Angles A and C become the supporting evidence.
   - The alignment check (duplication test, debate, citations) is in
     `POSITIONING_NOTES_2026-10-18.md`.
-- **Q2. Target venue.** LRE (Springer), ACM TALLIP, the NLP Journal (Elsevier, open access), or
-  Computer Speech & Language? This sets the length, format and fees.
+- **Q2. Target venue: DECIDED 2026-10-19, Language Resources and Evaluation (Springer).**
+  - It welcomes tools and resources backed by evaluation, and it is the LREC community's journal.
+  - To check in Step 9: the length limit, the template, the data-availability and code
+    statements, and whether to pay for the open-access option.
 - **Q3. Title.** Keep "A Reusable, Config-Driven Toolkit…", or change it to match Q1?
 - **Q4. Few-shot LLM (#24).** Drop it and state it as a limitation, or run it before submitting
   (about a day)?
