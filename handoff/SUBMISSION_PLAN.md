@@ -41,7 +41,7 @@ single list to work through. Tick items as they land, and keep detail in the lin
 | D4 | §5.2, Table 3, Figure 4 | BiLSTM-CRF single run, "nearly ties on ibo" | Three seeds on all 5 languages. ibo is not a tie (0.079 ± 0.022). BiLSTM-CRF wins on fon. |
 | D5 | §5.3, Table 4 | NFD "most likely cause", "most useful follow-up" | Tested and ruled out. |
 | D6 | Table 2 CER column (bbj, slightly wol) | Raw CER | Inflated by U+00A0 in the references (bbj 0.126 raw against 0.086 collapsed). Add a note (user decision, 2026-10-18). |
-| D7 | §6 | Cohen & Pinter's framework "intended as pre-registered"; "strongest predictor" | Their abstract says neither. See PENDING 1b and section 2. |
+| D7 | §6 | (Also: credit Chen et al. 2024's complexity metrics as prior work.) Cohen & Pinter's framework "intended as pre-registered"; "strongest predictor" | Their abstract says neither. See PENDING 1b and section 2. |
 | D8 | §7 future-work list | Joint model, matched-seed BiLSTM, Ewe ablation and ByT5-base are future work | All four are done. Rewrite the list. |
 | D9 | §5.2 | "Yorùbá best-represented in web-scale data" | No source. Cite one or cut it. |
 | D10 | §9.1 | Checkpoints "planned"; code availability while the repo is private | Depends on decisions Q5 and Q6. |

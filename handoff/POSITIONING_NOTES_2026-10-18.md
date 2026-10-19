@@ -71,6 +71,17 @@ model new or "first":
 - On which data?
 - With what evaluation?
 
+**Checked 2026-10-19** (arXiv 2404.05943, Sections 3-4.5):
+- **Separate models per language.** "For every pair of train size and language pair … we build
+  four types of models." Transformer from scratch (Fairseq), character level after NFKD
+  decomposition, on the parallel Bible corpus (36 African languages, up to about 5k examples
+  each). There is no single model across languages, so **the joint model does not overlap**.
+  Angle B stands, worded as "to our knowledge".
+- **They propose complexity metrics** (DCR, DWR, DBR, DWSR, AED, WAED) that "show high
+  correlation with model performance" across their languages. That is prior work for §6, and §6
+  must cite it alongside Cohen & Pinter (2026). The draft cites Chen et al. only for MT.
+- Their diacritization metrics are DER and WER (Abandah et al., 2015).
+
 ## Three angles (to decide on 2026-10-19)
 
 | Angle | One-line story | Strength | Risk |
