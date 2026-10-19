@@ -94,7 +94,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 6 (journal file `Fig6`)
 
-- Where: 5.7 Where the errors fall, `PAPER_DRAFT.md` line 636
+- Where: 5.7 Where the errors fall, `PAPER_DRAFT.md` line 630
 - Shows: Where word errors fall, means of seeds 45 and 46.
 - Files: `figure6_error_analysis.pdf` (vector, 164 x 85 mm), `figure6_error_analysis.png` (1930 x 1000 px, 300 dpi)
 - Drawn by: `fig6_errors()` in `scripts/make_paper_figures.py`
@@ -103,7 +103,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 7 (journal file `Fig7`)
 
-- Where: 6 Diacritic Complexity and Difficulty, `PAPER_DRAFT.md` line 693
+- Where: 6 Diacritic Complexity and Difficulty, `PAPER_DRAFT.md` line 687
 - Shows: The four complexity measures against five-seed DER for the five AfriADR languages, with Spearman ρ and the exact two-sided p.
 - Files: `figure7_complexity.pdf` (vector, 160 x 78 mm), `figure7_complexity.png` (1892 x 915 px, 300 dpi)
 - Drawn by: `fig7_complexity()` in `scripts/make_paper_figures.py`

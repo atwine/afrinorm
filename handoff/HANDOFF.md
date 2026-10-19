@@ -2027,3 +2027,29 @@ below for full detail.
 - Still to settle in later rounds: the 5.4 paragraph comparing with Toyin and Ayoola is
   interpretation and may move to the Discussion; the abstract and conclusion say the LLM "made
   more errors on all five languages", true as scored, to be tightened when those sections come up.
+
+## 47. 2026-10-19: Sections 6 and 7 reviewed with the writing coach; stopped for the day
+
+- Section 6: the bullet list of the four measures became prose. Density was misdescribed as "the
+  share of letters that carry a mark"; the code (complexity.py) computes marks per letter, so a
+  letter with two marks counts twice. Fixed. The earlier single-run correlations (0.6, 0.4, 0.1,
+  0.1) were recomputed by hand from Table 9 and the earlier order (ibo < yor < wol < fon < bbj)
+  and match. Spearman's rho is now explained in one sentence.
+- Section 7: opens by restating the gap in the introduction's own words. The comparison with Toyin
+  et al. and Ayoola and Olukanmi moved here from 5.4 (user's choice). The claim that more data is
+  "likely" to help more than a larger model is now marked as an untested hypothesis. Limitations
+  are prose paragraphs without bold labels, each with its direction and size.
+- New limitation with numbers: the 511-byte cut raises DER by at most 0.089 -> 0.073 (wol),
+  0.096 -> 0.092 (yor), 0.330 -> 0.323 (fon), seeds 45-46; ranking unchanged
+  (results/length_cut_effect.json, scripts/length_cut_effect.py).
+- Prose 1,192 -> 1,584 words; longest sentence 76 -> 39 words. HTML reading copy v20.
+
+**Resume here tomorrow:** the coach order continues with the Introduction (Section 1), then
+Related Work (2), the Conclusion (8), Section 9 and the Abstract last. Same process each round:
+reread, check every claim against results/ and the code, rewrite in plain prose with no lists,
+measure with check_prose.py, rebuild and republish the HTML (render --since 2026-10-20 so only new
+edits are highlighted; use the next day's date tomorrow), commit, present. Open items to carry:
+the abstract and conclusion say the LLM "made more errors on all five languages" (true as scored;
+tighten); run-in bold labels still used in 5.6 ("Ewe.", "Bambara and Twi.") and possibly
+elsewhere, so ask whether to keep them; Discussion length grew by about 400 words; front-matter
+affiliation mapping still missing; nothing pushed since fb6d07c.

@@ -1,0 +1,100 @@
+{
+  "_meta": {
+    "script": "scripts/length_cut_effect.py",
+    "source": "results/gpu/0004-seeds-45-46/predictions (projected hypotheses)",
+    "limit": "references over 511 UTF-8 bytes",
+    "reading": "the difference is an upper bound on how much the length cut raises DER"
+  },
+  "summary": {
+    "ibo": {
+      "per_seed": {
+        "45": {
+          "n_test": 1500,
+          "n_over_limit": 0,
+          "der_all": 0.06476843307847789,
+          "der_without_over_limit": 0.06476843307847789
+        },
+        "46": {
+          "n_test": 1500,
+          "n_over_limit": 0,
+          "der_all": 0.05721065119957817,
+          "der_without_over_limit": 0.05721065119957817
+        }
+      },
+      "mean_der_all": 0.06098954213902803,
+      "mean_der_without_over_limit": 0.06098954213902803
+    },
+    "wol": {
+      "per_seed": {
+        "45": {
+          "n_test": 1500,
+          "n_over_limit": 11,
+          "der_all": 0.08975188781014024,
+          "der_without_over_limit": 0.07229187845927934
+        },
+        "46": {
+          "n_test": 1500,
+          "n_over_limit": 11,
+          "der_all": 0.08748651564185544,
+          "der_without_over_limit": 0.07274370269964983
+        }
+      },
+      "mean_der_all": 0.08861920172599784,
+      "mean_der_without_over_limit": 0.07251779057946459
+    },
+    "yor": {
+      "per_seed": {
+        "45": {
+          "n_test": 1558,
+          "n_over_limit": 18,
+          "der_all": 0.09578651248814908,
+          "der_without_over_limit": 0.09211034571557329
+        },
+        "46": {
+          "n_test": 1558,
+          "n_over_limit": 18,
+          "der_all": 0.09606627189505913,
+          "der_without_over_limit": 0.09199768235369858
+        }
+      },
+      "mean_der_all": 0.0959263921916041,
+      "mean_der_without_over_limit": 0.09205401403463594
+    },
+    "fon": {
+      "per_seed": {
+        "45": {
+          "n_test": 1579,
+          "n_over_limit": 32,
+          "der_all": 0.330867876336934,
+          "der_without_over_limit": 0.3224181360201511
+        },
+        "46": {
+          "n_test": 1579,
+          "n_over_limit": 32,
+          "der_all": 0.3298834672484436,
+          "der_without_over_limit": 0.32327684909548887
+        }
+      },
+      "mean_der_all": 0.3303756717926888,
+      "mean_der_without_over_limit": 0.32284749255781997
+    },
+    "bbj": {
+      "per_seed": {
+        "45": {
+          "n_test": 1430,
+          "n_over_limit": 0,
+          "der_all": 0.39549221080543584,
+          "der_without_over_limit": 0.39549221080543584
+        },
+        "46": {
+          "n_test": 1430,
+          "n_over_limit": 0,
+          "der_all": 0.3748094133244945,
+          "der_without_over_limit": 0.3748094133244945
+        }
+      },
+      "mean_der_all": 0.38515081206496515,
+      "mean_der_without_over_limit": 0.38515081206496515
+    }
+  }
+}
