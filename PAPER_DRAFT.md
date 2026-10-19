@@ -4,9 +4,9 @@
 
 ## Authors and Affiliations
 
-[PLACEHOLDER — fill in before submission]
+[PLACEHOLDER — affiliations and corresponding author to confirm]
 
-Author One$^{1}$, Author Two$^{1}$, Author Three$^{2}$
+Mugume Twinamatsiko Atwine$^{1}$, Muwonge Lawrence$^{1}$, Kintu Timothy$^{1}$, Khalifan Muwonge$^{1}$, Ronald Galiwango$^{1}$, Grace Kebirungi$^{1}$, Daudi Jjingo$^{1}$
 
 $^{1}$ Affiliation One, City, Country
 $^{2}$ Affiliation Two, City, Country
@@ -20,22 +20,22 @@ models, evaluation protocol, error analysis, AfriADR
 
 ## Abstract
 
-Many African languages mark tone and vowel quality with diacritics, yet much digital text in
-these languages is written without them. Earlier statistical tools restored diacritics for many
-African languages with one method, but the neural systems developed since each target a single
-language and report scores on different test sets and metric definitions. We present AfriNorm,
-an open system that fine-tunes the byte-level model ByT5-small for diacritic restoration. A
-language is added through a configuration file and a data loader, without changes to training or
-evaluation code, and one model can serve several languages. On the five AfriADR languages, under
-one protocol with five seeds and nine metrics, diacritic error rates ranged from 0.0602 for Igbo
-to 0.387 for Ghomálá', and every seed ranked the languages identically. One joint model for all
-five languages lowered the error rate for every language, by 5.1% on average, at no extra
-training cost. A zero-shot 70B language model was behind on all five languages. An error analysis
-traced most errors in Fon and Ghomálá' to words whose tone marks vary across the training data.
-The unchanged code extended to Ewe, with an error rate of 0.645 over three seeds, but not to
-Bambara and Twi, whose source text carried almost no diacritic marks. Calibration against one
-published evaluation agreed within 10% on word-level metrics only. All scores were obtained on
-mechanically stripped input, not on naturally undiacritized text.
+Many African languages mark tone and vowel quality with diacritics, so words with different meanings
+can share one undiacritized spelling. Much digital text in these languages omits the marks, leaving
+the ambiguity to readers and to language technologies. Neural diacritic restoration for African
+languages has been developed one language at a time, and published systems are scored on different
+test sets and metric definitions. What is missing is a reusable implementation to which a language
+can be added without new code, evaluated under one protocol. We present AfriNorm, an open system
+that fine-tunes the byte-level model ByT5-small to restore diacritics. A language is added through a
+configuration file and a data loader. We evaluated AfriNorm on the five AfriADR languages with five
+seeds and nine metrics, against two baselines. Across them, the diacritic error rate ranged from
+0.0602 for Igbo to 0.387 for Ghomálá', and all five seeds ranked the languages identically. A single
+joint model lowered the error rate for every language, by 5.1% on average, at no extra training
+cost. A zero-shot 70B large language model performed worse on all five languages. In Fon and
+Ghomálá', most errors fell on words whose tone marks vary across the training data. Ewe was added
+without code changes (error rate 0.645 over three seeds), but the Bambara and Twi source text
+carried too few diacritics to evaluate. All inputs had their diacritics removed automatically, and
+naturally written text was not evaluated. The code and trained models will be released.
 
 ---
 
