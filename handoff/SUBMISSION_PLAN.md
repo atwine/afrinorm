@@ -111,16 +111,27 @@ Effort is rough focused time. The order puts each decision before the work that 
 - Strip the drafting scaffolding (#16) and fill in the front matter (authors, affiliations, funding,
   conflicts, contributions, ethics).
 - Format to the venue's template and length limits.
-- Release the public artifacts (#26): repo visibility, HuggingFace checkpoints, CITATION.cff, a
-  tagged release. Decide how checkpoints leave the server.
+- Release the public artifacts (#26). Under option D this is part of the result, not housekeeping:
+  - The public repo, with a quick-start (install, then restore text in one command).
+  - The joint model on HuggingFace, with a model card.
+  - A small demo page: paste text, see it restored.
+  - An "add your language" guide.
+  - CITATION.cff and a tagged release.
+  - Decide how the checkpoints leave the server.
 - Final read, then submit.
 
 Total: about 2 working days of focused work after the decisions, plus the journal's own forms.
 
 ## 5. Questions to settle (one at a time)
 
-- **Q1. Angle and headline.** Is the joint model a supporting result or the headline system? Which
-  of angles A, B and C frames the paper (`POSITIONING_NOTES_2026-10-18.md`)?
+- **Q1. Angle and headline: DECIDED 2026-10-19, option D, "a working system".**
+  - Headline: an open system. One released joint model restores diacritics in five African
+    languages, and the toolkit adds more languages through configuration.
+  - The evidence: it beats a 70B LLM, beats the per-language models, holds over five seeds,
+    and the error analysis shows why the hard languages stay hard.
+  - Angles A and C become the supporting evidence.
+  - The alignment check (duplication test, debate, citations) is in
+    `POSITIONING_NOTES_2026-10-18.md`.
 - **Q2. Target venue.** LRE (Springer), ACM TALLIP, the NLP Journal (Elsevier, open access), or
   Computer Speech & Language? This sets the length, format and fees.
 - **Q3. Title.** Keep "A Reusable, Config-Driven Toolkit…", or change it to match Q1?

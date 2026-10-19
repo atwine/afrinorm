@@ -94,6 +94,31 @@ Working suggestion, not decided: layer them. A is the frame, B the main new resu
 explanation. This is linked to the open decision of whether the joint model is a supporting
 result or the headline system (HANDOFF entry 41).
 
+## Decision (2026-10-19): option D, "a working system"
+
+D is the toolkit plus the released joint model as the product, with angles A and C as the
+evidence. Checked against the FastTrack tools:
+- **Original gap statement.** D is the gap validated earlier ("added through configuration
+  alone … one shared evaluation protocol"), plus a released multi-language model.
+- **Duplication test.** No near-duplicate. The closest are:
+  - [Náplava et al. 2018](https://doi.org/10.63317/4nbymfmstb9a): an open tool for European
+    languages. Cited.
+  - [Orife 2018](https://doi.org/10.21437/interspeech.2018-42): released Yorùbá models. Cited.
+  - [Janssen 2026, UDMorph and flexiPipe](https://doi.org/10.18653/v1/2026.africanlp-main.13):
+    a usable pipeline for 33 African languages that stresses Unicode normalisation. **Not cited
+    yet; add it.**
+- **Debate.** D still answers the LLM-versus-specialist thread and the evaluation thread, as
+  evidence.
+- **Citation traction.** In this niche, papers that release something usable keep being cited:
+  - Náplava 2018: 25 citations.
+  - Orife 2018: 21.
+  - Nekoto et al. 2020 (participatory MT): 190.
+
+  Method-only diacritization papers often have 5-17. A 2026 Tibetan NLP survey names low
+  release rates (29%) as a gap.
+- **Risk.** Strict reviewers may read a system paper as engineering. The paper keeps the full
+  evidence. A JOSS companion paper stays an option for later.
+
 ## Venues
 
 The shortlist in `handoff/PAPER_REVISION_PLAN.md` (issue #27) still fits:
