@@ -147,7 +147,8 @@ Total: about 2 working days of focused work after the decisions, plus the journa
   - Leave out the internal handoff and agent notes, and redact the server name and username
     from the logs and PROVENANCE files.
   - `atwine/afrinorm` stays private as the working repo.
-  - Still open: which account or organisation owns the public repo (atwine or an ACE org).
+  - Owner: **an ACE organisation** on GitHub and on HuggingFace. The user creates the orgs or
+    gives their names.
 - **Q6. HuggingFace release: DECIDED 2026-10-19.**
   - Release all 3 joint models and the 10 per-language models as one public collection,
     under Apache-2.0 (AfriADR's dataset card states Apache-2.0), crediting AfriADR.
@@ -155,10 +156,10 @@ Total: about 2 working days of focused work after the decisions, plus the journa
   - Ewe models are not released: none were kept, and MAFAND-MT is CC BY-NC.
 - **Q7. Authors and front matter.** Names, affiliations, funding, conflicts, contributions, and the
   ethics determination.
-- **Q8. CPU compute reporting.** The total as recorded with a caveat, or CPU time as a range
-  (PENDING 1A)?
-- **Q9. Server cleanup.** When to stop the runner and remove the checkpoints, after the HuggingFace
-  upload.
+- **Q8. CPU compute: DECIDED 2026-10-19.** Report the recorded total with one sentence saying that
+  wall-clock time varied with laptop load. GPU: 20.5 h on one A100.
+- **Q9. Server cleanup: DECIDED 2026-10-19.** Keep the runner idle until the HuggingFace upload is
+  done and verified. Then stop it and delete the checkpoints.
 
 ## 6. GitHub issues to close once the paper text lands
 
