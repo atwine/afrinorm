@@ -1,0 +1,115 @@
+{
+  "_meta": {
+    "script": "scripts/afriadr_length_audit.py",
+    "limit": "512 tokens = 511 UTF-8 bytes plus the end-of-sequence token",
+    "tag": "'<lang> ' prepended by the joint model, 6 bytes",
+    "data": "AfriADR as loaded by afrinorm.data.afriadr.load_split (NFC)"
+  },
+  "summary": {
+    "ibo": {
+      "train": {
+        "n_sentences": 6998,
+        "n_inputs_over_limit": 4,
+        "n_targets_over_limit": 8,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "validation": {
+        "n_sentences": 1500,
+        "n_inputs_over_limit": 0,
+        "n_targets_over_limit": 0,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "test": {
+        "n_sentences": 1500,
+        "n_inputs_over_limit": 0,
+        "n_targets_over_limit": 0,
+        "n_inputs_pushed_over_by_tag": 0,
+        "input_vs_reference_skeleton_violation_rate": 0.0
+      }
+    },
+    "yor": {
+      "train": {
+        "n_sentences": 6644,
+        "n_inputs_over_limit": 14,
+        "n_targets_over_limit": 73,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "validation": {
+        "n_sentences": 1544,
+        "n_inputs_over_limit": 2,
+        "n_targets_over_limit": 31,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "test": {
+        "n_sentences": 1558,
+        "n_inputs_over_limit": 1,
+        "n_targets_over_limit": 18,
+        "n_inputs_pushed_over_by_tag": 0,
+        "input_vs_reference_skeleton_violation_rate": 0.0025673940949935813
+      }
+    },
+    "wol": {
+      "train": {
+        "n_sentences": 3360,
+        "n_inputs_over_limit": 12,
+        "n_targets_over_limit": 13,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "validation": {
+        "n_sentences": 1506,
+        "n_inputs_over_limit": 4,
+        "n_targets_over_limit": 5,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "test": {
+        "n_sentences": 1500,
+        "n_inputs_over_limit": 11,
+        "n_targets_over_limit": 11,
+        "n_inputs_pushed_over_by_tag": 0,
+        "input_vs_reference_skeleton_violation_rate": 0.018
+      }
+    },
+    "fon": {
+      "train": {
+        "n_sentences": 2637,
+        "n_inputs_over_limit": 7,
+        "n_targets_over_limit": 27,
+        "n_inputs_pushed_over_by_tag": 1
+      },
+      "validation": {
+        "n_sentences": 1227,
+        "n_inputs_over_limit": 9,
+        "n_targets_over_limit": 18,
+        "n_inputs_pushed_over_by_tag": 1
+      },
+      "test": {
+        "n_sentences": 1579,
+        "n_inputs_over_limit": 18,
+        "n_targets_over_limit": 32,
+        "n_inputs_pushed_over_by_tag": 0,
+        "input_vs_reference_skeleton_violation_rate": 0.0
+      }
+    },
+    "bbj": {
+      "train": {
+        "n_sentences": 2232,
+        "n_inputs_over_limit": 0,
+        "n_targets_over_limit": 0,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "validation": {
+        "n_sentences": 1133,
+        "n_inputs_over_limit": 0,
+        "n_targets_over_limit": 0,
+        "n_inputs_pushed_over_by_tag": 0
+      },
+      "test": {
+        "n_sentences": 1430,
+        "n_inputs_over_limit": 0,
+        "n_targets_over_limit": 0,
+        "n_inputs_pushed_over_by_tag": 0,
+        "input_vs_reference_skeleton_violation_rate": 0.0
+      }
+    }
+  }
+}

@@ -1983,3 +1983,24 @@ below for full detail.
   the journal would want in the caption. Not changed yet; user to decide.
 - LRE has a "special focus: less-resourced languages" track; the cover letter must say so if
   the paper goes there. User to decide.
+
+## 45. 2026-10-19: methods (Sections 3 and 4) reviewed with the writing coach
+
+- Every methods claim checked against code and results. Corrected: the joint model's tag pushes
+  two Fon sentences over the length limit (one train, one validation, none in test), not four;
+  the ByT5 tokenizer counts an end token, so only 511 bytes of text fit
+  (results/afriadr_length_audit.json, scripts/afriadr_length_audit.py). "Every loader has the
+  same form" narrowed to the AfriADR and MAFAND-MT loaders (the YAD loader differs). DER defined
+  per marked letter, as the code counts it, not per mark. SVR "near zero" replaced by the
+  measured cause: the residual SVR equals the input-versus-reference SVR in the data (wol 1.8%,
+  yor 0.3%). The test split is now described as kept out of training and model choice (the
+  n-gram audit counted test references, so "used only once" was not true).
+- New in the text: the 511-byte limit and how many test sentences exceed it (fon 32, yor 18,
+  wol 11); plain-language definitions of epoch, batch, learning rate, seed, checkpoint, CER,
+  splits and greedy decoding; LLM sampling options not set, single run.
+- Six references added after checking: Xue et al. 2022 (ByT5), Wolf et al. 2020 (Transformers),
+  Papineni et al. 2002 (BLEU; Crossref says 2001), Popović 2015 (chrF), Huang et al. 2015
+  (BiLSTM-CRF, arXiv), Grattafiori et al. 2024 (Llama 3, arXiv). AWQ not cited: only a 2025
+  magazine version is on Crossref.
+- Methods prose 1,552 -> 2,254 words (mean sentence 15.1 -> 16.8 words, longest 34). Reading copy
+  v18 highlights only this round (render --since 2026-10-20).

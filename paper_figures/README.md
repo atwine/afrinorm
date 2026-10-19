@@ -49,7 +49,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 1 (journal file `Fig1`)
 
-- Where: 3 System Design, `PAPER_DRAFT.md` line 164
+- Where: 3 System Design, `PAPER_DRAFT.md` line 165
 - Shows: How AfriNorm works.
 - Files: `figure1_workflow.pdf` (vector, 183 x 239 mm), `figure1_workflow.png` (2160 x 2820 px, 300 dpi)
 - Drawn by: `fig1_workflow()` in `scripts/make_paper_figures.py`
@@ -58,7 +58,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 2 (journal file `Fig2`)
 
-- Where: 3.1 Adding a language, `PAPER_DRAFT.md` line 175
+- Where: 3.1 Adding a language, `PAPER_DRAFT.md` line 177
 - Shows: The configuration file for Ghomálá' (`configs/languages/bbj.yaml`), with each field explained.
 - Files: `figure2_config.pdf` (vector, 183 x 127 mm), `figure2_config.png` (2160 x 1500 px, 300 dpi)
 - Drawn by: `fig2_config()` in `scripts/make_paper_figures.py`
@@ -67,7 +67,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 3 (journal file `Fig3`)
 
-- Where: 5.1 Five AfriADR languages, `PAPER_DRAFT.md` line 349
+- Where: 5.1 Five AfriADR languages, `PAPER_DRAFT.md` line 401
 - Shows: DER per language against the number of training sentences, ByT5-small, seeds 42 to 46.
 - Files: `figure3_der_vs_size.pdf` (vector, 137 x 83 mm), `figure3_der_vs_size.png` (1613 x 972 px, 300 dpi)
 - Drawn by: `fig3_size_vs_der()` in `scripts/make_paper_figures.py`
@@ -76,7 +76,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 4 (journal file `Fig4`)
 
-- Where: 5.2 One model for all five languages, `PAPER_DRAFT.md` line 398
+- Where: 5.2 One model for all five languages, `PAPER_DRAFT.md` line 450
 - Shows: Change in DER when one joint model replaces five separate models, seeds 42 to 44.
 - Files: `figure4_joint_vs_separate.pdf` (vector, 172 x 77 mm), `figure4_joint_vs_separate.png` (2025 x 906 px, 300 dpi)
 - Drawn by: `fig4_joint()` in `scripts/make_paper_figures.py`
@@ -85,7 +85,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 5 (journal file `Fig5`)
 
-- Where: 5.4 Comparison with other approaches, `PAPER_DRAFT.md` line 441
+- Where: 5.4 Comparison with other approaches, `PAPER_DRAFT.md` line 493
 - Shows: DER by approach and language.
 - Files: `figure5_baselines.pdf` (vector, 155 x 84 mm), `figure5_baselines.png` (1823 x 987 px, 300 dpi)
 - Drawn by: `fig5_baselines()` in `scripts/make_paper_figures.py`
@@ -94,7 +94,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 6 (journal file `Fig6`)
 
-- Where: 5.7 Where the errors fall, `PAPER_DRAFT.md` line 570
+- Where: 5.7 Where the errors fall, `PAPER_DRAFT.md` line 622
 - Shows: Where word errors fall, means of seeds 45 and 46.
 - Files: `figure6_error_analysis.pdf` (vector, 164 x 85 mm), `figure6_error_analysis.png` (1930 x 1000 px, 300 dpi)
 - Drawn by: `fig6_errors()` in `scripts/make_paper_figures.py`
@@ -103,7 +103,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 ### Figure 7 (journal file `Fig7`)
 
-- Where: 6 Diacritic Complexity and Difficulty, `PAPER_DRAFT.md` line 626
+- Where: 6 Diacritic Complexity and Difficulty, `PAPER_DRAFT.md` line 678
 - Shows: The four complexity measures against five-seed DER for the five AfriADR languages, with Spearman ρ and the exact two-sided p.
 - Files: `figure7_complexity.pdf` (vector, 160 x 78 mm), `figure7_complexity.png` (1892 x 915 px, 300 dpi)
 - Drawn by: `fig7_complexity()` in `scripts/make_paper_figures.py`
