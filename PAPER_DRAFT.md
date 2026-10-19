@@ -166,23 +166,14 @@ describes steps 1 to 5 in turn.
 
 ### 3.1 Adding a language
 
-Each language is described in a short configuration file. Figure 2 reproduces the file for
-Ghomálá' (`bbj`). It names the language, lists the diacritic marks it uses, names the source
+Each language is described in a short configuration file. Figure 2 shows the file for Ghomálá'
+(`bbj`) and explains each field. It names the language, lists the diacritic marks it uses, names the source
 corpus and lists the metrics to report. The files are checked for errors when they are loaded.
 In this version, the run scripts do not yet read them to choose a loader or settings; each run
 script selects its loader directly (Section 7.2).
 
-```yaml
-language: ghomala
-iso_code: bbj
-script: latin_extended
-diacritic_inventory: ["̀", "́", "̂", "̈", "̌", "̣", "̧", "̩", "᷅", "᷆"]
-source_corpus: afriadr
-skeleton_preserving: true
-eval_metrics: [cer, wer, der, wder, bleu, chrf]
-```
-
-**Figure 2: The configuration file for Ghomálá' (`configs/languages/bbj.yaml`), as used in this paper.**
+![Figure 2](paper_figures/figure2_config.png)
+**Figure 2: The configuration file for Ghomálá' (`configs/languages/bbj.yaml`), with each field explained. The tiles show the 10 diacritic marks the file declares, each on the letter o. Generated from the file itself by `scripts/make_paper_figures.py` (`paper_figures/figure2_config.pdf`).**
 
 Each language also needs a data loader. A loader reads one corpus and returns pairs of sentences:
 the text without diacritics as input, and the original text as the target. Every loader has the
@@ -737,7 +728,7 @@ diacritic restoration, while its performance on naturally written text remains t
 
 Every number in this paper comes from versioned result files through committed scripts.
 `scripts/make_paper_tables.py` generates all tables, and `scripts/make_paper_figures.py`
-generates Figures 1 and 3 to 7, from the files in `results/`. A test fails if a committed table
+generates Figures 1 to 7, from the files in `results/`. A test fails if a committed table
 differs from what the script produces. The main sources are `results/train_5seed.json` (Tables 2
 and 9), `results/extra_runs_summary.json` (Tables 3, 4 and 7),
 `results/bilstm_crf_baseline_3seed.json` and `results/zeroshot_llm/` (Table 5),

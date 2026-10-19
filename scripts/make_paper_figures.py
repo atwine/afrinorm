@@ -64,6 +64,10 @@ def fig1_workflow() -> None:
     save(diagrams.draw_workflow(), "figure1_workflow")
 
 
+def fig2_config() -> None:
+    save(diagrams.draw_config(ROOT / "configs" / "languages"), "figure2_config")
+
+
 def fig2_main(five: dict) -> None:
     s = five["summary"]
     order = mpt.by_der(s)
@@ -221,6 +225,7 @@ def main() -> None:
     llm = {lang: load(f"zeroshot_llm/zeroshot_llm_{lang}_ibnzterrell__Meta-Llama-3.3-70B-Instruct-AWQ-INT4.json")
            for lang in LANGS}
     fig1_workflow()
+    fig2_config()
     fig2_main(five)
     fig3_joint(five, extra)
     fig4_baselines(five, extra, load("bilstm_crf_baseline_3seed.json"), llm)

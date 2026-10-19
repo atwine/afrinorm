@@ -273,3 +273,78 @@ def draw_workflow():
     text(ax, sx + 4.0, y, "Release: code, configurations, results and models (planned)",
          size=6.4, color=OUT_D, weight="bold")
     return fig
+
+
+# ---------- Figure 2: one configuration file, explained -----------------------------------------
+
+MARK_NAMES = {"GRAVE ACCENT": "grave", "ACUTE ACCENT": "acute", "CIRCUMFLEX ACCENT": "circumflex",
+              "TILDE": "tilde", "MACRON": "macron", "BREVE": "breve", "DOT ABOVE": "dot above",
+              "DIAERESIS": "diaeresis", "RING ABOVE": "ring above", "CARON": "caron",
+              "DOT BELOW": "dot below", "CEDILLA": "cedilla", "OGONEK": "ogonek",
+              "VERTICAL LINE BELOW": "vertical\nline below", "TILDE BELOW": "tilde\nbelow",
+              "GRAVE-MACRON": "grave-\nmacron", "MACRON-GRAVE": "macron-\ngrave"}
+
+
+def mark_name(mark: str) -> str:
+    return MARK_NAMES[unicodedata.name(mark).replace("COMBINING ", "")]
+
+
+def mark_tile(ax, x, y, mark, fc, ec, tc, w=5.6, h=6.4):
+    """One combining mark shown on the carrier letter o. (x, y) = bottom-left."""
+    box(ax, x, y, w, h, fc=fc, ec=ec, lw=0.6, r=0.6, z=4)
+    text(ax, x + w / 2, y + h - 2.2, unicodedata.normalize("NFC", "o" + mark), size=12, color=tc,
+         ha="center", z=6)
+    text(ax, x + w / 2, y + 1.5, mark_name(mark), size=4.4, color=INK2, ha="center", z=6, ls=1.0)
+
+
+def draw_config(configs_dir, code="bbj"):
+    """Figure 2: a real language configuration file with each field explained."""
+    from afrinorm.data.config import load_all_language_configs
+
+    c = {cfg.iso_code: cfg for cfg in load_all_language_configs(configs_dir).values()}[code]
+    lines = [("language:", c.language), ("iso_code:", c.iso_code), ("script:", c.script),
+             ("diacritic_inventory:", f"{len(c.diacritic_inventory)} marks"),
+             ("source_corpus:", c.source_corpus),
+             ("skeleton_preserving:", str(c.skeleton_preserving).lower()),
+             ("eval_metrics:", "[" + ", ".join(c.eval_metrics[:3]) + ", …]")]
+    W, H = 70, 48
+    fig, ax = canvas(W, H)
+    dx0, dx1, top = 1.5, 31.0, H - 1.5
+    lh = 3.6
+    doc_h = 4.6 + len(lines) * lh
+    box(ax, dx0, top - doc_h, dx1 - dx0, doc_h, fc=WHITE, ec=LANG, lw=0.9, r=1.0, z=2)
+    box(ax, dx0, top - 3.0, dx1 - dx0, 3.0, fc=LANG_T, r=1.0, z=3)
+    text(ax, dx0 + 1.2, top - 1.5, f"configs/languages/{code}.yaml", size=6.4, color=LANG_D,
+         family=MONO)
+    ys = []
+    for i, (k, v) in enumerate(lines):
+        y = top - 5.2 - i * lh
+        text(ax, dx0 + 1.2, y, k, size=6.3, color=LANG_D, family=MONO)
+        text(ax, dx0 + 1.8 + len(k) * 0.54, y, v, size=6.3, color=INK, family=MONO)
+        ys.append(y)
+    notes = [((0, 1), "Name and ISO code", f"the code also tags the joint model's input (<{code}>)"),
+             ((2,), "Script", "Latin letters with extensions"),
+             ((3,), "Diacritic inventory", f"the {len(c.diacritic_inventory)} marks shown below"),
+             ((4,), "Source corpus", "afriadr here; mafand_mt for Ewe, Bambara and Twi"),
+             ((5,), "Skeleton projection", "letters are locked during restoration (Section 3.4)"),
+             ((6,), "Metrics to report", ", ".join(c.eval_metrics))]
+    cx0 = 35.0
+    for idx, title, body in notes:
+        y = sum(ys[i] for i in idx) / len(idx)
+        ax.add_patch(Circle((dx1, y), 0.5, color=LANG, zorder=5))
+        ax.plot([dx1, cx0 - 0.8], [y, y], color=RULE, lw=0.8, zorder=1)
+        if len(idx) == 2:
+            ax.plot([cx0 - 0.8, cx0 - 0.8], [ys[idx[0]], ys[idx[1]]], color=RULE, lw=0.8, zorder=1)
+        text(ax, cx0, y + 0.8, title, size=6.6, color=LANG_D, weight="bold")
+        text(ax, cx0, y - 1.0, body, size=5.6, color=INK2)
+    ty = top - doc_h - 3.0
+    text(ax, dx0, ty, f"Diacritic inventory of {NAMES[code]}: {len(c.diacritic_inventory)} marks, "
+         "read from the file", size=6.4, color=LANG_D, weight="bold")
+    marks = c.diacritic_inventory
+    g = 0.6
+    tw = (W - 3.0 - (len(marks) - 1) * g) / len(marks)
+    for i, m in enumerate(marks):
+        mark_tile(ax, dx0 + i * (tw + g), ty - 9.0, m, LANG_T, LANG, LANG_D, w=tw, h=7.0)
+    text(ax, dx0, ty - 11.2, "The files are checked for errors when they are loaded. In this "
+         "version, run scripts still choose their loader directly.", size=5.4, color=MUTED)
+    return fig
