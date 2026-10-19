@@ -73,7 +73,7 @@ released Yorùbá models. The same byte-level recipe was also reapplied to Kashm
 2026). The one multilingual neural study of African languages that we found examined restoration
 alongside translation and reports no released implementation (Chen et al., 2024). Evaluation is
 fragmented in the same way. Published systems are scored on different test sets and with
-different metric definitions, so their numbers are not directly comparable (Section 5.3). What is
+different metric definitions, so their numbers are not directly comparable (Section 5.4). What is
 missing for African languages is a reusable neural implementation to which a language can be
 added without new code, together with one evaluation protocol applied to every language.
 
@@ -95,7 +95,7 @@ A benchmark for this task already exists. AfriADR, part of Masakhane's AfroBench
 suite, covers five languages and was built by stripping diacritics from the MAFAND-MT
 news-translation corpus (Adelani et al., 2022; Ojo et al., 2025). AfroBench was designed to
 measure how large language models perform on African languages, not to provide a restoration
-tool. All five-language results in this paper are reported on AfriADR, and Section 5.4 extends
+tool. All five-language results in this paper are reported on AfriADR, and Section 5.5 extends
 past it. Masakhane frames its work as participatory research (Nekoto et al., 2020). A stakeholder
 study of African language technology calls for shared goals across organisations, given existing
 power asymmetries (Siminyu et al., 2023). This paper therefore builds on AfriADR and MAFAND-MT
@@ -106,7 +106,7 @@ et al. (2007) restored diacritics from local graphemic context and applied the s
 Ciluba, Gikuyu, Kikamba, Maa, Sesotho sa Leboa, Tshivenda and Yorùbá. Scannell (2011) implemented
 a variant of that algorithm as an open-source package and trained models for more than 100
 languages from web data. Scannell's task is wider than the one studied here. It also restores
-modified letters such as ɛ and ɔ, which AfriNorm treats as base letters (Section 5.4). Rule-based
+modified letters such as ɛ and ɔ, which AfriNorm treats as base letters (Section 5.5). Rule-based
 systems have also been built for single languages, such as Northern Sotho (Malema et al., 2022).
 
 Neural restoration for African languages has instead advanced one language at a time. Yorùbá
@@ -193,7 +193,7 @@ regardless of what corpus that loader draws from.
 
 We treat this claim as something to demonstrate, not assert. AfriADR's five languages come
 already paired by construction, since the benchmark itself is built by stripping diacritics
-from clean text. The three language-extension results in Section 5.4, by contrast, are sourced
+from clean text. The three language-extension results in Section 5.5, by contrast, are sourced
 from MAFAND-MT, a translation corpus never designed for this task, and required a second loader
 that first strips diacritics from real text using the same base-letter/combining-mark
 decomposition the evaluation harness itself uses, then exposes the same `load_split` interface.
@@ -271,7 +271,7 @@ Languages span roughly a 3x range in training-set size, from `bbj`'s 2,232 examp
 
 We fine-tune ByT5-small (300M parameters), a byte-level sequence-to-sequence model, on each
 language independently. Training runs for 5 epochs per seed (10 for the Ewe extension result,
-Section 5.4) with a batch size of 8, learning rate 5e-4, and mixed-precision training (`bf16`
+Section 5.5) with a batch size of 8, learning rate 5e-4, and mixed-precision training (`bf16`
 where the GPU supports it, `fp16` otherwise). Inference uses greedy decoding with
 `no_repeat_ngram_size=0` — an earlier default of 3 was found to forbid the correct output for
 89-98% of real test references, since byte-level decoding legitimately repeats 3-byte
@@ -290,7 +290,7 @@ quantities; diacritic recall is exactly $1 - \text{DER}$ by construction and is 
 its own name only because this literature reports DER rather than recall. DER and WDER are
 computed by decomposing text into base letters and their associated combining marks (Unicode
 NFD) and scoring only the combining-mark positions, following the definition used elsewhere in
-this literature — though we note in Section 5.3 that this definition is not universally
+this literature — though we note in Section 5.4 that this definition is not universally
 standardized across prior work, which motivates reporting the full metric set rather than DER
 alone. Diacritic precision/F1 close a specific blind spot: DER alone cannot distinguish a model
 that correctly restores diacritics from one that over-diacritizes everything, since both can
@@ -307,8 +307,8 @@ leave this invisible, the harness reports a *skeleton violation rate* — the fr
 pairs in which any base-letter misalignment occurred — alongside every score, so a reader can
 judge how much of a given DER might be inflated by this effect. For a skeleton-preserving system
 such as AfriNorm this rate is near zero and the effect is negligible (Table 2); for systems that
-freely rewrite base letters, such as the zero-shot LLM in Section 5.2 and the external checkpoint
-in Section 5.3, the rate is high and their DER should be read as an upper bound. A
+freely rewrite base letters, such as the zero-shot LLM in Section 5.3 and the external checkpoint
+in Section 5.4, the rate is high and their DER should be read as an upper bound. A
 character-level edit-distance alignment would remove this limitation and is future work.
 
 ### 4.4 Multi-seed protocol and checkpoint selection
@@ -385,9 +385,61 @@ space, Ghomálá' CER fell from 0.128 to 0.087 and Wolof CER from 0.0084 to 0.00
 > **Caption draft:** "Final DER by language, mean across seeds 42-46 (error bars ±1 std;
 > dots = individual seeds). Cross-seed variance is small relative to the between-language gaps."
 
-### 5.2 Comparison to baselines
+### 5.2 One model for all five languages
 
-Table 3 compares AfriNorm's fine-tuned ByT5 against two baselines scored with the identical
+We trained one ByT5-small model on all five languages at once (Section 4.5) and compared it with
+the separate per-language models of Section 5.1. Both used the same training examples, five
+epochs and the same seeds (42, 43 and 44). Table 3 reports the result.
+
+**Table 3: One joint model against five separate models, ByT5-small, seeds 42 to 44. DER is the mean $\pm$ sample standard deviation over the three seeds; CER and F1 are means. Generated by `scripts/make_paper_tables.py` (`paper_tables/table_joint.md`).**
+
+| Language | DER, separate (seeds 42-44) | DER, joint (seeds 42-44) | Change | CER separate / joint | F1 separate / joint |
+|---|---:|---:|---:|---:|---:|
+| Igbo (`ibo`) | 0.0596 $\pm$ 0.0015 | 0.0572 $\pm$ 0.0019 | -4.1% | 0.0139 / 0.0138 | 0.929 / 0.930 |
+| Wolof (`wol`) | 0.0852 $\pm$ 0.0029 | 0.0729 $\pm$ 0.0012 | -14.4% | 0.0084 / 0.0075 | 0.918 / 0.929 |
+| Yorùbá (`yor`) | 0.0938 $\pm$ 0.0010 | 0.0926 $\pm$ 0.0013 | -1.3% | 0.0478 / 0.0468 | 0.906 / 0.908 |
+| Fon (`fon`) | 0.330 $\pm$ 0.004 | 0.319 $\pm$ 0.002 | -3.4% | 0.0844 / 0.0829 | 0.684 / 0.693 |
+| Ghomálá' (`bbj`) | 0.389 $\pm$ 0.003 | 0.379 $\pm$ 0.005 | -2.6% | 0.132 / 0.124 | 0.598 / 0.624 |
+
+Joint DER lower in 14 of 15 language-seed pairs (mean relative change -5.1%). Exact sign-flip p over the pairs: 0.0001; with the seed as the unit (n=3): 0.25.
+
+The joint model yielded a lower DER than the separate models for every language. The reduction
+was largest for Wolof (14.4%) and smallest for Yorùbá (1.3%). The two smallest training sets,
+Fon and Ghomálá', improved by 3.4% and 2.6%. Across the 15 pairs of language and seed, the joint
+model was lower in 14, by 5.1% on average. The exception, Yorùbá with seed 42, differed by 0.1%.
+CER and diacritic F1 moved in the same direction, with the largest F1 gain for Ghomálá' (0.598 to
+0.624). The ranking of the five languages was unchanged in all three seeds.
+
+The pairs are not independent, because within one seed all five languages share one joint
+model. An exact sign-flip test over the 15 pairs yielded p = 0.0001, but it treats the pairs as
+independent. With the seed as the unit, all three seeds favoured the joint model, by 5.5%, 5.7%
+and 4.2%. Three seeds cannot reach conventional significance: the smallest attainable two-sided
+p is 0.25. We therefore report the direction as consistent and the size as modest, with the
+largest gain on Wolof.
+
+The joint model also cost no more to train. One joint run took 168 to 172 minutes on one A100,
+including scoring all five test sets. The five separate models took 175 minutes per seed in
+total. One model serves all five languages, which is the configuration released with this
+paper (Section 9.1). No raw output of the joint model repeated the language tag (0 of 22,701
+test sentences).
+
+A larger model is the other route to better scores. ByT5-base, trained for Yorùbá alone with
+seeds 42 to 44, reduced DER from 0.0946 to 0.0890 (Table 4). Every ByT5-base seed scored below
+every ByT5-small seed. On Yorùbá, the larger model therefore gained more than joint training
+(0.0926). Each ByT5-base run took 77 minutes, against about 56 for ByT5-small. The larger model
+did not change the ranking: Yorùbá with ByT5-base (0.0890) still trailed Wolof with ByT5-small
+(0.0866).
+
+**Table 4: ByT5-base against ByT5-small on Yorùbá, mean $\pm$ sample standard deviation over seeds. Generated by `scripts/make_paper_tables.py` (`paper_tables/table_byt5_base.md`).**
+
+| Yorùbá (`yor`) | DER | CER | Diacritic F1 |
+|---|---:|---:|---:|
+| ByT5-small (5 seeds) | 0.0946 $\pm$ 0.0014 | 0.0480 $\pm$ 0.0004 | 0.905 $\pm$ 0.001 |
+| ByT5-base (3 seeds) | 0.0890 $\pm$ 0.0008 | 0.0453 $\pm$ 0.0005 | 0.912 $\pm$ 0.001 |
+
+### 5.3 Comparison to baselines
+
+Table 5 compares AfriNorm's fine-tuned ByT5 against two baselines scored with the identical
 evaluation harness. The first is a character-tagging BiLSTM-CRF sequence-tagging model, trained
 for 8 epochs on CPU, available for `ibo`/`yor` only and — unlike Table 2 — as a single run per
 language rather than three seeds. The second is zero-shot prompting of Llama 3.3 70B Instruct
@@ -396,7 +448,7 @@ OpenAI-compatible endpoint with the server's default decoding parameters, one se
 request, using a single fixed instruction prompt (Appendix C) that names the language and asks
 for the restored sentence only, with no in-context examples.
 
-**Table 3: DER by approach. SVR = skeleton violation rate (Section 4.3).**
+**Table 5: DER by approach. SVR = skeleton violation rate (Section 4.3).**
 
 | Language | AfriNorm (fine-tuned ByT5) | BiLSTM-CRF | Zero-shot Llama 3.3 70B (4-bit) | LLM SVR | LLM diacritic precision |
 |---|---:|---:|---:|---:|---:|
@@ -432,22 +484,22 @@ the fine-tuned model is unnecessary in general.
 > the LLM bars (0.39-0.89) vs ByT5 (0.06-0.39) span an order of magnitude.
 > **Data:** AfriNorm = `results/train_3seed.json`; BiLSTM-CRF = `results/bilstm_crf_baseline.json`;
 > LLM = `results/zeroshot_llm/zeroshot_llm_<lang>_ibnzterrell__Meta-Llama-3.3-70B-Instruct-AWQ-INT4.json`
-> (`der` field). All already in Table 3.
+> (`der` field). All already in Table 5.
 > **Purpose:** makes the "purpose-built beats zero-shot LLM" finding visible at a glance —
-> currently it is only numbers in a table. Optional because Table 3 carries the same information;
+> currently it is only numbers in a table. Optional because Table 5 carries the same information;
 > include only if the paper needs the page-filler or the journal likes charts.
 > **Caption draft:** "DER by approach. The zero-shot LLM bar is an upper bound under the
 > harness limitation of Section 4.3 (skeleton violation rates 0.57-0.83)."
 
-### 5.3 Partial calibration check
+### 5.4 Partial calibration check
 
 To test whether the evaluation harness agrees with numbers published elsewhere, we score a
 pre-existing public checkpoint — `Davlan/mT5_base_yoruba_adr`, one of the four models surveyed
 by Ayoola & Olukanmi (2026) — on the same YAD test file that paper reports on (3,330 sentences,
-the complete-diacritic-removal condition), using our harness with no training involved. Table 4
+the complete-diacritic-removal condition), using our harness with no training involved. Table 6
 compares the result against the published row.
 
-**Table 4: Calibration against Ayoola & Olukanmi (2026), Table 4 (`mT5_base_yoruba_adr` row)**
+**Table 6: Calibration against Ayoola & Olukanmi (2026), Table 4 (`mT5_base_yoruba_adr` row)**
 
 | Metric | This harness | Published | Within 10%? |
 |---|---:|---:|:---:|
@@ -478,16 +530,16 @@ well. This is a testable hypothesis — rescoring the same predictions under NFD
 reproduce the published CER or rule the explanation out — and we have not yet run that test; we
 flag it as the single most useful follow-up to this section rather than assert it.
 
-One further diagnostic matters for reading Table 4. The external checkpoint is not
+One further diagnostic matters for reading Table 6. The external checkpoint is not
 skeleton-constrained: our harness reports a skeleton violation rate of 0.451, meaning it rewrote
 at least one base letter in 45% of test sentences. Under the harness limitation of Section 4.3,
 that inflates *our* DER for this model, which makes the direction of the CER/DER disagreement
 (ours lower, not higher) harder to attribute to alignment behavior and more consistent with a
-definitional difference. We therefore take Table 4 as evidence that the harness is calibrated on
+definitional difference. We therefore take Table 6 as evidence that the harness is calibrated on
 the metrics with standard definitions and that its character-level metrics are internally
 consistent but not yet shown to be numerically comparable to this particular published source.
 
-### 5.4 Language extension
+### 5.5 Language extension
 
 Beyond AfriADR's five languages, we test the pipeline's config-driven extensibility (Section 3)
 on three further languages sourced from MAFAND-MT: Ewe, Bambara, and Twi. Extending to a new
@@ -536,7 +588,7 @@ is itself a small, reusable contribution of this work.
 > diacritic mark" — with bars for all eight languages evaluated: the five AfriADR languages
 > (~1.0 by construction; showing this explicitly is the point — it exposes the benchmark's
 > synthetic assumption) plus `ewe`, `bam`, `twi` from MAFAND-MT. The `bam` (0.0) and `twi`
-> (0.0007) bars against a row of 1.0s tells the whole Section 5.4 story in one image.
+> (0.0007) bars against a row of 1.0s tells the whole Section 5.5 story in one image.
 > **Data:** AfriADR: always-diacritized by construction (Table 1 text). MAFAND-MT fractions:
 > `fraction_sentences_with_marks` for each test split in
 > `results/mafand_diacritic_coverage.json` (`ewe` 0.628, `bam` 0.0, `twi` 0.0007), written by
@@ -580,10 +632,10 @@ given its base letter; Diacritic Token Surprisal (DTS), the same quantity scored
 mark rather than per whole form, so that stacked marks contribute separately; Diacritic
 Structural Surprisal (DSS), a frequency-independent variant of DTS counting the number of
 distinct diacritized forms a base letter can structurally take; and diacritic density, the
-fraction of letters that carry a mark at all. Table 5 reports all four metrics alongside each
+fraction of letters that carry a mark at all. Table 7 reports all four metrics alongside each
 language's final DER from Section 5.1, and Figure 6 plots them against DER.
 
-**Table 5: Complexity metrics and final DER**
+**Table 7: Complexity metrics and final DER**
 
 | Language | DER | RS | DTS | DSS | Density |
 |---|---:|---:|---:|---:|---:|
@@ -626,7 +678,7 @@ is left as future work.
 > Do **not** draw a fitted regression line; with p-values of 0.13-0.45 a trendline would
 > overstate. The honest visual is "the points happen to rank-order the same way".
 > **Data:** complexity metrics = `COMPLEXITY_PROFILE.md` / `results/` complexity output
-> (Table 5 columns); DER = `results/train_3seed.json`.
+> (Table 7 columns); DER = `results/train_3seed.json`.
 > **Caption draft:** "Diacritic-system complexity vs. final DER across the five AfriADR
 > languages (n = 5; Spearman ρ = 0.8 for DSS, exact permutation p = 0.13 — suggestive, not
 > significant). Point labels are ISO codes."
@@ -636,7 +688,7 @@ is left as future work.
 ## 7. Discussion
 
 Section 3 demonstrates the paper's system contribution empirically rather than by assertion: the
-AfriADR-to-MAFAND-MT swap in Section 5.4 required no change to training or evaluation code,
+AfriADR-to-MAFAND-MT swap in Section 5.5 required no change to training or evaluation code,
 only a new loader and per-language configurations. A second, less visible piece of evidence
 points the same direction. Producing a trustworthy multi-seed result at the scale Section 4.4
 describes surfaced infrastructure defects invisible at smaller scale: a checkpoint-selection
@@ -652,10 +704,10 @@ scale than that is not sufficient evidence of either property.
 Several limitations bound what the results in Section 5 and Section 6 establish. The reported
 numbers are automatic-metric scores against a synthetic benchmark: AfriADR's undiacritized
 inputs are produced by mechanically stripping diacritics from already-clean text, not collected
-as naturally occurring undiacritized writing. Section 5.4's Bambara and Twi finding is direct
+as naturally occurring undiacritized writing. Section 5.5's Bambara and Twi finding is direct
 evidence that real text not built for this task can behave very differently from this synthetic
 condition, and the AfriADR numbers in Section 5.1 have not been separately validated against
-real user text of that kind. Section 5.3 shows that DER itself has no single standardized
+real user text of that kind. Section 5.4 shows that DER itself has no single standardized
 definition across this literature; our numbers are internally consistent and calibrated against
 one published result, but are not guaranteed comparable to every DER number reported elsewhere
 under a different definition. Section 6's complexity-profiling correlation is retrospective
@@ -671,12 +723,12 @@ than five independent fine-tunes, and may specifically help the two smallest lan
 Table 1, Fon and Ghomálá', where training data is scarcest. We did not train this variant and
 leave it as the most direct next test of the paper's own thesis. Two smaller experiments would
 also tighten specific claims made above: a matched-seed BiLSTM-CRF run, so that the `ibo` near-tie
-in Table 3 can be tested rather than eyeballed, and a single additional Ewe run with CER-based
-selection at 5 epochs, to separate the two changes Section 5.4 applied together. Similarly, AfriNorm's config
+in Table 5 can be tested rather than eyeballed, and a single additional Ewe run with CER-based
+selection at 5 epochs, to separate the two changes Section 5.5 applied together. Similarly, AfriNorm's config
 supports substituting ByT5-base for ByT5-small on a higher-resource language, but we did not run
 that configuration here, so whether the larger model changes the difficulty ranking in Section
 5.1 or Section 6 remains untested rather than negative evidence either way. Separately, the language-
-extension result in Section 5.4 is incomplete by design rather than by oversight: Bambara has a
+extension result in Section 5.5 is incomplete by design rather than by oversight: Bambara has a
 real, well-diacritized candidate source, but its licensing terms are unresolved, and no usable
 Twi source was found at all despite checking every candidate we could locate. Both remain open
 rather than solved, and we report that honestly rather than omitting the two languages
@@ -708,11 +760,11 @@ languages, while its performance on naturally undiacritized text remains unteste
 AfriNorm is developed at `github.com/atwine/afrinorm`. The repository is private at the time of
 writing and will be made public no later than submission. Every result reported in this paper
 is a committed, versioned artifact in that repository rather than a number available only on
-request: Table 1 and Table 2 correspond directly to `results/train_3seed.json`, Table 3 to
-`results/bilstm_crf_baseline.json` and `results/zeroshot_llm/`, Table 4 to
-`results/reproduce_ayoola_yad.json`, the Ewe result in Section 5.4 to
+request: Table 1 and Table 2 correspond directly to `results/train_3seed.json`, Table 5 to
+`results/bilstm_crf_baseline.json` and `results/zeroshot_llm/`, Table 6 to
+`results/reproduce_ayoola_yad.json`, the Ewe result in Section 5.5 to
 `results/train_ext_t14.json`, the Bambara and Twi results there to `results/train_ext.json` and
-`results/mafand_diacritic_coverage.json`, and Table 5 to `COMPLEXITY_PROFILE.md`. The package installs from
+`results/mafand_diacritic_coverage.json`, and Table 7 to `COMPLEXITY_PROFILE.md`. The package installs from
 source (`pip install -e .`) as of this writing; a PyPI release (`pip install afrinorm`) and
 HuggingFace model and dataset cards for each trained checkpoint are planned but not yet
 published. Citation guidance, including a machine-readable `CITATION.cff` file, is tracked as a
@@ -992,7 +1044,7 @@ results. Checkpoint evaluation and saving both run every epoch (`eval_strategy="
 |---|---|
 | Base model | `google/byt5-small` |
 | Max sequence length (input and target) | 512 |
-| Epochs | 5 (10 for the Ewe extension result, Section 5.4) |
+| Epochs | 5 (10 for the Ewe extension result, Section 5.5) |
 | Train / eval batch size | 8 / 8 |
 | Learning rate | 5e-4 |
 | Optimizer | AdamW (`adamw_torch`, HF default) |
@@ -1027,7 +1079,7 @@ Table 2's DER column.
 
 ### Appendix C: Zero-shot LLM prompt template
 
-The exact template used for the zero-shot Llama 3.3 70B baseline in Section 5.2, filled with
+The exact template used for the zero-shot Llama 3.3 70B baseline in Section 5.3, filled with
 each test sentence's language name and undiacritized text (`scripts/zeroshot_llm/zeroshot_llm.py`;
 the same template is stored with each language's scores in `results/zeroshot_llm/`):
 
