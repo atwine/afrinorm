@@ -148,8 +148,11 @@ Total: about 2 working days of focused work after the decisions, plus the journa
     from the logs and PROVENANCE files.
   - `atwine/afrinorm` stays private as the working repo.
   - Still open: which account or organisation owns the public repo (atwine or an ACE org).
-- **Q6. HuggingFace release.** Which models (10 per-language, 3 joint), and public or gated? Are you
-  happy with AfriADR's licence for derived models?
+- **Q6. HuggingFace release: DECIDED 2026-10-19.**
+  - Release all 3 joint models and the 10 per-language models as one public collection,
+    under Apache-2.0 (AfriADR's dataset card states Apache-2.0), crediting AfriADR.
+  - One joint model is marked as the default, chosen by **validation** score, never test.
+  - Ewe models are not released: none were kept, and MAFAND-MT is CC BY-NC.
 - **Q7. Authors and front matter.** Names, affiliations, funding, conflicts, contributions, and the
   ethics determination.
 - **Q8. CPU compute reporting.** The total as recorded with a caveat, or CPU time as a range
