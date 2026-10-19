@@ -43,8 +43,8 @@ naturally written text was not evaluated. The code and trained models will be re
 
 Many African languages are written with diacritics, such as tone marks, underdots and accents,
 that carry meaning. In Yorùbá, "Sugbon sibesibe, Mama o gbagbo" and its diacritized form,
-"Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́", are different sentences to a reader and to a model. A
-keyboard without Yorùbá support produces only the first. In Hausa, removing diacritics increases
+"Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́", are different sentences to a reader and to a model (example from
+Ojo et al., 2025). A keyboard without Yorùbá support produces only the first. In Hausa, removing diacritics increases
 the number of homographs (Abubakar et al., 2024). The marks are nonetheless often absent: input
 methods for them are hard to reach or cumbersome, and most electronic text in many African
 languages is written in plain ASCII (Scannell, 2011). For Yorùbá, diacritics are omitted from
@@ -68,7 +68,7 @@ et al., 2023), a T5 model (Olawole et al., 2024) and a ByT5 model (Gali and Muha
 each reported as a separate system. The most recent of these was compared against five publicly
 released Yorùbá models. The same byte-level recipe was also reapplied to Kashmiri (Malik et al.,
 2026). The one multilingual neural study of African languages that we found examined restoration
-alongside translation and reports no released implementation (Chen et al., 2024). Evaluation is
+alongside translation (Chen et al., 2024), and we found no released implementation of it. Evaluation is
 fragmented in the same way. Published systems are scored on different test sets and with
 different metric definitions, so their numbers are not directly comparable (Section 5.4). What is
 missing for African languages is a reusable neural implementation to which a language can be
@@ -119,7 +119,7 @@ Toyin et al. (2026), by contrast, found that many off-the-shelf language models 
 specialised diacritization models for Arabic and Yorùbá. For Hausa, diacritics have been
 addressed inside speech recognition instead (Abubakar et al., 2024). The one multilingual neural
 study that we found covers 36 African and 19 European languages (Chen et al., 2024). It examines
-how restoration and translation affect each other and reports no released implementation.
+how restoration and translation affect each other, and we found no released implementation.
 
 The architecture adopted here has prior evidence beyond African languages. Stankevičius et al.
 (2022) fine-tuned ByT5, which needs no language-specific model structures, on benchmark data for
@@ -136,9 +136,9 @@ inference to Kashmiri and released the model, data and code.
 How text is handled before any model is trained also affects diacritics. Gorman and Pinter
 (2025) argued that common preprocessing steps, including inconsistent encoding of accented
 characters and the stripping of diacritics, degrade NLP systems across languages and scripts.
-Janssen (2026) released flexiPipe, a uniform NLP pipeline for 33 African languages that includes
-Unicode normalisation, which it identifies as an often overlooked step with a significant effect
-on African NLP. flexiPipe addresses tasks other than diacritic restoration. AfriNorm normalises
+Janssen (2026) released flexiPipe, a uniform front-end for NLP pipelines in 33 African languages
+built on Universal Dependencies-compatible training data. It includes Unicode normalisation,
+which it identifies as an often overlooked step with a significant effect on African NLP. AfriNorm normalises
 all text before training (Section 3), and Section 5.1 reports an encoding artifact in the
 AfriADR references that affects one metric.
 
@@ -153,8 +153,9 @@ and Pinter to the five AfriADR languages.
 These strands leave one combination unaddressed. Statistical packages covered many African
 languages but predate neural models. Neural systems for African languages each target a single
 language. Language-independent neural tools exist, but the twelve-language dataset built for them
-includes no African language. The multilingual neural study reports no released implementation.
-Usable pipelines for many African languages exist, but for other tasks. To our knowledge, no
+includes no African language. We found no released implementation of the multilingual neural study.
+Usable NLP pipelines for many African languages exist, but none that we found restores
+diacritics. To our knowledge, no
 existing implementation lets a new African language be added to a byte-level restoration model
 through configuration alone and scores every language under one protocol. AfriNorm
 addresses that combination, although none of its individual components is new.
@@ -172,8 +173,8 @@ It requires no language-specific vocabulary or tokenizer: every script this benc
 including combining diacritic marks, is representable as UTF-8 bytes with no out-of-vocabulary
 risk, so adding a language never requires extending or retraining a tokenizer. It performs well
 under exactly the data conditions this benchmark presents — a few thousand sentence pairs per
-language rather than billions of tokens — where massively multilingual subword models have been
-shown to underperform (Coto-Solano et al., 2026). It is also the architecture the most recent
+language rather than billions of tokens — where massively multilingual models performed less
+well in a comparable low-resource study (Coto-Solano et al., 2026). It is also the architecture the most recent
 single-language systems in this space have converged on independently (Section 2), evidence
 that this is not an idiosyncratic choice for this benchmark alone.
 
@@ -212,19 +213,18 @@ different data source — the only new code was the loader and the per-language 
 We take this as direct empirical evidence for the paper's system contribution: a language is
 added by supplying a config and a corpus, not by writing a new training pipeline.
 
-Two further constraints are enforced in code rather than left as hoped-for model behavior,
-following a failure mode this literature has documented explicitly. At inference, output is
+Two further constraints are enforced in code rather than left as hoped-for model behavior. At inference, output is
 constrained to a skeleton-preserving projection: the model's output is aligned to the input on
 base letters, and a diacritic mark is kept only where that alignment holds, so the model may add,
 remove, or change a diacritic mark but can never alter a base letter that was already correct.
-Malik et al. (2026) build the identical constraint into their Kashmiri system under the same
-name, after observing that an unconstrained byte-level model can otherwise silently corrupt
-words that were already correct. Before training, all text is normalized to Unicode's
+Malik et al. (2026) use the same constraint, under the same name, in their Kashmiri system to
+keep the original base-letter sequence intact. Before training, all text is normalized to Unicode's
 composed form (NFC): without this step, a visually identical character can be represented by two
 different byte sequences depending on whether it arrives precomposed or as a base letter plus a
 combining mark, silently splitting one character into two distinct training targets. Ansary et
-al. (2024) document the same precompose-versus-decompose ambiguity for Indic abugida scripts;
-we confirmed it was directly relevant here rather than assuming so, finding that one of the
+al. (2024) report that inconsistent Unicode encoding produces malformed words in Indic scripts
+and propose a normaliser for it.
+We confirmed that the composed-versus-decomposed split was directly relevant here, finding that one of the
 five AfriADR languages had the majority of its rows stored in decomposed form before this
 normalization was applied. An isolated ablation on that language (`bbj`), holding an unrelated
 decoding fix from the same development phase constant, measures the effect directly rather than
