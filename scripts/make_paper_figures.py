@@ -35,7 +35,7 @@ dspec.loader.exec_module(diagrams)
 LANGS, NAMES, load = mpt.LANGS, mpt.NAMES, mpt.load
 
 # Categorical slots in fixed order (dataviz reference palette, light mode). Text stays in ink.
-BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"
 INK, INK_2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
 
 mpl.rcParams.update({
@@ -68,32 +68,35 @@ def fig2_config() -> None:
     save(diagrams.draw_config(ROOT / "configs" / "languages"), "figure2_config")
 
 
-def fig2_main(five: dict) -> None:
+def fig3_size_vs_der(five: dict, three: dict) -> None:
+    """Figure 3: DER per language against training-set size, each seed and the mean."""
     s = five["summary"]
-    order = mpt.by_der(s)
-    fig, ax = plt.subplots(figsize=(6.0, 2.4))
-    for row, lang in enumerate(order):
-        seeds = [v["der"] for v in s[lang]["per_seed"].values()]
-        mean = s[lang]["projected"]["der"]["mean"]
-        ax.scatter(seeds, [row] * len(seeds), s=22, color=BLUE, alpha=0.55, linewidths=0, zorder=3)
-        ax.scatter([mean], [row], s=110, marker="|", color=INK, linewidths=1.6, zorder=4)
-        ax.text(max(seeds) + 0.008, row, mt(mean), ha="left", va="center", fontsize=7.2, color=INK)
-    ax.set_yticks(range(len(order)), [label(lang) for lang in order])
-    ax.set_ylim(len(order) - 0.4, -0.6)
-    ax.set_xlim(0, 0.42)
-    ax.set_xlabel("DER (lower is better)")
-    ax.grid(axis="y", visible=False)
-    ax.scatter([], [], s=22, color=BLUE, alpha=0.55, linewidths=0, label="one seed (42–46)")
-    ax.scatter([], [], s=80, marker="|", color=INK, linewidths=1.6, label="mean of five seeds")
-    ax.legend(loc="upper right", handletextpad=0.3)
-    save(fig, "figure3_main_der")
+    colors = dict(zip(mpt.by_der(s), [BLUE, ORANGE, AQUA, YELLOW, MAGENTA], strict=True))
+    fig, ax = plt.subplots(figsize=(6.0, 3.4))
+    for lang in mpt.by_der(s):
+        n = three["summary"][lang]["n_train"]
+        vals = [v["der"] for v in s[lang]["per_seed"].values()]
+        ax.scatter([n] * len(vals), vals, s=14, color=colors[lang], alpha=0.55, lw=0, zorder=3)
+        m = s[lang]["projected"]["der"]["mean"]
+        ax.scatter([n], [m], s=70, color=colors[lang], ec="white", lw=1.2, zorder=4)
+        dx, ha = (-120, "right") if lang == "ibo" else (120, "left")
+        ax.annotate(f"{label(lang)}\n{mt(m)}", (n, m), xytext=(n + dx, m), fontsize=7.2,
+                    color=INK, va="center", ha=ha, textcoords="data")
+    ax.set_xlim(1800, 7600)
+    ax.set_ylim(0, 0.45)
+    ax.set_xlabel("Training sentences")
+    ax.set_ylabel("DER (lower is better)")
+    ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.text(1850, 0.43, "large dot: mean of five seeds; small dots: single seeds", fontsize=7,
+            color=MUTED, va="top")
+    save(fig, "figure3_der_vs_size")
 
 
 def mt(value: float) -> str:
     return mpt.num(value)
 
 
-def fig3_joint(five: dict, extra: dict) -> None:
+def fig4_joint(five: dict, extra: dict) -> None:
     pairs = extra["joint_vs_separate"]["pairs"]
     order = mpt.by_der(five["summary"])
     fig, ax = plt.subplots(figsize=(6.0, 2.4))
@@ -119,7 +122,7 @@ def fig3_joint(five: dict, extra: dict) -> None:
     save(fig, "figure4_joint_vs_separate")
 
 
-def fig4_baselines(five: dict, extra: dict, bilstm: dict, llm: dict) -> None:
+def fig5_baselines(five: dict, extra: dict, bilstm: dict, llm: dict) -> None:
     s, joint = five["summary"], extra["joint_vs_separate"]["by_language"]
     order = mpt.by_der(s)
     series = [
@@ -146,7 +149,7 @@ def fig4_baselines(five: dict, extra: dict, bilstm: dict, llm: dict) -> None:
     save(fig, "figure5_baselines")
 
 
-def fig5_errors(err: dict) -> None:
+def fig6_errors(err: dict) -> None:
     groups = (("unseen", "unseen in training", MUTED), ("one_form", "one spelling in training", AQUA),
               ("ambiguous", "several spellings in training", ORANGE))
     order = ("ibo", "wol", "yor", "fon", "bbj")
@@ -200,7 +203,7 @@ def fig5_errors(err: dict) -> None:
     save(fig, "figure6_error_analysis")
 
 
-def fig6_complexity(five: dict) -> None:
+def fig7_complexity(five: dict) -> None:
     c, s = five["complexity_vs_der_mean"], five["summary"]
     metrics = (("RS", "RS"), ("DTS", "DTS"), ("DSS", "DSS"), ("density", "Diacritic density"))
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 2.1), sharey=True)
@@ -226,11 +229,11 @@ def main() -> None:
            for lang in LANGS}
     fig1_workflow()
     fig2_config()
-    fig2_main(five)
-    fig3_joint(five, extra)
-    fig4_baselines(five, extra, load("bilstm_crf_baseline_3seed.json"), llm)
-    fig5_errors(load("error_analysis.json"))
-    fig6_complexity(five)
+    fig3_size_vs_der(five, load("train_3seed.json"))
+    fig4_joint(five, extra)
+    fig5_baselines(five, extra, load("bilstm_crf_baseline_3seed.json"), llm)
+    fig6_errors(load("error_analysis.json"))
+    fig7_complexity(five)
     print(f"wrote {len(list(OUT.glob('*.png')))} figures to {OUT}")
 
 
