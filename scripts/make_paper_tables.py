@@ -216,14 +216,32 @@ def t_errors(err: dict) -> str:
         non_majority = statistics.mean(
             s["word_level"]["ambiguous_detail"]["share_of_ambiguous_words_needing_a_non_majority_spelling"]
             for s in seeds)
+        def correct(kind: str, seeds=seeds) -> float:
+            return statistics.mean(s["word_level"]["ambiguous_detail"][f"reference_is_{kind}_and_correct"]
+                                   / s["word_level"]["ambiguous_detail"][f"reference_is_{kind}"]
+                                   for s in seeds)
         rows.append([lang_cell(lang),
                      *(f"{mean_of(g, 'share_of_words'):.0%} / {mean_of(g, 'error_rate'):.1%}"
                        for g in ("unseen", "one_form", "ambiguous")),
-                     f"{mean_of('ambiguous', 'share_of_all_errors'):.0%}", f"{non_majority:.0%}"])
+                     f"{mean_of('ambiguous', 'share_of_all_errors'):.0%}", f"{non_majority:.0%}",
+                     f"{correct('most_frequent'):.1%} / {correct('other'):.1%}"])
     return table(["Language", "Unseen: share / error rate", "One spelling: share / error rate",
                   "Several spellings: share / error rate", "Share of errors on several-spelling words",
-                  "Several-spelling words needing a non-majority spelling"], rows) + \
+                  "Several-spelling words needing a non-majority spelling",
+                  "Correct when the reference is the most frequent / a less frequent spelling"], rows) + \
         "\nMeans of seeds 45 and 46. Word = whitespace token (see scripts/error_analysis.py).\n"
+
+
+def t_coverage(cov: dict) -> str:
+    names = {"ewe": "Ewe (`ewe`)", "bam": "Bambara (`bam`)", "twi": "Twi (`twi`)"}
+    rows = []
+    for lang in ("ewe", "bam", "twi"):
+        tr, te = cov["summary"][lang]["train"], cov["summary"][lang]["test"]
+        rows.append([names[lang], f"{tr['n_sentences']:,}", f"{tr['fraction_sentences_with_marks']:.1%}",
+                     f"{tr['n_marked_letters']:,}", f"{te['n_sentences']:,}",
+                     f"{te['fraction_sentences_with_marks']:.1%}"])
+    return table(["Language (MAFAND-MT)", "Train sentences", "Train: share with a mark",
+                  "Train: marked letters", "Test sentences", "Test: share with a mark"], rows)
 
 
 def build() -> dict[str, str]:
@@ -242,6 +260,7 @@ def build() -> dict[str, str]:
         "table_joint": t_joint(five, extra),
         "table_ewe": t_ewe(extra, ext5_loss, ext5_cer),
         "table_byt5_base": t_base(extra),
+        "table_coverage": t_coverage(load("mafand_diacritic_coverage.json")),
         "appendix_b_all_metrics": tb_appendix(five),
         "appendix_projection": t_projection(load("projection_on_off.json")),
         "appendix_error_analysis": t_errors(load("error_analysis.json")),

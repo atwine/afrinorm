@@ -12,6 +12,7 @@ Google Fonts and needs nothing else.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import html
 import re
@@ -98,9 +99,23 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60]
 
 
+def figure_html(block: str) -> str:
+    """A figure block is an image line followed by its bold caption line. The image is inlined
+    as a data URI so the page stays a single self-contained file."""
+    image, _, caption = block.partition("\n")
+    match = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", image)
+    alt, path = match.group(1), match.group(2)
+    data = base64.b64encode((ROOT / path).read_bytes()).decode("ascii")
+    return (f'<figure><div class="fig-frame"><img src="data:image/png;base64,{data}" '
+            f'alt="{html.escape(alt)}" loading="lazy"></div>'
+            f'<figcaption>{MD.renderInline(math(caption.strip()))}</figcaption></figure>')
+
+
 def render_block(block: str) -> str:
     if block.startswith("```bibtex"):
         return bib_html(block)
+    if block.startswith("!["):
+        return figure_html(block)
     if block.startswith("> **[FIGURE PLACEHOLDER"):
         inner = MD.render(math("\n".join(line[2:] if line.startswith("> ") else line.lstrip(">")
                                          for line in block.splitlines())))
@@ -217,6 +232,11 @@ p > strong:only-child {{ display: block; font: 500 0.875rem/1.45 var(--sans); }}
 body.hide-changes .changed {{ background: none; box-shadow: none; border-left-color: transparent; }}
 .fig-placeholder {{ border: 1.5px dashed var(--accent); background: var(--placeholder); border-radius: 6px; padding: 1rem 1.1rem 0.25rem; margin: 0 0 1.25rem; font: 400 0.875rem/1.5 var(--sans); }}
 .fig-placeholder p {{ hyphens: manual; }}
+figure {{ margin: 0.5rem 0 1.5rem; }}
+.fig-frame {{ background: #ffffff; border: 1px solid var(--rule); border-radius: 4px; padding: 0.75rem; overflow-x: auto; }}
+.fig-frame img {{ display: block; width: 100%; max-width: 100%; height: auto; min-width: 520px; }}
+figcaption {{ font: 400 0.875rem/1.45 var(--sans); margin-top: 0.6rem; }}
+figcaption strong {{ font-weight: 500; }}
 .fig-tag {{ font: 600 0.7rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6rem; }}
 .refs {{ font-size: 0.9rem; padding-left: 1.4rem; display: grid; gap: 0.45rem; }}
 .ref-title {{ font-style: italic; }}

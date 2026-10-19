@@ -35,6 +35,9 @@ dev = [
 kaggle = [
     "kaggle>=1.6",
 ]
+paper = [
+    "matplotlib>=3.8",
+]
 baselines = [
     "pytorch-crf>=0.7.2",
 ]
