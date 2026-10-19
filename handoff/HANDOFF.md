@@ -1960,3 +1960,25 @@ below for full detail.
   BiLSTM single-run near-tie detail; the Bambara 14% no-break-space detail.
 - Front matter: author list, affiliations (ACE, IDI, Makerere SCS) and corresponding email added;
   which author has which affiliation is still a placeholder.
+
+## 44. 2026-10-19: figures redesigned one at a time, figure folder indexed
+
+- User picked one of five drafts for each figure: 1 = E (vertical workflow with close-ups),
+  2 = A (annotated bbj.yaml), 3 = D (DER against training size), 4 = E (joint gain by language
+  and by seed, with p-values), 5 = B (grouped bars by approach), 6 = B (one block chart per
+  language: width = share of words, height = error rate, area = share of errors). Figure 7 is next.
+- §1/§3 wording corrected: adding a language means a config file, a data loader and a run script;
+  shared training and scoring code unchanged (commit aa668d8 is the evidence).
+- paper_figures/ is the figure folder: PDF (vector, fonts embedded, master for the journal) and
+  PNG (300 dpi, reading copy). paper_figures/README.md is an index written by
+  scripts/index_paper_figures.py: section and line of each figure, drawing function, result
+  files read, sizes, smallest text. tests/test_paper_figures_index.py fails when it is stale.
+- LRE artwork rules (read 2026-10-19 on the journal's submission-guidelines page, recorded in the
+  index): EPS preferred for vector, bitmaps 600 dpi for colour diagrams, files named Fig1.eps
+  etc., width 174 mm (or 119 mm if LRE is a small-format journal, unconfirmed), lettering 8 to
+  12 pt, no captions inside figures, captions start with bold "Fig. 1" and no full stop.
+- Gap for formatting time: smallest text is 4.4 to 4.8 pt in Figures 1 and 2 and 6.4 to 7.0 pt in
+  Figures 3 to 7, below the 8 pt asked. Figures 4 to 6 carry a one-line note inside the image that
+  the journal would want in the caption. Not changed yet; user to decide.
+- LRE has a "special focus: less-resourced languages" track; the cover letter must say so if
+  the paper goes there. User to decide.

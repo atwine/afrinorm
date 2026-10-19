@@ -173,57 +173,40 @@ def fig5_baselines(five: dict, extra: dict, bilstm: dict, llm: dict) -> None:
     save(fig, "figure5_baselines")
 
 
-def fig6_errors(err: dict) -> None:
-    groups = (("unseen", "unseen in training", MUTED), ("one_form", "one spelling in training", AQUA),
-              ("ambiguous", "several spellings in training", ORANGE))
-    order = ("ibo", "wol", "yor", "fon", "bbj")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.5), gridspec_kw={"width_ratios": [1.35, 1]})
+def fig6_errors(err: dict, five: dict) -> None:
+    """Figure 6: word errors by word group, one block chart per language (area = errors)."""
+    order = mpt.by_der(five["summary"])
+    colors = dict(zip(order, [BLUE, ORANGE, AQUA, YELLOW, MAGENTA], strict=True))
+    violet = "#6250d6"
+    groups = (("unseen", "unseen in training", "#c9c7c1"),
+              ("one_form", "one spelling in training", "#9d9b95"),
+              ("ambiguous", "several spellings in training", violet))
 
-    def mean(lang: str, getter) -> float:
-        return statistics.mean(getter(sd) for sd in err["languages"][lang]["seeds"].values())
+    def mean(lang: str, key: str, field: str) -> float:
+        return statistics.mean(sd["word_level"]["groups"][key][field]
+                               for sd in err["languages"][lang]["seeds"].values())
 
-    for row, lang in enumerate(order):
+    fig, axes = plt.subplots(1, 5, figsize=(7.2, 2.9), sharey=True, gridspec_kw={"wspace": 0.3})
+    for ax, lang in zip(axes, order, strict=True):
         left = 0.0
         for key, _, color in groups:
-            share = mean(lang, lambda sd, k=key: sd["word_level"]["groups"][k]["share_of_all_errors"])
-            ax1.barh(row, share, left=left, height=0.62, color=color, edgecolor="white", linewidth=1.2)
-            if share > 0.08:
-                ax1.text(left + share / 2, row, f"{share:.0%}", ha="center", va="center",
-                         fontsize=7, color="white" if key != "one_form" else INK)
-            left += share
-    ax1.set_yticks(range(len(order)), [label(g) for g in order])
-    ax1.set_ylim(len(order) - 0.5, -0.5)
-    ax1.set_xlim(0, 1)
-    ax1.xaxis.set_major_formatter(mpl.ticker.PercentFormatter(1.0))
-    ax1.set_xlabel("Share of word errors, by how the word appeared in training")
-    ax1.grid(visible=False)
-    ax1.legend(handles=[mpl.patches.Patch(color=c, label=n) for _, n, c in groups],
-               loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=3, fontsize=7,
-               handlelength=1.0, columnspacing=0.8)
-
-    def detail(sd: dict) -> dict:
-        return sd["word_level"]["ambiguous_detail"]
-
-    for row, lang in enumerate(order):
-        majority = mean(lang, lambda sd: detail(sd)["reference_is_most_frequent_and_correct"]
-                        / detail(sd)["reference_is_most_frequent"])
-        other = mean(lang, lambda sd: detail(sd)["reference_is_other_and_correct"]
-                     / detail(sd)["reference_is_other"])
-        ax2.plot([other, majority], [row, row], color=GRID, linewidth=2, zorder=2)
-        ax2.scatter([majority], [row], s=30, color=BLUE, zorder=3, edgecolors="white", linewidths=0.8)
-        ax2.scatter([other], [row], s=30, color=ORANGE, marker="D", zorder=3, edgecolors="white",
-                    linewidths=0.8)
-    ax2.set_yticks(range(len(order)), [""] * len(order))
-    ax2.set_ylim(len(order) - 0.5, -0.5)
-    ax2.set_xlim(0, 1)
-    ax2.xaxis.set_major_formatter(mpl.ticker.PercentFormatter(1.0))
-    ax2.set_xlabel("Several-spelling words restored correctly")
-    ax2.grid(axis="y", visible=False)
-    ax2.scatter([], [], s=30, color=BLUE, label="correct spelling is the most frequent one")
-    ax2.scatter([], [], s=30, color=ORANGE, marker="D", label="correct spelling is a less frequent one")
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.45, -0.24), ncol=1, fontsize=7,
-               handletextpad=0.2)
-    fig.tight_layout(w_pad=1.2)
+            width, height = mean(lang, key, "share_of_words"), mean(lang, key, "error_rate")
+            ax.bar(left, height, width=width, align="edge", color=color, ec="white", lw=1.0, zorder=2)
+            if key == "ambiguous":
+                ax.text(left + width / 2, height + 0.02, f"{height:.0%}", ha="center", va="bottom",
+                        fontsize=6.6, color=violet)
+            left += width
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 0.6)
+        ax.set_xticks([0, 1], ["0", "100%"], fontsize=6.4)
+        ax.set_title(label(lang), fontsize=7.4, color=colors[lang])
+        ax.grid(visible=False)
+    axes[0].yaxis.set_major_formatter(mpl.ticker.PercentFormatter(1.0, decimals=0))
+    axes[0].set_ylabel("Error rate within the group")
+    fig.text(0.5, -0.04, "Bar width: share of test words in the group. Bar height: its error "
+             "rate. Bar area: its share of all errors.", ha="center", fontsize=7, color=INK_2)
+    fig.legend(handles=[mpl.patches.Patch(color=c, label=n) for _, n, c in groups],
+               loc="lower center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=6.8)
     save(fig, "figure6_error_analysis")
 
 
@@ -256,7 +239,7 @@ def main() -> None:
     fig3_size_vs_der(five, load("train_3seed.json"))
     fig4_joint(five, extra)
     fig5_baselines(five, extra, load("bilstm_crf_baseline_3seed.json"), llm)
-    fig6_errors(load("error_analysis.json"))
+    fig6_errors(load("error_analysis.json"), five)
     fig7_complexity(five)
     print(f"wrote {len(list(OUT.glob('*.png')))} figures to {OUT}")
 
