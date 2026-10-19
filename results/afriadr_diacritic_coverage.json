@@ -1,0 +1,94 @@
+{
+  "_meta": {
+    "script": "scripts/afriadr_diacritic_coverage.py",
+    "definition": "A sentence is marked when its reference contains at least one combining mark after NFD decomposition, as DER counts marks.",
+    "source": "masakhane/AfriADR via afrinorm.data.afriadr.load_split"
+  },
+  "summary": {
+    "bbj": {
+      "train": {
+        "n_sentences": 2232,
+        "n_with_marks": 2227,
+        "fraction_sentences_with_marks": 0.9977598566308243
+      },
+      "validation": {
+        "n_sentences": 1133,
+        "n_with_marks": 1131,
+        "fraction_sentences_with_marks": 0.9982347749338041
+      },
+      "test": {
+        "n_sentences": 1430,
+        "n_with_marks": 1425,
+        "fraction_sentences_with_marks": 0.9965034965034965
+      }
+    },
+    "fon": {
+      "train": {
+        "n_sentences": 2637,
+        "n_with_marks": 2625,
+        "fraction_sentences_with_marks": 0.9954493742889647
+      },
+      "validation": {
+        "n_sentences": 1227,
+        "n_with_marks": 1222,
+        "fraction_sentences_with_marks": 0.9959250203748982
+      },
+      "test": {
+        "n_sentences": 1579,
+        "n_with_marks": 1577,
+        "fraction_sentences_with_marks": 0.9987333755541482
+      }
+    },
+    "ibo": {
+      "train": {
+        "n_sentences": 6998,
+        "n_with_marks": 6643,
+        "fraction_sentences_with_marks": 0.9492712203486711
+      },
+      "validation": {
+        "n_sentences": 1500,
+        "n_with_marks": 1415,
+        "fraction_sentences_with_marks": 0.9433333333333334
+      },
+      "test": {
+        "n_sentences": 1500,
+        "n_with_marks": 1397,
+        "fraction_sentences_with_marks": 0.9313333333333333
+      }
+    },
+    "wol": {
+      "train": {
+        "n_sentences": 3360,
+        "n_with_marks": 3248,
+        "fraction_sentences_with_marks": 0.9666666666666667
+      },
+      "validation": {
+        "n_sentences": 1506,
+        "n_with_marks": 1461,
+        "fraction_sentences_with_marks": 0.9701195219123506
+      },
+      "test": {
+        "n_sentences": 1500,
+        "n_with_marks": 1453,
+        "fraction_sentences_with_marks": 0.9686666666666667
+      }
+    },
+    "yor": {
+      "train": {
+        "n_sentences": 6644,
+        "n_with_marks": 6611,
+        "fraction_sentences_with_marks": 0.9950331125827815
+      },
+      "validation": {
+        "n_sentences": 1544,
+        "n_with_marks": 1544,
+        "fraction_sentences_with_marks": 1.0
+      },
+      "test": {
+        "n_sentences": 1558,
+        "n_with_marks": 1556,
+        "fraction_sentences_with_marks": 0.9987163029525032
+      }
+    }
+  }
+}
