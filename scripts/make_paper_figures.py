@@ -97,28 +97,40 @@ def mt(value: float) -> str:
 
 
 def fig4_joint(five: dict, extra: dict) -> None:
-    pairs = extra["joint_vs_separate"]["pairs"]
-    order = mpt.by_der(five["summary"])
-    fig, ax = plt.subplots(figsize=(6.0, 2.4))
-    ax.axvline(0, color=INK_2, linewidth=0.8, zorder=2)
-    markers = {42: "o", 43: "s", 44: "D"}
+    """Figure 4: change in DER with one joint model, by language and by seed."""
+    s, j = five["summary"], extra["joint_vs_separate"]
+    order = mpt.by_der(s)
+    colors = dict(zip(order, [BLUE, ORANGE, AQUA, YELLOW, MAGENTA], strict=True))
+    seeds = sorted({p["seed"] for p in j["pairs"]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.8),
+                                   gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.5})
     for row, lang in enumerate(order):
-        rel = [p for p in pairs if p["lang"] == lang]
-        for p in rel:
-            ax.scatter(100 * p["relative"], row, s=30, marker=markers[p["seed"]], color=ORANGE,
-                       edgecolors="white", linewidths=0.8, zorder=3)
-        m = statistics.mean(p["relative"] for p in rel)
-        ax.text(100 * m, row - 0.3, f"{100 * m:+.1f}%", ha="center", va="bottom", fontsize=7.2,
-                color=INK)
-    ax.set_yticks(range(len(order)), [label(lang) for lang in order])
-    ax.set_ylim(len(order) - 0.5, -0.8)
-    ax.set_xlabel("Change in DER, joint model against separate models (%)")
-    ax.grid(axis="y", visible=False)
-    for seed, mk in markers.items():
-        ax.scatter([], [], s=30, marker=mk, color=ORANGE, edgecolors="white", label=f"seed {seed}")
-    ax.legend(loc="upper left", handletextpad=0.2, ncol=3, columnspacing=0.8)
-    ax.text(0.4, len(order) - 0.62, "joint worse →", fontsize=7, color=INK_2, ha="left")
-    ax.text(-0.4, len(order) - 0.62, "← joint better", fontsize=7, color=INK_2, ha="right")
+        m = statistics.mean(100 * p["relative"] for p in j["pairs"] if p["lang"] == lang)
+        ax1.barh(row, m, height=0.55, color=colors[lang], zorder=2)
+        ax1.text(m - 0.4, row, f"{m:+.1f}%", va="center", ha="right", fontsize=7.2, color=INK)
+    ax1.axvline(0, color=INK_2, lw=0.9)
+    ax1.set_yticks(range(len(order)), [label(g) for g in order])
+    ax1.set_ylim(len(order) - 0.5, -0.5)
+    ax1.set_xlim(-18, 1)
+    ax1.set_xticks([-15, -10, -5, 0])
+    ax1.set_xlabel("Change in DER (%), by language,\nmean of 3 seeds")
+    ax1.grid(axis="y", visible=False)
+    by_seed = j["der_paired"]["by_seed"]
+    vals = [100 * by_seed[str(seed)]["mean_relative_difference"] for seed in seeds]
+    ax2.bar(range(len(seeds)), vals, width=0.55, color=MUTED, zorder=2)
+    for i, v in enumerate(vals):
+        ax2.text(i, v - 0.3, f"{v:+.1f}%", ha="center", va="top", fontsize=7.2, color=INK)
+    ax2.axhline(0, color=INK_2, lw=0.9)
+    ax2.set_xticks(range(len(seeds)), [f"seed {seed}" for seed in seeds])
+    ax2.set_ylim(-8, 0.8)
+    ax2.set_ylabel("Change in DER (%)")
+    ax2.set_xlabel("By seed, mean of 5 languages")
+    ax2.grid(axis="x", visible=False)
+    paired = j["der_paired"]
+    fig.text(0.5, -0.12, f"Joint lower in {paired['joint_lower']} of {paired['n_pairs']} pairs. "
+             f"Exact sign-flip p: {paired['exact_sign_flip_p_two_sided']:.4f} over pairs; "
+             f"{paired['by_seed_exact_sign_flip_p_two_sided']:.2f} with the seed as unit (n = 3).",
+             ha="center", fontsize=7, color=INK_2)
     save(fig, "figure4_joint_vs_separate")
 
 
