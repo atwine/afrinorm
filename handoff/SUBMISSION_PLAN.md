@@ -138,8 +138,9 @@ Total: about 2 working days of focused work after the decisions, plus the journa
     statements, and whether to pay for the open-access option.
 - **Q3. Title: DECIDED 2026-10-19.** "AfriNorm: An Open, Extensible System for Diacritic
   Restoration in African Languages".
-- **Q4. Few-shot LLM (#24).** Drop it and state it as a limitation, or run it before submitting
-  (about a day)?
+- **Q4. Few-shot LLM (#24): DECIDED 2026-10-19, drop it.** State in §7 that only zero-shot was
+  tested and that few-shot is future work (citing Toyin et al. 2026). Close #24 with that note.
+  Run it only if a reviewer asks.
 - **Q5. Code availability.** Make the repo public at submission, or give reviewers access another
   way?
 - **Q6. HuggingFace release.** Which models (10 per-language, 3 joint), and public or gated? Are you
