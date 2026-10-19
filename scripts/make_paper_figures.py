@@ -135,29 +135,41 @@ def fig4_joint(five: dict, extra: dict) -> None:
 
 
 def fig5_baselines(five: dict, extra: dict, bilstm: dict, llm: dict) -> None:
-    s, joint = five["summary"], extra["joint_vs_separate"]["by_language"]
+    """Figure 5: DER by approach, grouped bars with the range across seeds."""
+    s, pairs = five["summary"], extra["joint_vs_separate"]["pairs"]
     order = mpt.by_der(s)
-    series = [
-        ("ByT5, per language (5 seeds)", BLUE, "o", lambda g: s[g]["projected"]["der"]["mean"]),
-        ("ByT5, joint (3 seeds)", ORANGE, "s", lambda g: joint[g]["der"]["joint"]["mean"]),
-        ("BiLSTM-CRF (3 seeds)", AQUA, "^",
-         lambda g: statistics.mean(r["scores"]["der"] for r in bilstm["runs"][g].values())),
-        ("Zero-shot Llama 3.3 70B (4-bit)", YELLOW, "D", lambda g: llm[g]["scores"]["der"]),
-    ]
-    fig, ax = plt.subplots(figsize=(6.0, 2.8))
-    offsets = (-0.24, -0.08, 0.08, 0.24)
-    for (name, color, mk, value), off in zip(series, offsets, strict=True):
-        ax.scatter([value(g) for g in order], [r + off for r in range(len(order))], s=30, marker=mk,
-                   color=color, edgecolors="white", linewidths=0.8, zorder=3, label=name)
-    ax.set_xscale("log")
-    ax.set_xticks([0.05, 0.1, 0.2, 0.5, 1.0], ["0.05", "0.1", "0.2", "0.5", "1.0"])
-    ax.minorticks_off()
-    ax.set_xlim(0.04, 1.1)
-    ax.set_yticks(range(len(order)), [label(g) for g in order])
-    ax.set_ylim(len(order) - 0.5, -0.5)
-    ax.set_xlabel("DER, log scale (lower is better)")
-    ax.grid(axis="y", visible=False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.22), ncol=2, handletextpad=0.3)
+    runs = {
+        "byt5": lambda g: [v["der"] for v in s[g]["per_seed"].values()],
+        "joint": lambda g: [p["joint_der"] for p in pairs if p["lang"] == g],
+        "bilstm": lambda g: [r["scores"]["der"] for r in bilstm["runs"][g].values()],
+        "llm": lambda g: [llm[g]["scores"]["der"]],
+    }
+    approaches = [("byt5", "ByT5, per language (5 seeds)", BLUE),
+                  ("joint", "ByT5, joint (3 seeds)", ORANGE),
+                  ("bilstm", "BiLSTM-CRF (3 seeds)", AQUA),
+                  ("llm", "Llama 3.3 70B, zero-shot (1 run)", YELLOW)]
+    fig, ax = plt.subplots(figsize=(7.0, 3.0))
+    w = 0.2
+    for i, g in enumerate(order):
+        for k, (key, _, c) in enumerate(approaches):
+            vals = runs[key](g)
+            x = i + (k - 1.5) * w
+            hatched = key == "llm"
+            ax.bar(x, statistics.mean(vals), width=w * 0.92, color=c, zorder=2,
+                   hatch="////" if hatched else None, ec="white" if hatched else None)
+            if len(vals) > 1:
+                ax.plot([x, x], [min(vals), max(vals)], color=INK, lw=0.9, zorder=3)
+    ax.set_xticks(range(len(order)), [label(g) for g in order], fontsize=7.6)
+    ax.set_ylabel("DER (lower is better)")
+    ax.set_ylim(0, 0.95)
+    ax.grid(axis="x", visible=False)
+    handles = [mpl.patches.Patch(facecolor=c, edgecolor="white" if key == "llm" else c,
+                                 hatch="////" if key == "llm" else None, label=name)
+               for key, name, c in approaches]
+    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.36), ncol=2,
+              fontsize=7.2)
+    ax.text(-0.45, 0.93, "black lines: range across seeds; hatched: upper bound (Section 4.4)",
+            fontsize=6.6, color=MUTED, ha="left", va="top")
     save(fig, "figure5_baselines")
 
 
