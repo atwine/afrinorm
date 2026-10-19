@@ -211,22 +211,41 @@ def fig6_errors(err: dict, five: dict) -> None:
 
 
 def fig7_complexity(five: dict) -> None:
+    """Figure 7: DSS against DER in a large panel, the other three measures in small ones."""
     c, s = five["complexity_vs_der_mean"], five["summary"]
-    metrics = (("RS", "RS"), ("DTS", "DTS"), ("DSS", "DSS"), ("density", "Diacritic density"))
-    fig, axes = plt.subplots(1, 4, figsize=(7.2, 2.1), sharey=True)
-    nudge = {"ibo": (4, -9), "wol": (4, 3), "yor": (-4, 4), "fon": (4, -9), "bbj": (-4, 3)}
-    for ax, (key, title) in zip(axes, metrics, strict=True):
-        for lang in LANGS:
-            x, y = c[key]["values"][lang], s[lang]["projected"]["der"]["mean"]
-            ax.scatter(x, y, s=26, color=BLUE, edgecolors="white", linewidths=0.8, zorder=3)
-            dx, dy = nudge[lang]
-            ax.annotate(lang, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=6.8,
-                        color=INK, ha="right" if dx < 0 else "left")
-        ax.set_title(f"{title}\nρ = {c[key]['spearman_vs_der']:+.1f}, p = {c[key]['exact_two_sided_p']:.2f}",
-                     color=INK, fontsize=8)
-        ax.margins(x=0.25, y=0.15)
-    axes[0].set_ylabel("DER (5 seeds)")
-    fig.tight_layout(w_pad=0.6)
+    order = mpt.by_der(s)
+    colors = dict(zip(order, [BLUE, ORANGE, AQUA, YELLOW, MAGENTA], strict=True))
+    names = {"DSS": "DSS (bits)", "DTS": "DTS (bits)", "RS": "RS (bits)", "density": "Density"}
+    measures = sorted(names, key=lambda k: -c[k]["spearman_vs_der"])
+
+    def stat(key: str) -> str:
+        return f"ρ = {c[key]['spearman_vs_der']:+.1f}, p = {c[key]['exact_two_sided_p']:.2f}"
+
+    def points(ax, key: str, size: float) -> None:
+        for lang in order:
+            ax.scatter(c[key]["values"][lang], s[lang]["projected"]["der"]["mean"], s=size,
+                       color=colors[lang], ec="white", lw=0.9, zorder=3)
+        ax.margins(x=0.22, y=0.12)
+
+    fig = plt.figure(figsize=(7.2, 3.0))
+    grid = fig.add_gridspec(3, 2, width_ratios=[1.6, 1], wspace=0.35, hspace=0.9)
+    main = fig.add_subplot(grid[:, 0])
+    top = measures[0]
+    points(main, top, 60)
+    for lang in order:
+        main.annotate(label(lang), (c[top]["values"][lang], s[lang]["projected"]["der"]["mean"]),
+                      xytext=(7, 0), textcoords="offset points", va="center", fontsize=7, color=INK)
+    main.set_xlabel(names[top])
+    main.set_ylabel("DER (mean of 5 seeds)")
+    main.set_title(f"Strongest association: {stat(top)}", fontsize=7.8, color=INK, loc="left")
+    main.margins(x=0.35)
+    for row, key in enumerate(measures[1:]):
+        ax = fig.add_subplot(grid[row, 1])
+        points(ax, key, 30)
+        ax.set_ylim(main.get_ylim())
+        ax.set_yticks([0.1, 0.3])
+        ax.set_title(f"{names[key].split(' (')[0]}: {stat(key)}", fontsize=7, color=INK, loc="left")
+        ax.tick_params(labelsize=6.4)
     save(fig, "figure7_complexity")
 
 

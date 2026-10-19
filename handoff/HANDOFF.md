@@ -1966,7 +1966,8 @@ below for full detail.
 - User picked one of five drafts for each figure: 1 = E (vertical workflow with close-ups),
   2 = A (annotated bbj.yaml), 3 = D (DER against training size), 4 = E (joint gain by language
   and by seed, with p-values), 5 = B (grouped bars by approach), 6 = B (one block chart per
-  language: width = share of words, height = error rate, area = share of errors). Figure 7 is next.
+  language: width = share of words, height = error rate, area = share of errors), 7 = C (DSS
+  against DER in a large panel, DTS, RS and density in three small panels).
 - §1/§3 wording corrected: adding a language means a config file, a data loader and a run script;
   shared training and scoring code unchanged (commit aa668d8 is the evidence).
 - paper_figures/ is the figure folder: PDF (vector, fonts embedded, master for the journal) and
@@ -1978,7 +1979,7 @@ below for full detail.
   etc., width 174 mm (or 119 mm if LRE is a small-format journal, unconfirmed), lettering 8 to
   12 pt, no captions inside figures, captions start with bold "Fig. 1" and no full stop.
 - Gap for formatting time: smallest text is 4.4 to 4.8 pt in Figures 1 and 2 and 6.4 to 7.0 pt in
-  Figures 3 to 7, below the 8 pt asked. Figures 4 to 6 carry a one-line note inside the image that
+  Figures 3 to 7, below the 8 pt asked. Figures 1 and 2 are 183 mm wide, over the 174 mm limit. Figures 4 to 6 carry a one-line note inside the image that
   the journal would want in the caption. Not changed yet; user to decide.
 - LRE has a "special focus: less-resourced languages" track; the cover letter must say so if
   the paper goes there. User to decide.

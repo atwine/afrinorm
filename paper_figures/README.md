@@ -105,7 +105,7 @@ Language Resources and Evaluation (Springer), "Artwork and Illustrations Guideli
 
 - Where: 6 Diacritic Complexity and Difficulty, `PAPER_DRAFT.md` line 626
 - Shows: The four complexity measures against five-seed DER for the five AfriADR languages, with Spearman ρ and the exact two-sided p.
-- Files: `figure7_complexity.pdf` (vector, 181 x 52 mm), `figure7_complexity.png` (2139 x 613 px, 300 dpi)
+- Files: `figure7_complexity.pdf` (vector, 160 x 78 mm), `figure7_complexity.png` (1892 x 915 px, 300 dpi)
 - Drawn by: `fig7_complexity()` in `scripts/make_paper_figures.py`
 - Reads: `results/train_5seed.json`
-- Smallest text now: 6.8 pt. At final size: large format, 174 mm: scaled to 96%, smallest text 6.5 pt; small format, 119 mm: scaled to 66%, smallest text 4.5 pt.
+- Smallest text now: 6.4 pt. At final size: large format, 174 mm: fits, smallest text 6.4 pt; small format, 119 mm: scaled to 74%, smallest text 4.7 pt.
