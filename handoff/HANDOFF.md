@@ -2004,3 +2004,26 @@ below for full detail.
   magazine version is on Crossref.
 - Methods prose 1,552 -> 2,254 words (mean sentence 15.1 -> 16.8 words, longest 34). Reading copy
   v18 highlights only this round (render --since 2026-10-20).
+
+## 46. 2026-10-19: results (Section 5) reviewed with the writing coach
+
+- Every number in Section 5 checked against results/ and the saved predictions. Corrected:
+  (1) the claim that the LLM's diacritic precision "does not depend on" the alignment limitation
+  was false: precision uses the same alignment (metrics.py, compute_diacritic_precision
+  docstring). The LLM's per-sentence outputs were not kept (the checkpoint .jsonl is deleted at
+  the end of a run), so its marks-only gap cannot be measured. Section 5.4 now says DER is an
+  upper bound, precision a lower bound, and the gap on marks alone is unmeasured; the same false
+  sentence in 7.1 was replaced. (2) Joint run time 169 to 173 min (168.6, 172.8, 169.2), not 168
+  to 172, also in Appendix A; separate models 175 to 177 min per seed. (3) Ewe CER 0.0111 -> 0.0098
+  stated instead of "changed little". (4) The earlier single runs differed in more than two
+  settings ("among other differences"). (5) "The marks that went wrong were tone marks" ->
+  "nearly all": over 99% of missed and added marks in fon and bbj (seed 45).
+- Verified and now explicit: 0 of 22,701 joint test outputs contain a language tag (saved
+  predictions); 27 Wolof and 4 Yorùbá test sentences have input letters that differ from the
+  reference (mostly "..." versus "…").
+- Plain-language additions: what DER means in marked letters per hundred, what the sign-flip test
+  asks, what an upper bound means here. The "will be released as the default" sentence left
+  Results (it is a plan, kept in 9.1 and 7).
+- Still to settle in later rounds: the 5.4 paragraph comparing with Toyin and Ayoola is
+  interpretation and may move to the Discussion; the abstract and conclusion say the LLM "made
+  more errors on all five languages", true as scored, to be tightened when those sections come up.
