@@ -51,41 +51,49 @@ removing diacritics increases the number of words that share one spelling (Abuba
 make them hard to enter (Scannell, 2011). For Yorùbá, the marks are missing from almost all
 electronic text, although they matter for speech and language processing (Orife, 2018). A review
 of a decade of Yorùbá NLP names this dependence on diacritics as a significant obstacle (Jimoh et
-al., 2025). The cost is not the same for every task: one study found machine translation into
-English largely unaffected when source diacritics were removed (Chen et al., 2024).
+al., 2025). The cost differs between tasks, however. Machine translation into English was largely
+unaffected when the source diacritics were removed (Chen et al., 2024).
 
-Adding the missing marks back automatically is called diacritic restoration. Early tools did
-this for many African languages with a single method (De Pauw et al., 2007; Scannell, 2011).
-Neural models followed. Byte-level models, which read text as raw bytes, have worked well even
-with small training sets (Stankevičius et al., 2022; Coto-Solano et al., 2026). A shared
-test set for five African languages, AfriADR, also exists (Ojo et al., 2025).
+Adding the missing marks back automatically is called diacritic restoration. Early tools restored
+marks for many African languages with a single method (De Pauw et al., 2007; Scannell, 2011).
+Neural models followed. Byte-level models, which read text as raw bytes, matched earlier systems
+while training on less data (Stankevičius et al., 2022). For Bribri and Cook Islands Māori,
+fine-tuned character-level models performed best, likely because they read each letter as bytes
+(Coto-Solano et al., 2026). In that study, reliable results began at about 10,000 words of
+training text. A shared test set for five African languages, AfriADR, also exists (Ojo et al.,
+2025).
 
-Neural restoration for African languages has, however, been built one language at a time. Yorùbá
-alone has four separately published systems (Orife, 2018; Ogheneruemu et al., 2023; Olawole et
-al., 2024; Gali and Muhammad, 2026). Each is evaluated on its own test set with its own metric
-definitions, so their scores cannot be compared directly. What is missing for African languages
-is one reusable system that can take new languages without rewriting its shared code and score
-every language the same way.
+Most neural restoration for African languages has, however, been built one language at a time.
+Yorùbá alone has at least four separately published systems (Orife, 2018; Ogheneruemu et al.,
+2023; Olawole et al., 2024; Gali and Muhammad, 2026). These systems were scored on different test
+sets and with different definitions of the error rate, so most of their scores cannot be compared
+directly. One study trained restoration for 36 African languages together with translation, but
+we found no released implementation of it (Chen et al., 2024). What is missing for African
+languages is one reusable system that can take new languages without rewriting its shared code
+and score every language the same way.
 
-This paper presents AfriNorm, a system built to fill that gap. AfriNorm fine-tunes the byte-level
-model ByT5-small to restore diacritics. New languages reuse its shared training and scoring code
-unchanged. Each needs only a configuration file, a data loader for its corpus and a run script.
-The same code trains either one model per language or one model for several languages,
-and it scores every language with the same evaluation code.
+This paper presents AfriNorm, a system built to address that gap. AfriNorm fine-tunes the
+byte-level model ByT5-small to restore diacritics. New languages reuse its shared training and
+scoring code unchanged. Each needs only a configuration file, a data loader for its corpus and a
+run script. The same code trains either one model per language or one joint model for several
+languages, and it scores every language with the same evaluation code.
 
-The paper makes three contributions. The first is the system itself, together with trained
-models that are to be released (Section 9.1). We added three languages from a second corpus
-without changing the shared training or evaluation code, and one joint model reached a lower error rate on
-all five AfriADR languages than five separate models. The second is an evaluation under one protocol. Every
-AfriADR language was trained five times and scored on nine metrics, and the system was compared
-with a character tagger and a large language model under the same scoring code. The third is an
-analysis of why some languages are harder than others, through an error analysis and the
-diacritic complexity measures of Cohen and Pinter (2026).
+The paper makes three contributions. The system contribution is AfriNorm itself, with trained
+models that are to be released (Section 9.1). We added Ewe, Bambara and Twi from MAFAND-MT, the
+news corpus behind AfriADR, without changing the shared training or evaluation code. Only the Ewe
+texts carried enough marks to evaluate. Over three seeds, one joint model also reached a lower
+mean error rate than five separate models on each of the five AfriADR languages. The evaluation
+contribution is one protocol for every language. Each AfriADR language was trained five times,
+each time with a different random seed, and scored on nine metrics. The system was compared with
+a character tagger and a large language model under the same scoring code. The analysis
+contribution examines why some languages are harder than others. It combines an error analysis
+with the diacritic complexity measures of Cohen and Pinter (2026).
 
 The rest of the paper follows this order. Section 2 reviews related work. Section 3 describes how
 AfriNorm works, and Section 4 describes the data, training and evaluation. Section 5 reports the
 results, and Section 6 relates them to diacritic complexity. Section 7 discusses the findings and
-their limits, and Section 8 concludes.
+their limits, and Section 8 concludes. Section 9 covers reproducibility, data availability and
+ethics.
 
 ---
 

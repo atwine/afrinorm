@@ -2108,3 +2108,36 @@ affiliation mapping still missing; nothing pushed since fb6d07c.
   conclusion LLM sentence, joint code still only on gpu-runs.
 - Nothing pushed. Waiting for the author's yes to push development to the private
   atwine/afrinorm.
+
+## 50. 2026-10-20: Introduction (Section 1) reviewed with the writing coach
+
+(Entry 49 is on branch `fix/pip-audit-no-install`, PR #32, not merged yet.)
+
+- Every claim in Section 1 checked against results/, the code, Section 2 and the cited sources
+  (FastTrack get_paper and verify_reference). Corrected: (1) "Yorùbá alone has four separately
+  published systems" -> "at least four": Section 2 says Gali and Muhammad compared their model
+  with five released Yorùbá models, and Orife et al. 2020 (arXiv 2003.10564) is a further
+  neural system with released models, not yet cited. (2) "built one language at a time" -> "most
+  ... built one language at a time", and Chen et al. 2024 (36 African languages, restoration
+  trained with translation, no released implementation found) now named, as in Section 2.
+  (3) "each evaluated on its own test set" -> "different test sets ... most of their scores":
+  Olawole et al. and Gali and Muhammad both use YAD. (4) "three languages from a second corpus"
+  -> Ewe, Bambara and Twi from MAFAND-MT, the corpus AfriADR was built from; only Ewe carried
+  enough marks to evaluate (5.6). (5) Byte-level evidence bounded to what the abstracts say:
+  Stankevičius matched earlier systems with less training data; Coto-Solano found character-level
+  models best for Bribri and Cook Islands Māori, reliable from about 10,000 words. (6) The joint
+  result stated as a three-seed mean (results/extra_runs_summary.json: lower in all five).
+  (7) Contributions named (system, evaluation, analysis) instead of numbered, per the coach.
+  (8) The roadmap now includes Section 9.
+- Reference D13 closed: Coto-Solano et al. is registered with Crossref as LREC 2026, pages
+  3470-3483, matching the bib.
+- FastTrack: run_duplication_test on the gap found no published reusable multi-language African
+  restoration system among the nearest neighbours; check_gap_saturation returned thin counts that
+  the tool itself flags as a retrieval artefact, so it is not evidence either way.
+- Prose 555 -> 648 words; mean sentence 17.3 -> 15.8 words, longest 34 -> 31. Reading copy v22
+  (render --since 2026-10-21). paper_figures/README.md re-indexed for the shifted line numbers.
+
+**Next:** Related Work (Section 2), then the Conclusion (8), Section 9 and the Abstract. Open for
+the user in Section 2: cite Orife et al. 2020 and Ayogu and Abu 2021 (a classical-ML Yorùbá
+restoration study on corpus quality) or not. Carried: the abstract and conclusion LLM sentence,
+the 5.6 run-in labels, the affiliation mapping.
