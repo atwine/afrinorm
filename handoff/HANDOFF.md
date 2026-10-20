@@ -2141,3 +2141,24 @@ affiliation mapping still missing; nothing pushed since fb6d07c.
 the user in Section 2: cite Orife et al. 2020 and Ayogu and Abu 2021 (a classical-ML Yorùbá
 restoration study on corpus quality) or not. Carried: the abstract and conclusion LLM sentence,
 the 5.6 run-in labels, the affiliation mapping.
+
+## 51. 2026-10-20: Related Work (Section 2) reviewed with the writing coach
+
+- Every citation in Section 2 checked against its abstract (FastTrack get_paper), or against the
+  earlier audit where no abstract was available (De Pauw 2007, Gorman and Pinter 2025, Malema
+  2022, confirmed 2026-09-15). Corrected: "AfroBench provides a test set" -> AfriADR provides
+  training, validation and test splits (4.1); "advanced one language at a time" -> "most";
+  the gap paragraph's "the neural systems each target one language" now names the one
+  multilingual study without a released implementation (Chen et al. 2024); Gali and Muhammad
+  scored six Yorùbá models under one protocol and released code (one language only, which the
+  text now says); Toyin et al.: smaller models hallucinated; Stankevičius: matched earlier
+  systems with less data; Náplava 2021 released code; Cohen and Pinter's structural measure
+  "had the strongest association with restoration accuracy" (their wording).
+- User's choices: run-in bold labels kept in Section 2 and in 5.6. Orife et al. 2020 (arXiv
+  2003.10564, AfricaNLP at ICLR 2020, seven authors from the arXiv page) added to the Yorùbá
+  systems and to the references; the Introduction now says "at least five". Ayogu and Abu 2021
+  not added.
+- Prose 680 -> 752 words; mean sentence 13.3 -> 13.7, longest 34 -> 29. Reading copy v23. All
+  203 tests pass.
+
+**Next:** Conclusion (Section 8), Section 9, then the Abstract.

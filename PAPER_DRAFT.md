@@ -64,8 +64,8 @@ training text. A shared test set for five African languages, AfriADR, also exist
 2025).
 
 Most neural restoration for African languages has, however, been built one language at a time.
-Yorùbá alone has at least four separately published systems (Orife, 2018; Ogheneruemu et al.,
-2023; Olawole et al., 2024; Gali and Muhammad, 2026). These systems were scored on different test
+Yorùbá alone has at least five separately published systems (Orife, 2018; Orife et al., 2020;
+Ogheneruemu et al., 2023; Olawole et al., 2024; Gali and Muhammad, 2026). These systems were scored on different test
 sets and with different definitions of the error rate, so most of their scores cannot be compared
 directly. One study trained restoration for 36 African languages together with translation, but
 we found no released implementation of it (Chen et al., 2024). What is missing for African
@@ -102,9 +102,9 @@ ethics.
 **Benchmarks.** AfriADR is part of AfroBench, a benchmark built to measure how large language
 models perform on African languages (Ojo et al., 2025). It covers five languages: Ghomálá', Fon,
 Igbo, Wolof and Yorùbá. It was built by removing the diacritics from sentences of MAFAND-MT, a
-news translation corpus (Adelani et al., 2022; Ojo et al., 2025). AfroBench provides a test set,
-not a restoration tool. This paper uses AfriADR as its main benchmark instead of proposing a new
-one. This choice follows the participatory approach of the Masakhane community (Nekoto et al.,
+news translation corpus (Adelani et al., 2022; Ojo et al., 2025). AfriADR provides training,
+validation and test splits, but no restoration tool. This paper uses AfriADR as its main
+benchmark instead of proposing a new one. This choice follows the participatory approach of the Masakhane community (Nekoto et al.,
 2020). It also answers calls for shared goals across African language technology projects
 (Siminyu et al., 2023).
 
@@ -112,31 +112,35 @@ one. This choice follows the participatory approach of the Masakhane community (
 many languages at once. De Pauw et al. (2007) predicted diacritics from the surrounding letters
 and applied one method to seven African languages, including Yorùbá. Scannell (2011) turned a
 variant of that method into an open-source package and trained models for more than 100
-languages. His task was wider than ours: it also restored modified letters such as ɛ and ɔ,
-which AfriNorm treats as ordinary letters (Section 5.6). Rule-based systems have also been built
-for single languages, such as Northern Sotho (Malema et al., 2022).
+languages. His task was wider than ours, because it also restored modified letters such as ɛ
+and ɔ. AfriNorm treats these as ordinary letters (Section 5.6). Rule-based systems have also been
+built for single languages, such as Northern Sotho (Malema et al., 2022).
 
-**Neural systems for single African languages.** Neural restoration for African languages has
-since advanced one language at a time. Yorùbá alone has a sequence-to-sequence model (Orife,
-2018), a syllable-based LSTM (Ogheneruemu et al., 2023), a T5 model with the YAD benchmark
-(Olawole et al., 2024) and a ByT5 model (Gali and Muhammad, 2026). Gali and Muhammad compared
-their model with five released Yorùbá models on YAD. For Hausa, diacritics have been handled
+**Neural systems for single African languages.** Since then, most neural restoration for African
+languages has advanced one language at a time. Yorùbá alone has a sequence-to-sequence model
+(Orife, 2018) and its update, trained on a larger corpus and tested on news text (Orife et al.,
+2020). It also has a syllable-based LSTM (Ogheneruemu et al., 2023), a T5 model with the YAD
+benchmark (Olawole et al., 2024) and a ByT5 model (Gali and Muhammad, 2026). Gali and Muhammad
+scored their model and five released Yorùbá models on YAD under one protocol, and released their
+training code. That comparison covers one language. For Hausa, diacritics have been handled
 inside speech recognition instead (Abubakar et al., 2024). The one study that we found covering
 many African languages trained restoration together with translation (Chen et al., 2024). It
 covered 36 African and 19 European languages, and we found no released implementation of it.
 
 **Large language models.** Whether large language models restore diacritics better than trained
 systems is still debated. Toyin et al. (2026) found that many off-the-shelf large language models
-outperformed specialised systems for Arabic and Yorùbá. Ayoola and Olukanmi (2026) found a
-fine-tuned Yorùbá model slightly ahead of GPT-5.2 and Gemini 3.1 Pro. Section 5.4 adds a
-comparison across five African languages.
+outperformed specialised systems for Arabic and Yorùbá, although the smaller models
+hallucinated. Ayoola and Olukanmi (2026) found a fine-tuned Yorùbá model slightly ahead of
+GPT-5.2 and Gemini 3.1 Pro. Section 5.4 adds a comparison across five African languages.
 
 **Byte-level and language-independent models.** Evidence for byte-level models comes mostly from
-outside Africa. Stankevičius et al. (2022) fine-tuned ByT5 on 12 languages plus Lithuanian and
-restored diacritics in words unseen during training with over 76% accuracy. Náplava et al. (2018)
-released a language-independent tool and built a dataset for twelve languages, none of them
-African. Náplava et al. (2021) tested a BERT-based model on twelve languages. Coto-Solano et al. (2026) found fine-tuned character-level models best for Bribri and
-Cook Islands Māori, with reliable results from about 10,000 words of data. Malik et al. (2026)
+outside Africa. Stankevičius et al. (2022) fine-tuned ByT5 on 12 languages plus Lithuanian.
+Their model matched earlier systems with less training data, and it restored diacritics in words
+unseen during training with over 76% accuracy. Náplava et al. (2018) released a
+language-independent tool and built a dataset for twelve languages, none of them African.
+Náplava et al. (2021) evaluated a BERT-based model on twelve languages and released its code.
+Coto-Solano et al. (2026) found fine-tuned character-level models best for Bribri and Cook
+Islands Māori, with reliable results from about 10,000 words of data. Malik et al. (2026)
 applied ByT5-small to Kashmiri and released the model, data and code.
 
 **Text encoding.** How text is prepared before training also affects diacritics. Gorman and
@@ -150,15 +154,16 @@ training (Section 3.2).
 its diacritics. Chen et al. (2024) proposed six such measures and found that languages with
 higher values had higher restoration error. Cohen and Pinter (2026) proposed related measures
 for 15 languages and found the same pattern. For scripts that combine several marks, their
-structural measure was the strongest. Section 6 applies the measures of Cohen and Pinter to the
-five AfriADR languages.
+structural measure had the strongest association with restoration accuracy. Section 6 applies
+the measures of Cohen and Pinter to the five AfriADR languages.
 
 **The gap.** These strands leave one combination unaddressed. The early tools covered many
-African languages but predate neural models. The neural systems each target one language. The
-language-independent neural tools were not tested on African languages. To our knowledge, no
-existing system lets new African languages reuse one neural restoration code base unchanged and
-scores every language under one protocol. AfriNorm provides that
-combination, although none of its parts is new on its own.
+African languages but predate neural models. Most neural systems target one language, and the
+one multilingual study released no implementation that we could find. The language-independent
+neural tools were not evaluated on African languages. To our knowledge, no existing system lets
+new African languages reuse one neural restoration code base unchanged and scores every language
+under one protocol. AfriNorm provides that combination, although none of its parts is new on its
+own.
 
 ---
 
@@ -1082,6 +1087,14 @@ year cited here.
   pages     = {2848--2852},
   year      = {2018},
   doi       = {10.21437/interspeech.2018-42}
+}
+
+@misc{orife2020improving,
+  author       = {Orife, Iroro and Adelani, David I. and Fasubaa, Timi and Williamson, Victor and Oyewusi, Wuraola Fisayo and Wahab, Olamilekan and Tubosun, Kola},
+  title        = {Improving Yor{\`u}b{\'a} Diacritic Restoration},
+  howpublished = {arXiv:2003.10564. AfricaNLP Workshop at ICLR 2020},
+  year         = {2020},
+  doi          = {10.48550/arXiv.2003.10564}
 }
 
 @inproceedings{papineni2002bleu,
