@@ -2,11 +2,41 @@
 
 Snapshot taken 2026-10-15 by Claude (Claude Code). Read this file first in any new session. It
 tells you what the project is, where it stands, what is open, and the rules for working here.
-The full history lives in `handoff/HANDOFF.md` (newest entry at the top); you do not need
-to read all of it to start.
+The full history lives in `handoff/HANDOFF.md`; you do not need to read all of it to start.
 
 Everything in this file was checked against the repository on the snapshot date, not recalled.
 If something here disagrees with the repository, trust the repository and fix this file.
+
+## Update 2026-10-20 (read this before the 2026-10-15 snapshot below)
+
+Parts of the snapshot below are out of date. As of the evening of 2026-10-20:
+
+- **Branches.** `development` and `staging` both point at c233f1c on GitHub. `staging` is 110
+  commits ahead of `main` and behind on nothing. `main` still holds the 2026-09-15 code. The next
+  step is the pull request from `staging` into `main`: run the Open Code Review delegate review
+  and `interrogate` first (the GPU runner is security-sensitive), and `unslop` the PR text. Only
+  the user merges it.
+- **GPU code.** `gpu-approved` (joint training, model-size and seed options, the mailbox runner)
+  was merged into `development` on 2026-10-20, so the code behind every result is on
+  `development` and `staging`.
+- **Paper.** Every section of `PAPER_DRAFT.md` has had a claim-by-claim review (HANDOFF.md
+  entries 45 to 53). The target journal is Language Resources and Evaluation (decision Q2). The
+  headline results are now five seeds (paper Table 2), not the three-seed table in Section 2
+  below.
+- **Handoff log.** Since 2026-10-19, new entries in `HANDOFF.md` are numbered and added at the
+  bottom (42 onward). Read the last few entries; the latest is 55.
+- **CI.** gitleaks and Semgrep pass on both branches. The pip-audit job fails on real advisories
+  in the two pins files, which is expected until the user decides item 2 of
+  `handoff/SECURITY_SCANS_2026-10-15.md`.
+- **Checks.** 262 tests pass (2 symlink tests skip on Windows); ruff is clean.
+- **Waiting on the user:** the corpus text inside the committed prediction files (versus the
+  "does not redistribute" statements in the README and paper Section 9.1); protecting the
+  approved GPU branch, which GitHub does not enforce on this plan; removing server details from
+  `results/gpu/` and leaving `handoff/` out of any public release; the pip-audit advisories; the
+  author-affiliation mapping in the paper's front matter.
+- **Proposed follow-ups:** fix the GPU runner state bug and hardening items through a `gpu-runs`
+  PR; make the joint model usable from `afrinorm restore` and record the joint runs' validation
+  CER (both needed before the planned Hugging Face release).
 
 ---
 
@@ -48,23 +78,21 @@ none in the Bambara test split, one in the Twi test split (`results/mafand_diacr
 
 - **Branch:** `development` is the working branch for all paper work. Local and `origin` were
   in sync before this snapshot's commits.
-- **Promotion gap:** `development` is about 26 commits ahead of `main` and 34 ahead of
-  `staging`. All paper and handoff work since 2026-09-15 exists only on `development`.
-  `main` and `staging` hold the T9/T14 code merged on 2026-09-15 (PR #13).
+- **Promotion gap (2026-10-15; superseded, see the update above):** `development` was about 26
+  commits ahead of `main` and 34 ahead of `staging`.
 - **Checks:** `pytest` passes (173 tests, about 110 s on CPU). `ruff check .` is clean (one
   import-order fix was committed at this snapshot).
 - **Other worktree:** `../afrinorm-worktrees/codex-t11-bam-twi-better-data-source` on branch
   `agent/codex/t11-bam-twi-better-data-source`. This is task T13 (a better Bambara/Twi data
   source), parked on purpose because the Bamádába source has no explicit reuse licence. Do not
   delete it or merge it without the user.
-- **Security scanners are set up (2026-10-15), but nothing has been pushed.** gitleaks runs on
-  every commit; gitleaks, pip-audit and Semgrep run in CI on every push. The user asked for no
-  push yet, so `development` is several commits ahead of `origin`; ask before pushing. First
-  results and open decisions: `handoff/SECURITY_SCANS_2026-10-15.md`. Two things to know
-  before the first push: the CI `python-deps` job fails on real advisories in the pins files
-  (its install errors were fixed on 2026-10-20; see that file, "Waiting on the user", item 2),
-  and commits in the parked T13 worktree are now refused by the
-  shared pre-commit hook until its branch picks up `.pre-commit-config.yaml`.
+- **Security scanners are set up (2026-10-15) and run in CI on every push since 2026-10-20.**
+  gitleaks runs on every commit; gitleaks, pip-audit and Semgrep run in CI on every push. Always
+  ask the user before pushing. First results and open decisions:
+  `handoff/SECURITY_SCANS_2026-10-15.md`. The CI `python-deps` job fails on real advisories in
+  the pins files (its install errors were fixed on 2026-10-20; see that file, "Waiting on the
+  user", item 2). Commits in the parked T13 worktree are refused by the shared pre-commit hook
+  until its branch picks up `.pre-commit-config.yaml`.
 
 ## 4. Where things live
 

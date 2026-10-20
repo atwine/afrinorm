@@ -2227,3 +2227,23 @@ pip-audit advisories (item 2 of SECURITY_SCANS_2026-10-15.md).
   third-party Yorùbá model, joint-model support in `afrinorm restore`, and smaller cleanups.
 
 **Next:** with the user's yes, publish development and promote it to staging.
+
+## 55. 2026-10-20: development promoted to staging; stopped for the night
+
+- With the user's yes, `development` went to GitHub (940cf72..c233f1c: the approved GPU code merge
+  and the review fixes), and `staging` was moved up to the same commit (a7255d8..c233f1c, a
+  fast-forward; `staging` had nothing `development` lacked). `staging` is now 110 commits ahead of
+  `main` and behind on nothing.
+- CI on both pushes (runs 39479562961 and 39479588624): gitleaks and Semgrep pass, including
+  Semgrep's first scan of the GPU runner code on these branches; pip-audit fails on the known
+  advisories in the two pins files, as expected.
+- Reading copy v25 (artifact PVn5N9u9cTMabMZgt5L4wi) has the final text of 2026-10-20.
+- `handoff/START_HERE.md` has a dated 2026-10-20 update at the top; the rest of that file is still
+  the 2026-10-15 snapshot.
+- The user stopped here for the night. Two follow-up sessions were proposed, not started: the GPU
+  runner fixes (through a `gpu-runs` PR) and joint-model support in `afrinorm restore`.
+
+**Next:** the pull request from `staging` into `main`. Before it opens: the Open Code Review
+delegate review and `interrogate` (the GPU runner is security-sensitive), and `unslop` on the PR
+title and body. Only the user merges it. The user's open decisions are listed in entry 54 and in
+the START_HERE update.
