@@ -115,6 +115,14 @@ to CVE-2026-4372.
    - **Also audit what users actually install** (`pip-audit .`, the `pyproject.toml`
      dependencies at their newest allowed versions), which neither pins file covers today.
 
+   **Update 2026-10-20 (branch `fix/pip-audit-no-install`):** the job now takes the third
+   option. It runs `pip-audit --strict --disable-pip --no-deps` on each file, so nothing is
+   installed, and it removes local version tags (`+cu128`) first, so torch 2.10.0 itself is
+   audited. `--strict` fails the job if any package is skipped. The install errors are gone.
+   The job still fails, but now only on real advisories: 49 distinct in
+   `requirements-kaggle.txt` and the same 7 as above in the server pins. Whether to upgrade
+   the pins, retire the Kaggle file, or accept named advisories is still the user's call.
+
 3. **Parked T13 worktree.** Git hooks are shared across worktrees. The branch
    `agent/codex/t11-bam-twi-better-data-source` predates `.pre-commit-config.yaml`, so commits
    in that worktree are now refused ("`.pre-commit-config.yaml` is not a file") until the branch
@@ -126,7 +134,9 @@ to CVE-2026-4372.
 ```bash
 python -m pre_commit run gitleaks --all-files
 python -m pip_audit --path .venv/Lib/site-packages
-python -m pip_audit --disable-pip --no-deps -r requirements-kaggle.txt
+python -m pip_audit --strict --disable-pip --no-deps -r requirements-kaggle.txt
+sed -E 's/(==[^[:space:];#+]+)\+[A-Za-z0-9._-]+/\1/' scripts/server_requirements_pin.txt > pins.txt
+python -m pip_audit --strict --disable-pip --no-deps -r pins.txt
 git archive HEAD | tar -x -C <empty dir>   # then mount that dir:
 docker run --rm -v "<dir>:/src:ro" -w /src semgrep/semgrep:1.179.0 \
   semgrep scan --config p/default --error --metrics off

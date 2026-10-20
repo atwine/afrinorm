@@ -43,6 +43,14 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
+      # The files are audited as written, without installing them. Installing
+      # them fails for reasons unrelated to security: pyyaml 6.0.0 does not
+      # build on Python 3.12, and torch==2.10.0+cu128 exists only on PyTorch's
+      # own index. --disable-pip --no-deps needs every line pinned with == and
+      # does not check dependencies the files leave out. A local version tag
+      # (+cu128, +cpu) marks a build of the same release, so it is removed and
+      # the release itself (torch 2.10.0) is audited; PyPI has no entry for the
+      # tagged version and would skip it. --strict fails on any skipped package.
       - name: Audit every requirements file
         run: |
           pip install pip-audit==2.10.1
@@ -51,7 +59,13 @@ jobs:
           status=0
           for f in $files; do
             echo "::group::$f"
-            pip-audit --progress-spinner off -r "$f" || status=1
+            pins=$(mktemp)
+            sed -E 's/(==[^[:space:];#+]+)\+[A-Za-z0-9._-]+/\1/' "$f" > "$pins"
+            if ! cmp -s "$f" "$pins"; then
+              echo "Local version tags removed for the audit:"
+              diff "$f" "$pins" || true
+            fi
+            pip-audit --progress-spinner off --strict --disable-pip --no-deps -r "$pins" || status=1
             echo "::endgroup::"
           done
           exit $status
