@@ -2186,3 +2186,22 @@ the 5.6 run-in labels, the affiliation mapping.
   sentence 49 -> 34.
 
 **Next:** the Abstract, then promotion of development to staging.
+
+## 53. 2026-10-20: Abstract reviewed with the writing coach; section review complete
+
+- Abstract matched to the reviewed sections: "each built for one language" -> "mostly ... one
+  language at a time"; "the intended meaning is lost" -> "leaving words ambiguous" (Chen et al.
+  found translation into English largely unaffected, so "lost" was too strong); DER range as a
+  mean over runs; joint result over three runs; the LLM sentence as in the Conclusion (carried
+  item closed); the error-analysis sentence as in 5.7.
+- 247 -> 248 words (mean sentence 19.0 -> 19.1, longest 27 -> 26). Kept under 250 because
+  Springer journals usually set 150 to 250; LRE's own limit was not confirmed (its guidelines
+  page needs a sign-in).
+- Every section has now had a claim-by-claim round. Reading copy v24 highlights all 18
+  paragraphs changed on 2026-10-20 (render --since 2026-10-20, baseline 0be0f07).
+
+**Still open:** affiliation mapping in the front matter; "open system" depends on the release
+before publication; LRE abstract limit and figure sizes (entry 44) at formatting time;
+pip-audit advisories (item 2 of SECURITY_SCANS_2026-10-15.md).
+
+**Next:** promote development to staging (user's plan for 2026-10-20 evening).

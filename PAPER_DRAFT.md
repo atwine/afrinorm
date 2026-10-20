@@ -22,22 +22,23 @@ models, evaluation protocol, error analysis, AfriADR
 
 ## Abstract
 
-Many African languages use tone marks and other diacritics to tell apart words that would otherwise
-be spelled the same. Much digital text drops these marks, and the intended meaning is lost for
-readers and language technologies. Neural systems that restore these marks have each been built for
-one language and scored in their own way. What is missing is one reusable system that adds languages
-without rewriting its shared code and scores every language the same way. We present AfriNorm, an
-open system built on the byte-level model ByT5-small, whose shared training and scoring code new
-languages reuse unchanged. We evaluated AfriNorm on the five languages of the AfriADR benchmark,
-with five training runs per language and two baselines. The diacritic error rate ranged from 0.0602
-for Igbo to 0.387 for Ghomálá', and every run ranked the languages in the same order. One joint
-model for all five languages lowered the error rate for every language, by 5.1% on average, at no
-extra training cost. A large language model, prompted without examples, made more errors on all five
-languages. In Fon and Ghomálá', most errors fell on words whose tone marks vary across the training
-data. Ewe was added without changing the shared code and averaged an error rate of 0.645, but the
-Bambara and Twi texts carried too few diacritics to evaluate. All test inputs were made by removing
-diacritics automatically, so naturally written text remains untested. The code and trained models
-will be released.
+Many African languages use tone marks and other diacritics to distinguish words that would
+otherwise be spelled the same. Much digital text drops these marks, leaving words ambiguous.
+Neural restoration systems have mostly been built one language at a time and scored in their own
+way. What is missing is one reusable system that adds languages without rewriting its shared code
+and scores every language the same way. We present AfriNorm, an open system built on the
+byte-level model ByT5-small, whose shared training and scoring code new languages reuse
+unchanged. We evaluated AfriNorm on the five AfriADR benchmark languages, with five training runs
+per language and two baselines. Averaged over runs, the diacritic error rate ranged from 0.0602
+for Igbo to 0.387 for Ghomálá', and every run ranked the languages in the same order. Over three
+runs, one joint model for all five languages lowered the error rate in each, by 5.1% on average,
+at no extra training cost. As scored, a large language model prompted without examples made more
+errors on all five languages, partly because it changed letters in most sentences. In Fon and
+Ghomálá', most word errors fell on words seen in training with more than one marked spelling.
+Ewe was added without changing the shared code (error rate 0.645), but the Bambara and Twi texts
+carried too few diacritics to evaluate. All test inputs were made by removing diacritics
+automatically, so naturally written text remains untested. The code and trained models will be
+released.
 
 ---
 
