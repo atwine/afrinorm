@@ -21,13 +21,16 @@ for working here. This log is the detailed history behind it.
 The `python-deps` job in `.github/workflows/security-scans.yml` failed on every push before
 auditing anything: pip-audit tried to install each pins file, and pyyaml 6.0.0 does not build
 on Python 3.12, while `torch==2.10.0+cu128` is not on PyPI. It now runs
-`pip-audit --strict --disable-pip --no-deps` on a copy of each file with local version tags
+`pip-audit --strict --disable-pip --no-deps` on a copy of each file with local version labels
 (`+cu128`) removed, so torch 2.10.0 is audited too. The pins files are unchanged. Verified
 locally with pip-audit 2.10.1 in a clone with Unix line endings, as CI sees them. Both files
 are audited to the end: 49 distinct advisories in `requirements-kaggle.txt`, 7 in
 `scripts/server_requirements_pin.txt`, the same set as on 2026-10-15. The job therefore stays
 red on real findings. What to do about them is item 2 of
 `handoff/SECURITY_SCANS_2026-10-15.md`, still open for the user.
+
+**Next:** the user decides whether to push the branch and open a PR into `development`; then
+confirm the job runs to the end on GitHub. Item 2 above is a separate decision.
 
 ---
 
