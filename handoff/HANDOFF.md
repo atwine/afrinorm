@@ -2205,3 +2205,25 @@ before publication; LRE abstract limit and figure sizes (entry 44) at formatting
 pip-audit advisories (item 2 of SECURITY_SCANS_2026-10-15.md).
 
 **Next:** promote development to staging (user's plan for 2026-10-20 evening).
+
+## 54. 2026-10-20: gpu-approved merged into development; promotion review
+
+- `origin/gpu-approved` (PRs #28 to #31: joint training, model-size and seed options, the GPU
+  mailbox runner) merged into `development` at the user's request, so the code behind the joint,
+  ByT5-base and Ewe-seed results is promoted with the paper. Merged cleanly; 262 tests pass, ruff
+  clean.
+- Blast radius of the shared `byt5.py` change proven by running code: with `eval_group_sizes`
+  unset, scores, `TrainConfig` defaults and the new guards behave exactly as before for every
+  per-language caller.
+- Standards, Spec and security reviews of `origin/staging...development` (code only). Fixed here:
+  tests for the two `train_byt5` guards and a hand-computed group-metric test; the HTML builder
+  now inlines only PNGs from `paper_figures/`; the joint script's docstring now gives the audit's
+  1 train / 1 validation / 0 test; the paper's loader line count (61 lines of code without blank
+  lines and comments) and the Table 8 sources in 9.1.
+- Open for the user (details in the session notes, not in the repo): corpus text inside the
+  committed prediction files versus the "does not redistribute" statements; the approved-branch
+  gate is not enforced by GitHub; server details in results/gpu and handoff before any public
+  release. Follow-ups: a GPU runner state bug, runner hardening, a pinned revision for the
+  third-party Yorùbá model, joint-model support in `afrinorm restore`, and smaller cleanups.
+
+**Next:** with the user's yes, publish development and promote it to staging.

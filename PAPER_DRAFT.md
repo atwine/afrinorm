@@ -201,7 +201,8 @@ with.
 
 AfriADR already provides such pairs. MAFAND-MT provides only the original sentences, so its
 loader removes the diacritics itself, using the same rules as the scoring code. Adding Ewe,
-Bambara and Twi from MAFAND-MT took three new parts: this loader (77 lines of code), three
+Bambara and Twi from MAFAND-MT took three new parts: this loader (61 lines of code, not counting
+blank lines and comments), three
 configuration files and one run script that sets each language's training options. None of the
 shared code described in Sections 3.2 to 3.5 changed (Section 5.6).
 
@@ -832,8 +833,8 @@ Section 6. The main sources are `results/train_5seed.json` (Tables 2
 and 9), `results/extra_runs_summary.json` (Tables 3, 4 and 7),
 `results/bilstm_crf_baseline_3seed.json` and `results/zeroshot_llm/` (Table 5),
 `results/reproduce_ayoola_yad.json` and `results/reproduce_ayoola_yad_nfd.json` (Table 6),
-`results/mafand_diacritic_coverage.json` and `results/afriadr_diacritic_coverage.json`
-(Table 8) and `results/error_analysis.json`
+`results/mafand_diacritic_coverage.json` (Table 8), `results/afriadr_diacritic_coverage.json`
+(the AfriADR shares quoted in the caption of Table 8) and `results/error_analysis.json`
 (Section 5.7).
 
 The code, configurations, result files and documentation will be released in a public

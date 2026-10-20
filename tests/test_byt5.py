@@ -32,6 +32,7 @@ from afrinorm.models.byt5 import (
     cleanup_intermediate_checkpoints,
     generate_predictions,
     project_to_skeleton,
+    train_byt5,
 )
 
 TOKENIZER_NAME = DEFAULT_MODEL_NAME  # tokenizer download is small; no model weights
@@ -129,6 +130,22 @@ def test_train_config_metric_for_best_model_defaults_to_loss():
     assert config.metric_for_best_model == "loss"
 
 
+def test_train_byt5_refuses_eval_groups_with_an_eval_cap():
+    # The cap would cut the pooled eval set across language blocks, so the
+    # group sizes would no longer match. Raised before any model is loaded.
+    config = TrainConfig(lang="joint", output_dir="/tmp/whatever", metric_for_best_model="cer",
+                         eval_group_sizes=(2, 3), max_eval_samples=4)
+    with pytest.raises(ValueError, match="max_eval_samples"):
+        train_byt5(config, [], [])
+
+
+def test_train_byt5_refuses_eval_groups_with_loss_selection():
+    # Loss is not computed per language, so the groups would be silently ignored.
+    config = TrainConfig(lang="joint", output_dir="/tmp/whatever", eval_group_sizes=(2, 3))
+    with pytest.raises(ValueError, match="selection metric"):
+        train_byt5(config, [], [])
+
+
 class _StubTokenizer:
     """Minimal stand-in for a real tokenizer: batch_decode looks up each
     token-id sequence (as a tuple, for hashability) in a fixed mapping. No
@@ -214,10 +231,8 @@ def test_build_compute_metrics_with_groups_averages_each_group_equally():
     predictions = np.array([[1], [3], [5]])
     labels = np.array([[1], [2], [4]])
     result = compute_metrics((predictions, labels))
-    group2 = compute_cer(["hello", "world"], ["hallo", "wurld"])
-    assert result == {"cer": pytest.approx((0.0 + group2) / 2)}
-    assert result["cer"] != pytest.approx(compute_cer(["abcde", "hello", "world"],
-                                                      ["abcde", "hallo", "wurld"]))
+    assert result == {"cer": pytest.approx(0.1)}  # (0.0 + 2/10) / 2, worked out by hand
+    assert result["cer"] != pytest.approx(2 / 15)  # the pooled score it must not return
 
 
 def test_build_compute_metrics_with_groups_refuses_a_size_mismatch():

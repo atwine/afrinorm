@@ -15,8 +15,8 @@ Design (each choice made by the user, 2026-10-18; handoff/gpu_runner/decisions.t
     computed exactly as for the per-language models (Table 2).
 
 The 6-byte tag counts toward the 512-byte input limit. Checked on all splits, it
-pushes only fon inputs past the limit that were not already over it: 1 train,
-2 validation and 1 test sentence.
+pushes only fon inputs past the limit that were not already over it: 1 train and
+1 validation sentence, no test sentence (results/afriadr_length_audit.json).
 
 Known difference from the per-language models: validation CER for selection is
 computed on raw output, as there, so a model that still echoes the "<lang> " tag

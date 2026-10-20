@@ -118,7 +118,11 @@ def figure_html(block: str) -> str:
     image, _, caption = block.partition("\n")
     match = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", image)
     alt, path = match.group(1), match.group(2)
-    data = base64.b64encode((ROOT / path).read_bytes()).decode("ascii")
+    # The page is published, so only figure PNGs may be inlined, never another local file.
+    figure = (ROOT / path).resolve()
+    if figure.parent != (ROOT / "paper_figures").resolve() or figure.suffix != ".png":
+        raise ValueError(f"figure path must be a PNG in paper_figures/: {path}")
+    data = base64.b64encode(figure.read_bytes()).decode("ascii")
     return (f'<figure><div class="fig-frame"><img src="data:image/png;base64,{data}" '
             f'alt="{html.escape(alt)}" loading="lazy"></div>'
             f'<figcaption>{MD.renderInline(math(caption.strip()))}</figcaption></figure>')
