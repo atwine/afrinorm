@@ -804,15 +804,17 @@ to Bambara once the licence of its source is clear.
 ## 8. Conclusion
 
 Diacritic restoration for African languages once had tools that covered many languages, but
-neural systems have since been built one language at a time. AfriNorm brings neural restoration
-back into one open system whose shared code new languages reuse unchanged. Across five seeds,
-DER on the five AfriADR languages ranged from 0.0602 to 0.387, and every seed ranked the
-languages in the same order. One joint model lowered DER on every language, by 5.1% on average,
-at no extra training cost. A large language model prompted without examples made more errors on
-all five languages. Ewe was added without changing the shared code, while Bambara and Twi texts
-carried too few marks to test. In the two hardest languages, most errors fall on words whose tone
-marks vary in the training data. These results support a shared, extensible system for African
-diacritic restoration, while its performance on naturally written text remains to be tested.
+neural systems have since been built mostly one language at a time. AfriNorm brings neural
+restoration back into one open system whose shared code new languages reuse unchanged. Averaged
+over five seeds, DER on the five AfriADR languages ranged from 0.0602 for Igbo to 0.387 for
+Ghomálá', and every seed ranked the languages in the same order. Over three seeds, one joint
+model lowered DER on every language, by 5.1% on average, at no extra training cost. As scored, a
+large language model prompted without examples made more errors on all five languages, partly
+because it changed the letters of most sentences. Ewe was added without changing the shared
+code, while the Bambara and Twi texts carried too few marks to evaluate. In the two hardest
+languages, most word errors fell on words that appeared in training with more than one marked
+spelling. These results support a shared, extensible system for African diacritic restoration,
+while its performance on naturally written text remains to be tested.
 
 ---
 
@@ -820,10 +822,12 @@ diacritic restoration, while its performance on naturally written text remains t
 
 ### 9.1 Data and code availability
 
-Every number in this paper comes from versioned result files through committed scripts.
-`scripts/make_paper_tables.py` generates all tables, and `scripts/make_paper_figures.py`
+Every table and figure in this paper is generated from versioned result files by committed
+scripts. `scripts/make_paper_tables.py` generates all tables, and `scripts/make_paper_figures.py`
 generates Figures 1 to 7, from the files in `results/`. A test fails if a committed table
-differs from what the script produces. The main sources are `results/train_5seed.json` (Tables 2
+differs from what the script produces. Two sets of numbers in the text were computed by hand from
+the same records: the compute totals in Section 9.4 and the earlier single-run correlations in
+Section 6. The main sources are `results/train_5seed.json` (Tables 2
 and 9), `results/extra_runs_summary.json` (Tables 3, 4 and 7),
 `results/bilstm_crf_baseline_3seed.json` and `results/zeroshot_llm/` (Table 5),
 `results/reproduce_ayoola_yad.json` and `results/reproduce_ayoola_yad_nfd.json` (Table 6),
@@ -866,11 +870,13 @@ spellings can be acceptable, review by speakers is needed before the system is u
 
 ### 9.4 Compute footprint
 
-The result files record 37.8 GPU-hours in total. Of these, 17.3 hours predate the final
-experiments. They comprise 8.8 hours for the three-seed AfriADR runs on one A100 80GB GPU per run, 4.3 hours
-for the first MAFAND-MT runs on a Tesla T4, 0.7 hours for an earlier Ewe run on an A100 80GB,
-and 3.5 hours for early partial training on a Tesla T4. The final experiments (seeds 45 and 46,
-the Ewe runs, ByT5-base and the joint model) took a further 20.5 hours on one A100 80GB. The
+The run records hold 37.8 GPU-hours in total. Of these, 17.3 hours predate the final
+experiments. They comprise 8.8 hours for the three-seed AfriADR runs, each on one A100 80GB GPU,
+and 0.7 hours for an earlier Ewe run on the same type of GPU. The other 7.8 hours ran on a Tesla
+T4: 4.3 hours for the first MAFAND-MT runs and 3.5 hours for early partial training. The final
+experiments (seeds 45 and 46, the Ewe runs, ByT5-base and the joint model) took a further 20.0
+hours on one A100 80GB. Smoke tests and server status queries on the same GPU took another 0.5
+hours. The
 BiLSTM-CRF baseline recorded 14.1 CPU-hours on a laptop, plus 2.2 hours for an earlier
 two-language run. Laptop times varied with machine load: the same Igbo setting took 33 minutes
 for one seed and 104 for another. These totals are a lower bound, because test runs, failed

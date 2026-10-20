@@ -2161,3 +2161,28 @@ the 5.6 run-in labels, the affiliation mapping.
   203 tests pass.
 
 **Next:** Conclusion (Section 8), Section 9, then the Abstract.
+
+## 52. 2026-10-20: Conclusion (Section 8) and Section 9 reviewed with the writing coach
+
+- Conclusion: "built one language at a time" -> "mostly"; the DER range stated as a five-seed
+  mean with its languages; the joint result as a three-seed mean; the LLM sentence tightened
+  (carried item): "As scored, ... made more errors on all five languages, partly because it
+  changed the letters of most sentences" (5.4: letters changed in 57% to 83% of sentences);
+  "words whose tone marks vary" -> "words that appeared in training with more than one marked
+  spelling" (5.7: 75% and 67% of word errors in Fon and Ghomálá'). "Open system" kept, matching
+  the title; it depends on the release in 9.1 happening before publication.
+- 9.1: "Every number ... through committed scripts" was too wide. Tables and figures are
+  scripted; the compute totals (9.4) and the earlier single-run correlations (Section 6) were
+  computed by hand, and the text now says so.
+- 9.4: the 20.5 GPU-hours summed every mailbox job (afrinorm-gpu-mailbox/status/), including
+  32 minutes of smoke tests and status jobs (0001, 0002, 0005-gpu-check, 0005-retry-base-smoke,
+  0007-joint-smoke). The named final experiments took 20.0 h (results/gpu/*/PROVENANCE.json); the
+  text now gives 20.0 + 0.5. Total 37.8 unchanged. Long sentence split.
+- Verified unchanged: AfriADR Apache-2.0 with train/dev/test splits (dataset card); MAFAND-MT
+  CC BY-NC 4.0, news texts under their own licences, GPL-3.0 LICENSE beside an Apache-2.0 code
+  note (repository page); loaders read masakhane/AfriADR and masakhane-io/lafand-mt; no corpus
+  files tracked.
+- Prose: Conclusion 154 -> 178 words (mean 19.2 -> 22.2); Section 9 551 -> 600 words, longest
+  sentence 49 -> 34.
+
+**Next:** the Abstract, then promotion of development to staging.
