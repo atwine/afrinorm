@@ -13,6 +13,7 @@ ablation via `model_name` for languages with more data.
 
 from __future__ import annotations
 
+import itertools
 import shutil
 import statistics
 import unicodedata
@@ -155,6 +156,12 @@ class TrainConfig:
     # real diacritic metric", motivated by loss and DER sometimes diverging
     # on an imbalanced byte-level vocabulary where most bytes (base letters)
     # are always right and only the diacritic marks are actually hard.
+    eval_group_sizes: tuple[int, ...] | None = None
+    # For a model trained on several languages at once (scripts/
+    # train_joint_server.py): the eval examples are consecutive blocks, one per
+    # language, of these sizes, and the selection metric becomes the unweighted
+    # mean of the metric over the blocks, so each language counts equally.
+    # None (every per-language caller) keeps the single pooled score.
 
 
 # Selection metrics supported for TrainConfig.metric_for_best_model besides
@@ -169,7 +176,8 @@ _SELECTION_METRIC_FUNCS: dict[str, Callable[[list[str], list[str]], float]] = {
 
 
 def build_compute_metrics(
-    tokenizer: PreTrainedTokenizerBase, metric_name: str = "cer"
+    tokenizer: PreTrainedTokenizerBase, metric_name: str = "cer",
+    group_sizes: tuple[int, ...] | None = None,
 ) -> Callable[[tuple], dict[str, float]]:
     """Build a `Seq2SeqTrainer`-compatible `compute_metrics` callable that
     scores real generated text -- not just loss -- with
@@ -185,6 +193,10 @@ def build_compute_metrics(
     cited literature already uses for this purpose. DER is also supported
     (`metric_name="der"`) for a caller that wants the pricier, more direct
     metric instead.
+
+    With `group_sizes`, the eval set is consecutive blocks of those sizes (one
+    per language, in order; Trainer evaluates without shuffling), and the
+    returned score is the unweighted mean of the metric over the blocks.
     """
     if metric_name not in _SELECTION_METRIC_FUNCS:
         raise ValueError(
@@ -222,7 +234,15 @@ def build_compute_metrics(
         # swapped back to pad_token_id before decoding.
         labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
         decoded_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
-        return {metric_name: metric_func(decoded_labels, decoded_preds)}
+        if group_sizes is None:
+            return {metric_name: metric_func(decoded_labels, decoded_preds)}
+        if sum(group_sizes) != len(decoded_labels):
+            raise ValueError(f"eval_group_sizes sum to {sum(group_sizes)}, but the eval set "
+                             f"has {len(decoded_labels)} examples")
+        bounds = np.cumsum((0, *group_sizes))
+        per_group = [metric_func(decoded_labels[a:b], decoded_preds[a:b])
+                     for a, b in itertools.pairwise(bounds)]
+        return {metric_name: float(np.mean(per_group))}
 
     return compute_metrics
 
@@ -245,7 +265,12 @@ def train_byt5(
     if config.max_train_samples is not None:
         train_examples = train_examples[: config.max_train_samples]
     if config.max_eval_samples is not None:
+        if config.eval_group_sizes is not None:
+            raise ValueError("max_eval_samples would cut across eval_group_sizes; cap each "
+                             "language's eval examples before pooling them instead")
         eval_examples = eval_examples[: config.max_eval_samples]
+    if config.eval_group_sizes is not None and config.metric_for_best_model == "loss":
+        raise ValueError("eval_group_sizes needs a generated-text selection metric, not loss")
 
     model, tokenizer = load_model_and_tokenizer(config.model_name)
     train_dataset = build_dataset(train_examples, tokenizer, config.max_length)
@@ -294,7 +319,8 @@ def train_byt5(
     if config.metric_for_best_model != "loss":
         training_args_kwargs["metric_for_best_model"] = config.metric_for_best_model
         training_args_kwargs["greater_is_better"] = False
-        compute_metrics_fn = build_compute_metrics(tokenizer, config.metric_for_best_model)
+        compute_metrics_fn = build_compute_metrics(
+            tokenizer, config.metric_for_best_model, config.eval_group_sizes)
         # Without this, Seq2SeqTrainer's own eval-time generate() call (the
         # one compute_metrics above scores) falls back to the model's tiny
         # default generation length (observed: 21 bytes) instead of
