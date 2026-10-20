@@ -43,15 +43,29 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
+      # Each file is audited from its pins alone, without installing it.
+      # Installing fails for reasons unrelated to security: old pins that no
+      # longer build, and CUDA builds that exist only on PyTorch's own index.
+      # --disable-pip --no-deps needs every line pinned with == and does not
+      # check dependencies the file leaves out. A local version label (+cu128,
+      # +cpu) marks a build of the same release, and PyPI has no entry for it,
+      # so the label is removed and the release itself is audited.
+      # --strict fails the job if any package is still skipped.
       - name: Audit every requirements file
         run: |
           pip install pip-audit==2.10.1
           files=$(git ls-files '*requirements*.txt')
           if [ -z "$files" ]; then echo "No requirements files."; exit 0; fi
+          stripped=$(mktemp)
           status=0
           for f in $files; do
             echo "::group::$f"
-            pip-audit --progress-spinner off -r "$f" || status=1
+            sed -E 's/(==[^[:space:];#+]+)\+[A-Za-z0-9._-]+/\1/' "$f" > "$stripped"
+            if ! removed=$(diff "$f" "$stripped"); then
+              echo "Local version labels removed for the audit:"
+              echo "$removed"
+            fi
+            pip-audit --progress-spinner off --strict --disable-pip --no-deps -r "$stripped" || status=1
             echo "::endgroup::"
           done
           exit $status

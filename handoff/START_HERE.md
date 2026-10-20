@@ -61,8 +61,9 @@ none in the Bambara test split, one in the Twi test split (`results/mafand_diacr
   every commit; gitleaks, pip-audit and Semgrep run in CI on every push. The user asked for no
   push yet, so `development` is several commits ahead of `origin`; ask before pushing. First
   results and open decisions: `handoff/SECURITY_SCANS_2026-10-15.md`. Two things to know
-  before the first push: the CI `python-deps` job will fail as configured (see that file,
-  "Waiting on the user", item 2), and commits in the parked T13 worktree are now refused by the
+  before the first push: the CI `python-deps` job fails on real advisories in the pins files
+  (its install errors were fixed on 2026-10-20; see that file, "Waiting on the user", item 2),
+  and commits in the parked T13 worktree are now refused by the
   shared pre-commit hook until its branch picks up `.pre-commit-config.yaml`.
 
 ## 4. Where things live
