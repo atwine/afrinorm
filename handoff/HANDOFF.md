@@ -2247,3 +2247,45 @@ pip-audit advisories (item 2 of SECURITY_SCANS_2026-10-15.md).
 delegate review and `interrogate` (the GPU runner is security-sensitive), and `unslop` on the PR
 title and body. Only the user merges it. The user's open decisions are listed in entry 54 and in
 the START_HERE update.
+
+## 56. 2026-10-21: paper revision in Word, paused during the Methods appendix
+
+- The paper is being revised section by section in the user's Word file
+  `build/AfriNorm_paper_draft_2026-10-20.docx`. That folder is gitignored, so the file exists only
+  on the user's laptop. The audience is readers outside NLP, such as the user's bioinformatician
+  colleagues. Each rewrite is approved in chat first, then written into the file as tracked
+  changes by "Claude". Only the user accepts or rejects them.
+- **Done:** Abstract, Introduction, Related Work, and Sections 3 and 4.
+  - Section 3 is renamed "3. Methods". Section 4 keeps its title and number, so
+    cross-references still hold.
+  - The Abstract and Introduction changes are accepted. The Related Work (84) and Methods (238)
+    revisions wait for the user's review.
+  - The body text of every reviewed section is justified, as the user asked. Section 5 (Results)
+    onward is untouched on purpose.
+- **The Methods review** checked each claim against the code and corrected the metrics
+  description: only the five diacritic metrics share one alignment. CER and WER are computed with
+  jiwer, and BLEU and ChrF with sacrebleu. It also added what was missing: how Bambara and Twi
+  were trained, which systems skip skeleton projection, and the test-set caveat on switching off
+  `no_repeat_ngram_size`.
+- `PAPER_DRAFT.md` is behind the Word file for all these sections. Copy the accepted text back
+  once the user has accepted it, then rebuild the reading copy.
+- **In progress at the pause:** additions to Appendix A and corrected Figure 1 and Figure 2
+  captions. They are drafted and shown to the user, but not yet in Word; the drafts are in
+  `handoff/APPENDIX_A_DRAFTS_2026-10-21.md`. Two blanks remain:
+  - the GPU server's Python, `datasets`, `huggingface_hub`, `jiwer` and `sacrebleu` versions
+    (only `torch`, `transformers` and `accelerate` are pinned there);
+  - the vLLM version of the user's own Llama server, where the LLM baseline ran.
+
+  The user also chooses between two fixes for Figure 2: a caption sentence (recommended), or
+  listing all nine metrics in `configs/languages/*.yaml` and redrawing the figure.
+- **Found on the way:**
+  - The BiLSTM-CRF never uses its validation split; it keeps the model after the last epoch.
+  - The configuration files list six `eval_metrics`, while the scoring code reports nine.
+  - The Figure 1 projection close-up is a constructed example, not model output.
+  - Every dataset and model repository we use last changed before our first download, so their
+    versions can be pinned exactly. The drafts file lists them.
+
+**Next:** the user's approval and the two version readings. Then Appendix A and the two captions
+go into Word as tracked changes. That write needs tracked edits inside tables and new tracked
+tables. It also needs care with the Figure 1 caption, which carries the user's own pending
+formatting change. After that, the user picks the next section.

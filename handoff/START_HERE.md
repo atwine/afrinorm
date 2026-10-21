@@ -7,6 +7,16 @@ The full history lives in `handoff/HANDOFF.md`; you do not need to read all of i
 Everything in this file was checked against the repository on the snapshot date, not recalled.
 If something here disagrees with the repository, trust the repository and fix this file.
 
+## Update 2026-10-21 (read this first)
+
+- **Paper.** The live text is the user's Word file `build/AfriNorm_paper_draft_2026-10-20.docx`,
+  not `PAPER_DRAFT.md`. The file is gitignored and exists only on the user's laptop.
+  - The Abstract, Introduction, Related Work and Methods (Sections 3 and 4) have been rewritten
+    there as tracked changes, so `PAPER_DRAFT.md` is behind for those sections.
+  - For the status and next steps, read `HANDOFF.md` entry 56.
+- **Branches.** `development` and `staging` are both at 746e749 on GitHub. `development` has one
+  more local commit (this update) that is not pushed.
+
 ## Update 2026-10-20 (read this before the 2026-10-15 snapshot below)
 
 Parts of the snapshot below are out of date. As of the evening of 2026-10-20:
