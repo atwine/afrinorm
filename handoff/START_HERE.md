@@ -39,8 +39,13 @@ Parts of the snapshot below are out of date. As of the evening of 2026-10-20:
   in the two pins files, which is expected until the user decides item 2 of
   `handoff/SECURITY_SCANS_2026-10-15.md`.
 - **Checks.** 262 tests pass (2 symlink tests skip on Windows); ruff is clean.
-- **Waiting on the user:** the corpus text inside the committed prediction files (versus the
-  "does not redistribute" statements in the README and paper Section 9.1); protecting the
+- **Decided 2026-10-27 (release step, not yet done):** before the repo goes public, remove the
+  `input` and `reference` sentences from every committed prediction file
+  (`results/gpu/*/predictions/*.jsonl`, 31 files), keeping the model outputs and scores. The
+  paper's Section 9.1 and the README keep "does not redistribute", which becomes true only
+  after this step. Figure 1 and the error analysis read those sentences, so their scripts must
+  then fetch the corpora through the loaders. See HANDOFF entry 57.
+- **Waiting on the user:** protecting the
   approved GPU branch, which GitHub does not enforce on this plan; removing server details from
   `results/gpu/` and leaving `handoff/` out of any public release; the pip-audit advisories; the
   author-affiliation mapping in the paper's front matter.
