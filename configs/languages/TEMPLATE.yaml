@@ -16,4 +16,4 @@ source_corpus: TEMPLATE
 # Skeleton preservation is a hard constraint, not a suggestion — see Section 4.2.
 skeleton_preserving: true
 
-eval_metrics: [cer, wer, der, wder, chrf]
+eval_metrics: [cer, wer, der, wder, bleu, chrf, diacritic_precision, diacritic_recall, diacritic_f1]

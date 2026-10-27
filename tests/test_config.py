@@ -6,10 +6,12 @@ import pytest
 import yaml
 
 from afrinorm.data.config import (
+    VALID_EVAL_METRICS,
     LanguageConfigError,
     load_all_language_configs,
     load_language_config,
 )
+from afrinorm.eval.metrics import evaluate_all
 
 
 def _write_yaml(path: Path, data: dict) -> Path:
@@ -123,3 +125,18 @@ def test_real_configs_load_and_skip_template():
         assert cfg.source_corpus == expected_source_corpus[iso_code]
         assert cfg.skeleton_preserving is True
         assert len(cfg.diacritic_inventory) > 0
+
+
+def test_valid_eval_metrics_match_the_scorer():
+    # Every score evaluate_all reports can be listed; the skeleton violation rate is reported
+    # with every score as a diagnostic, so it is not one to choose.
+    scores = evaluate_all(["ọ́kọ̀"], ["ọ́kọ̀"])
+    assert VALID_EVAL_METRICS == set(scores) - {"skeleton_violation_rate"}
+
+
+def test_real_configs_list_every_reported_metric():
+    # The paper's Figure 2 draws bbj.yaml's list and Section 4.4 reports all nine metrics, so a
+    # shipped config listing fewer would contradict the paper.
+    repo_configs_dir = Path(__file__).parent.parent / "configs" / "languages"
+    for iso_code, cfg in load_all_language_configs(repo_configs_dir).items():
+        assert set(cfg.eval_metrics) == VALID_EVAL_METRICS, iso_code

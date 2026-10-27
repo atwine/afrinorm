@@ -12,4 +12,4 @@ diacritic_inventory:
   - "̧"  # COMBINING CEDILLA
 source_corpus: mafand_mt
 skeleton_preserving: true
-eval_metrics: [cer, wer, der, wder, bleu, chrf]
+eval_metrics: [cer, wer, der, wder, bleu, chrf, diacritic_precision, diacritic_recall, diacritic_f1]

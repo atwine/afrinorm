@@ -11,7 +11,10 @@ from pathlib import Path
 import yaml
 
 VALID_SOURCE_CORPORA = {"afriadr", "mafand_mt", "bloom_library", "african_storybook", "custom"}
-VALID_EVAL_METRICS = {"cer", "wer", "der", "wder", "bleu", "chrf"}
+VALID_EVAL_METRICS = {
+    "cer", "wer", "der", "wder", "bleu", "chrf",
+    "diacritic_precision", "diacritic_recall", "diacritic_f1",
+}
 
 
 class LanguageConfigError(ValueError):

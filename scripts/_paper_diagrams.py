@@ -1,13 +1,16 @@
 """Diagram figures for the paper (Figure 1 and Figure 2), drawn with matplotlib.
 
 Imported by scripts/make_paper_figures.py. Diagrams use a fixed coordinate grid in which one unit
-is 0.1 inch, so sizes read directly as page measurements. Example text is the Yoruba sentence used
-in the paper's introduction; file and function names are the real ones in this repository.
+is 0.1 inch, so sizes read directly as page measurements. The close-ups of steps 3 and 4 use a real
+Yoruba test sentence and the model's saved output for it; file and function names are the real
+ones in this repository.
 """
 
 from __future__ import annotations
 
+import json
 import unicodedata
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
@@ -24,6 +27,12 @@ MONO = "DejaVu Sans Mono"
 
 YOR_IN = "Sugbon sibesibe, Mama o gbagbo"
 YOR = unicodedata.normalize("NFC", "Ṣùgbọ́n síbẹ̀síbẹ̀, Màmá ò gbàgbọ́")
+# The step 4 close-up draws the projection of one real test sentence, as the per-language Yoruba
+# model (seed 45) restored it: line 65, a sentence whose first word carries five marks.
+EXAMPLE_FILE = (Path(__file__).resolve().parent.parent / "results" / "gpu" / "0004-seeds-45-46"
+                / "predictions" / "yor_seed45.jsonl")
+EXAMPLE_LINE = 65
+EXAMPLE_NOTE = "a Yorùbá test sentence and the trained model's output"
 AFRIADR = ["bbj", "fon", "ibo", "wol", "yor"]
 MAFAND = ["ewe", "bam", "twi"]
 NAMES = {"bbj": "Ghomálá'", "fon": "Fon", "ibo": "Igbo", "wol": "Wolof", "yor": "Yorùbá",
@@ -119,24 +128,42 @@ def nfc_example(ax, x, y):
     text(ax, x + 18.8, y - 1.6, "NFC: one fixed form", size=5.6, color=MUTED)
 
 
-def bytes_example(ax, x, y, joint=True):
-    """(x, y) = top-left."""
-    text(ax, x, y, "53 75 67 62 6F 6E 20 73 69 …", size=6.6, color=SHARED_D, family=MONO)
-    text(ax, x, y - 1.9, "“Sugbon si…” as UTF-8 bytes: no vocabulary needed", size=5.6,
+def bytes_example(ax, x, y, sentence, joint=True):
+    """The start of `sentence` as the bytes the model reads. (x, y) = top-left."""
+    head = sentence[:9].rstrip()
+    text(ax, x, y, " ".join(f"{b:02X}" for b in head.encode("utf-8")) + " …", size=6.6,
+         color=SHARED_D, family=MONO)
+    text(ax, x, y - 1.9, f"“{head}…” as UTF-8 bytes: no vocabulary needed", size=5.6,
          color=MUTED)
     if joint:
         w = chip(ax, x, y - 4.6, "<yor>", SHARED_T, SHARED_D, size=6.2, family=MONO,
                  ec=SHARED)
-        text(ax, x + w + 0.8, y - 4.6, "Sugbon sibesibe, …", size=6.6, color=INK2)
+        text(ax, x + w + 0.8, y - 4.6, " ".join(sentence.split()[:2]) + " …", size=6.6,
+             color=INK2)
         text(ax, x, y - 6.5, "joint model: a language tag starts each input", size=5.6,
              color=MUTED)
 
 
-def projection_grid(ax, x, y, w, label_w=11.0, size=8.5):
-    """Skeleton projection, letter by letter. (x, y) = top-left. Returns height used."""
-    letters = list("Sugbon")
-    marks = ["dot\nbelow", "grave", "", "", "dot below\n+ acute", ""]
-    result = [unicodedata.normalize("NFC", c) for c in ["Ṣ", "ù", "g", "b", "ọ́", "n"]]
+def letters_with_marks(word):
+    """Each letter of `word` together with its combining marks, in order."""
+    out = []
+    for c in unicodedata.normalize("NFD", word):
+        if unicodedata.combining(c) and out:
+            out[-1] += c
+        else:
+            out.append(c)
+    return out
+
+
+def projection_grid(ax, x, y, w, word_in, word_out, label_w=11.0, size=8.5):
+    """Skeleton projection, letter by letter: the input's letters, the marks the output puts on
+    each, and the result. (x, y) = top-left. Returns height used."""
+    out = letters_with_marks(word_out)
+    letters = list(word_in)
+    assert [c[0] for c in out] == letters, (word_in, word_out)
+    names = [[mark_name(m) for m in c[1:]] for c in out]
+    marks = [n[0].replace(" ", "\n") if len(n) == 1 else "\n+ ".join(n) for n in names]
+    result = [unicodedata.normalize("NFC", c) for c in out]
     cw = (w - label_w) / len(letters)
     rows = [("input letters", letters, "#f1f0ec", INK2, "kept"),
             ("model's marks", marks, SHARED_T, SHARED_D, "taken"),
@@ -216,8 +243,15 @@ def lang_chips_column(ax, x, y, w):
     return yy - 2 * 3.0
 
 
+def real_example():
+    """(input, output) of one saved test prediction, for the close-ups of steps 3 and 4."""
+    row = json.loads(EXAMPLE_FILE.read_text(encoding="utf-8").splitlines()[EXAMPLE_LINE])
+    return row["input"], unicodedata.normalize("NFC", row["hypothesis"])
+
+
 def draw_workflow():
     """Figure 1: how AfriNorm works, as a numbered spine with a close-up beside each step."""
+    sentence_in, sentence_out = real_example()
     W, H = 70, 92
     fig, ax = canvas(W, H)
     sx = 35.0
@@ -249,7 +283,7 @@ def draw_workflow():
     text(ax, sx + 4.0, y - 1.8, "bytes in, bytes out: no vocabulary\nto build for a new language."
          "\nByT5-base can replace it.", size=6.0, color=INK2, va="top")
     box(ax, 2.0, y - 13.5, 30.0, 18.5, fc=WHITE, ec=SHARED, lw=0.7, r=0.8, z=3)
-    bytes_example(ax, 3.2, y + 3.4, joint=False)
+    bytes_example(ax, 3.2, y + 3.4, sentence_in, joint=False)
     model_choice(ax, 3.0, y - 12.5, 28.0, 10.6)
     ax.plot([32.0, sx - 2.6], [y, y], color=SHARED, lw=0.8, zorder=2)
     y = nodes[3][2]
@@ -257,9 +291,14 @@ def draw_workflow():
     text(ax, sx - 4.0, y - 1.8, "greedy decoding, then skeleton\nprojection: the model can change"
          "\nmarks but never letters", size=6.0, color=INK2, va="top", ha="right")
     box(ax, 38.0, y - 12.0, 31.0, 17.5, fc=WHITE, ec=SHARED, lw=0.7, r=0.8, z=3)
-    text(ax, 39.2, y + 3.6, YOR_IN.split(",")[0] + " → " + YOR.split(",")[0], size=7.0,
-         color=INK)
-    projection_grid(ax, 39.2, y + 1.4, 28.6, label_w=10.5, size=8.0)
+    n = 1
+    while n < len(sentence_in.split()) and len(" ".join(sentence_in.split()[:n + 1])) <= 18:
+        n += 1
+    text(ax, 39.2, y + 3.6, " ".join(sentence_in.split()[:n]).rstrip(",") + " → "
+         + " ".join(sentence_out.split()[:n]).rstrip(","), size=7.0, color=INK)
+    projection_grid(ax, 39.2, y + 1.4, 28.6, sentence_in.split()[0].rstrip(","),
+                    sentence_out.split()[0].rstrip(","), label_w=10.5, size=8.0)
+    text(ax, 39.2, y - 11.1, EXAMPLE_NOTE, size=5.4, color=MUTED)
     ax.plot([sx + 2.6, 38.0], [y, y], color=SHARED, lw=0.8, zorder=2)
     y = nodes[4][2]
     text(ax, sx + 4.0, y + 0.6, "Score", size=8.6, color=OUT_D, weight="bold")
@@ -323,11 +362,12 @@ def draw_config(configs_dir, code="bbj"):
         text(ax, dx0 + 1.8 + len(k) * 0.54, y, v, size=6.3, color=INK, family=MONO)
         ys.append(y)
     notes = [((0, 1), "Name and ISO code", f"the code also tags the joint model's input (<{code}>)"),
-             ((2,), "Script", "Latin letters with extensions"),
+             ((2,), "Writing system", "Latin letters with extensions"),
              ((3,), "Diacritic inventory", f"the {len(c.diacritic_inventory)} marks shown below"),
              ((4,), "Source corpus", "afriadr here; mafand_mt for Ewe, Bambara and Twi"),
              ((5,), "Skeleton projection", "declared here; projection always runs (Section 3.4)"),
-             ((6,), "Metrics to report", ", ".join(c.eval_metrics))]
+             ((6,), "Metrics to report", ", ".join(c.eval_metrics[:6]) + ",\n"
+              + ", ".join(c.eval_metrics[6:]))]
     cx0 = 35.0
     for idx, title, body in notes:
         y = sum(ys[i] for i in idx) / len(idx)
@@ -336,7 +376,10 @@ def draw_config(configs_dir, code="bbj"):
         if len(idx) == 2:
             ax.plot([cx0 - 0.8, cx0 - 0.8], [ys[idx[0]], ys[idx[1]]], color=RULE, lw=0.8, zorder=1)
         text(ax, cx0, y + 0.8, title, size=6.6, color=LANG_D, weight="bold")
-        text(ax, cx0, y - 1.0, body, size=5.6, color=INK2)
+        if "\n" in body:
+            text(ax, cx0, y - 0.2, body, size=5.6, color=INK2, va="top")
+        else:
+            text(ax, cx0, y - 1.0, body, size=5.6, color=INK2)
     ty = top - doc_h - 3.0
     text(ax, dx0, ty, f"Diacritic inventory of {NAMES[code]}: {len(c.diacritic_inventory)} marks, "
          "read from the file", size=6.4, color=LANG_D, weight="bold")
