@@ -2387,3 +2387,29 @@ formatting change. After that, the user picks the next section.
   captions and numbering (Table G1, Figure G1, merged Table 7) from the Word file. The References
   list still holds a "Verification note" line that must not go to the journal. Next: References
   check, then Appendices B to F.
+
+## 59. 2026-10-28: plain-English read-aloud pass of the paper (Word)
+
+- The user accepted all earlier changes and left three new comments: Section 3.1 read as
+  "mumbling" (a configuration paragraph that switched topic to run scripts and the LLM
+  baseline) and 3.5's "the metrics line up the output with the reference by their letters" meant
+  nothing to them. Locked copy of that state:
+  `build/locked/AfriNorm_paper_2026-10-28_0037_after-comment-round-1.docx`.
+- New working rule from the user (their professor's method): for each paragraph, write two or
+  three plain pointers of what it must say, then turn them into simple professional English, and
+  reread as if aloud; anything a reader must squint at is rewritten. Readers include linguists and
+  general researchers.
+- Applied as tracked changes by "Claude" in one write (71 edits): 3.1 rewritten as three
+  paragraphs (configuration file, data loader, run script; the run script now carries the caveat
+  that training options live there, not in the configuration file); 3.5's matching paragraph
+  rewritten; then a sentence-by-sentence pass of the Abstract, Introduction, Related Work, Methods,
+  Results, Discussion, Conclusion and 8.1 (jargon such as "pretrained", "core code", "used as
+  released", "full-precision", "committed scripts" replaced; "lines up" replaced by "matches"; the
+  gap sentence now reads the same in the Abstract, Introduction, Related Work and Discussion).
+- The Abstract was over the journal's 150-250-word limit (LRE). The user chose option B: the
+  large-language-model finding was dropped from the Abstract (kept in the body), "(NLP)" and the
+  release sentence removed, and the limits joined; it is now 249 words.
+- Checks: Word gives back the previous text once Claude's changes are rejected; validator passed;
+  all 70 new texts present; 5 comments kept. Still open: the References check (including the
+  "Verification note" line in the reference list) and Appendices B to F, which this pass did not
+  cover; Appendix A still says "128 subword tokens".

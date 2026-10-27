@@ -7,6 +7,33 @@ The full history lives in `handoff/HANDOFF.md`; you do not need to read all of i
 Everything in this file was checked against the repository on the snapshot date, not recalled.
 If something here disagrees with the repository, trust the repository and fix this file.
 
+## Update 2026-10-28 (start here)
+
+Stopped late on 2026-10-28 at the user's request. Pick up from here.
+
+- **Paper.** The live text is still the Word file `build/AfriNorm_paper_draft_2026-10-20.docx`
+  (gitignored, on the user's laptop). Its newest tracked changes (author "Claude", 71 edits) are
+  the plain-English read-aloud pass: HANDOFF.md entry 59. The user has not read or accepted them
+  yet. Five comments remain in the file: the user's three on 3.1 and 3.5 (now addressed) and two
+  older ones that were addressed earlier; all can be resolved.
+- **Locked copies** (read-only, SHA-256 in `build/locked/SHA256SUMS.txt`): the file before the
+  user's first comment round (2026-10-27 19:08) and after they accepted it (2026-10-28 00:37).
+- **First thing tomorrow:** the user reads the Word file and accepts or rejects the read-aloud
+  changes. Then, in this order:
+  1. The References check against live records, including removing the "Verification note"
+     line from the reference list, and the Cohen and Pinter DOI.
+  2. Appendices B to F, with the same pointers-first read-aloud method (Appendix A still says
+     "128 subword tokens").
+  3. Sync the Word text back into `PAPER_DRAFT.md`, and update `make_paper_tables.py` and
+     `make_paper_figures.py` to the new numbering (Table G1, Figure G1, Table 7 as one table) and
+     the shorter captions.
+- **Writing rule:** for every paragraph, write two or three plain pointers of what it must say,
+  then simple professional English; reread as if aloud (HANDOFF.md entry 59).
+- **Branches.** `paper/figure-fixes` is local only (no upstream). It holds the redrawn Figures 1
+  and 2, `PAPER_SOURCES.md` and handoff entries 56 to 59, on top of `development`.
+  `development` is one commit ahead of GitHub. `main` has merged PR #13 from `staging`. Nothing
+  was pushed in this session; push only with the user's yes, after code and security review.
+
 ## Update 2026-10-21 (read this first)
 
 - **Paper.** The live text is the user's Word file `build/AfriNorm_paper_draft_2026-10-20.docx`,
