@@ -2413,3 +2413,21 @@ formatting change. After that, the user picks the next section.
   all 70 new texts present; 5 comments kept. Still open: the References check (including the
   "Verification note" line in the reference list) and Appendices B to F, which this pass did not
   cover; Appendix A still says "128 subword tokens".
+
+## 60. 2026-10-28: first full draft locked
+
+- The user read the Word file, accepted or rejected the read-aloud changes, and called it "a great
+  first draft". Word reported the file saved, with no tracked changes left and one comment open:
+  the user's older C30 in the Discussion, on whether papers point to their own sections this
+  way. The pointers were already cut from 74 to 50 in round 1; the comment stays for the user.
+- Locked copy, read-only: `build/locked/AfriNorm_paper_2026-10-28_1350_first-draft.docx`
+  (SHA-256 `48fbca6eb76ff76716e64eec4012bca2f271de137de49ffa5a5779ff7b3f3539`, also in
+  `build/locked/SHA256SUMS.txt`). It is byte-identical to the working file as saved at 13:50.
+  The working file has Word's AutoSave on, so any later edit changes the working file only.
+- Check the locked copies with `sha256sum -c locked/SHA256SUMS.txt` from `build/`. The first
+  line of that file is the working file's hash at the first lock (2026-10-27), so it is
+  expected to fail now; the three `locked/` lines must pass.
+- `build/` is gitignored, so the Word file itself is not in git; this entry and the hash are the
+  committed record. OneDrive keeps the folder backed up.
+- Still open, unchanged from entry 59: the References check, Appendices B to F, and syncing the
+  Word text back into `PAPER_DRAFT.md` and the table and figure scripts.

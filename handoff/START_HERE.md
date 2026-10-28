@@ -7,7 +7,22 @@ The full history lives in `handoff/HANDOFF.md`; you do not need to read all of i
 Everything in this file was checked against the repository on the snapshot date, not recalled.
 If something here disagrees with the repository, trust the repository and fix this file.
 
-## Update 2026-10-28 (start here)
+## Update 2026-10-28, afternoon: first draft locked (start here)
+
+- **Paper.** The user read and settled every tracked change and called the result a first draft.
+  It is locked, read-only, at `build/locked/AfriNorm_paper_2026-10-28_1350_first-draft.docx`;
+  the working file `build/AfriNorm_paper_draft_2026-10-20.docx` may change after this. One
+  comment remains (C30, section pointers in the Discussion). Details: HANDOFF.md entry 60.
+- **Next, when the user returns:**
+  1. The References check against live records, including removing the "Verification note" line
+     and the Cohen and Pinter DOI.
+  2. Appendices B to F, with the pointers-first read-aloud method (Appendix A still says "128
+     subword tokens").
+  3. Sync the Word text back into `PAPER_DRAFT.md`, and the table and figure scripts to the new
+     numbering and captions.
+- **Branches.** As below: nothing pushed; `paper/figure-fixes` is local only.
+
+## Update 2026-10-28, night (superseded by the afternoon update above)
 
 Stopped late on 2026-10-28 at the user's request. Pick up from here.
 
