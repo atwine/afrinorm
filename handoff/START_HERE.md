@@ -20,7 +20,10 @@ If something here disagrees with the repository, trust the repository and fix th
      subword tokens").
   3. Sync the Word text back into `PAPER_DRAFT.md`, and the table and figure scripts to the new
      numbering and captions.
-- **Branches.** As below: nothing pushed; `paper/figure-fixes` is local only.
+- **Branches.** `paper/figure-fixes` was pushed to GitHub on 2026-10-28 at the user's request,
+  as its own branch; it is not merged anywhere. It also carries `development`'s one unpushed
+  commit (4cb10d8), but GitHub's `development`, `staging` and `main` were not changed. Merging
+  into `development` still needs code and security review and the user's yes.
 
 ## Update 2026-10-28, night (superseded by the afternoon update above)
 

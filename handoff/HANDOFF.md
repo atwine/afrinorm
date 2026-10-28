@@ -2431,3 +2431,6 @@ formatting change. After that, the user picks the next section.
   committed record. OneDrive keeps the folder backed up.
 - Still open, unchanged from entry 59: the References check, Appendices B to F, and syncing the
   Word text back into `PAPER_DRAFT.md` and the table and figure scripts.
+- Later on 2026-10-28 the user asked for the branch to be pushed so the work is kept off the
+  laptop. `paper/figure-fixes` was pushed to the private GitHub repo as a new branch; no other
+  branch was changed. The Word file is not in git; it stays in the user's OneDrive.
