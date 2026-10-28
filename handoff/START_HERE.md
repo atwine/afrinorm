@@ -7,7 +7,21 @@ The full history lives in `handoff/HANDOFF.md`; you do not need to read all of i
 Everything in this file was checked against the repository on the snapshot date, not recalled.
 If something here disagrees with the repository, trust the repository and fix this file.
 
-## Update 2026-10-28, afternoon: first draft locked (start here)
+## Update 2026-10-28, evening: first draft sent for review (start here)
+
+- **The paper is out for review.** The user shared it on Google Drive with colleagues on
+  2026-10-28. The snapshot that went out is locked read-only in `build/locked/`
+  (`..._1727_first-draft-sent-for-review.docx`, with the `..._1715_...` copy kept in case the
+  upload predates the reference fixes); see HANDOFF.md entry 64. Git tag:
+  `paper-draft-1-sent-for-review`.
+- **Do not edit the paper** until the reviews come back. Then: save the reviewed .docx from Drive
+  under `build/reviews/`, compare it with the locked copy, and work through the colleagues'
+  suggestions and comments one by one with the user.
+- **Deferred until after the review** (HANDOFF.md entry 63): the Section 8.1 placeholders, journal
+  formatting, the 8.3 ethics question, Appendix A's GPU and vLLM versions, syncing the Word text
+  into the repository, the server models and the GitHub push.
+
+## Update 2026-10-28, afternoon: first draft locked (superseded by the evening update above)
 
 - **Paper.** The user read and settled every tracked change and called the result a first draft.
   It is locked, read-only, at `build/locked/AfriNorm_paper_2026-10-28_1350_first-draft.docx`;

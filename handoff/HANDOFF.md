@@ -2434,3 +2434,83 @@ formatting change. After that, the user picks the next section.
 - Later on 2026-10-28 the user asked for the branch to be pushed so the work is kept off the
   laptop. `paper/figure-fixes` was pushed to the private GitHub repo as a new branch; no other
   branch was changed. The Word file is not in git; it stays in the user's OneDrive.
+
+## 61. 2026-10-28: reference check (FastTrack audit), parked at the user's request
+
+- All 31 references were looked up. 30 matched their live records (Crossref, or OpenAlex for the
+  arXiv preprints); every in-text citation has a list entry and every entry is cited. The user
+  has checked the references many times and asked to move on, so only these remain, for later:
+  - Remove the "Verification note" paragraph at the top of the reference list.
+  - The list is not alphabetical: Janssen, De Pauw, Grattafiori, Huang, Gali and Jimoh are out
+    of place, and Ansary sits between Popović and Scannell.
+  - Malema et al. (2022, Northern Sotho, IJCL): no record found (Crossref, FastTrack title and
+    author searches, two web searches). The three authors' registered papers are all on
+    Setswana, so the title and language are worth confirming against the publisher page.
+  - Papineni et al.: Crossref dates it 2001; the list keeps 2002, the year of the ACL meeting.
+  - Wording leads from abstracts (not errors): Siminyu et al. is cited as interviewees asking
+    for shared goals, while the abstract states shared goals as the authors' own aim; Malik et
+    al. call their rule "skeleton-preserving inference", not "skeleton projection"; the Llama 3
+    paper does not name Llama 3.3. Seven sources had no abstract in the index (Abubakar, Adelani,
+    Chen, Gorman, De Pauw, Nekoto, Scannell), so their claims rest on the full text.
+- The old worry that the Cohen and Pinter DOI pointed to the proceedings volume is resolved: the
+  DOI in the list (10.63317/3h3xz49xwjwv) is the paper's own; the volume has a different DOI.
+- Table 6's "Published" column matches all six numbers in Ayoola and Olukanmi's abstract.
+
+## 62. 2026-10-28: Appendices B to F rewritten in plain English (Word)
+
+- After the lock, the user resolved the last comment (C30); the text was unchanged.
+- Two approved batches went into the Word file as Claude's tracked changes (15 edits): the
+  Section 4.2 slip ("could not confirm the limit that the published study used"), Appendix A's
+  "at most 128 tokens", and pointers-first rewrites of the Appendix B to F paragraphs, captions
+  and the C, D and E headings. Appendix D's table had no caption; it is now Table D1.
+- Appendix F's robustness sentence now says what holds: with punctuation removed and text
+  lower-cased, the several-spelling group still carries most word errors (rechecked from the
+  seed 45/46 predictions: 72% for Ghomálá', 79% for Fon). The recheck gives unseen shares of
+  13.5% and 10.3% against the 13.6% and 10.4% in the text (a different punctuation list); add
+  the check to scripts/error_analysis.py when syncing, so the number has a script behind it.
+- The Appendix B to F paragraphs were justified (untracked alignment). Checks: rejecting
+  Claude's changes gives back the previous text in Word and in the XML; validator passed; all 15
+  approved texts present. Backup: scratchpad backup/..._before-appendices-BF.docx.
+- Next: the user reads and accepts the changes; then sync the Word text into PAPER_DRAFT.md and
+  the table and figure scripts.
+
+## 63. 2026-10-28: decisions before sending the draft to a colleague for review
+
+- **Decision (user, 2026-10-28):** the Section 8.1 placeholders ([ACE organisation],
+  [repository URL], [collection URL]) stay as placeholders in the review copy. They are filled in
+  after the colleague's review, together with the repository and model release.
+- Also deferred until after the review, by the user: journal formatting ("Fig." captions, a
+  Declarations section, length), the 8.3 ethics-exemption question, Appendix A's GPU and vLLM
+  versions, and the repository steps (syncing the Word text, server models, GitHub push).
+- To do now: remove the "Verification note" from the reference list, sort the list
+  alphabetically, and settle Malema et al. (2022): search once more (Chrome, Consensus); if
+  nothing is found, drop it (the user's instruction).
+- Malema et al. (2022) is real: Consensus holds the paper, and the publisher's record (CSC Journals,
+  manuscript IJCL-133, read from Google's results because the site showed a bot check) gives
+  International Journal of Computational Linguistics (IJCL) 13(4), 78–85, by Malema, Motlhanka and
+  Okgetheng. The entry was completed with the pages and the publisher's link, not dropped.
+- Written as Claude's tracked changes (checks passed): the "Verification note" removed, the Malema
+  entry completed, and Ansary, De Pauw, Gali and Janssen moved so the list is alphabetical.
+- The user will share the draft on Google Drive with named colleagues (upload the .docx unconverted,
+  colleagues use Suggesting mode or comments, so their edits come back as tracked changes).
+
+## 64. 2026-10-28: first draft sent out for review (snapshot)
+
+- The user uploaded the paper to Google Drive for colleagues to review and declared this the
+  first-draft review point: no more changes until the reviews come back.
+- Locked, read-only, SHA-256 in build/locked/SHA256SUMS.txt:
+  - `AfriNorm_paper_2026-10-28_1727_first-draft-sent-for-review.docx` (81a59227...): the working
+    file as it stood. It carries Claude's reference fixes as unaccepted tracked changes (working
+    note removed, Malema completed, list alphabetical); everything else is accepted, no comments.
+  - `AfriNorm_paper_2026-10-28_1715_accepted-before-reference-fixes.docx`: the user's fully
+    accepted version just before those fixes. The upload happened around the time of the fixes,
+    so the Drive copy is one of these two. In Drive, the reference list tells them apart: the
+    1715 copy opens with a plain "Verification note" paragraph; the 1727 copy shows it as a
+    suggested deletion.
+- When comments come back: download the reviewed file from Drive as .docx (File > Download >
+  Microsoft Word), save it under build/reviews/ without overwriting anything, and compare it
+  against the matching locked copy. Colleagues were asked to use Suggesting mode or comments, so
+  their edits arrive as tracked changes and Word comments.
+- Still deferred until after the review (entry 63): the 8.1 placeholders, journal formatting,
+  the 8.3 ethics question, Appendix A's GPU and vLLM versions, syncing the Word text into the
+  repository, the server models and the GitHub push.
