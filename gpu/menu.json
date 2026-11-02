@@ -1,0 +1,36 @@
+{
+  "_about": "AfriNorm's task menu for the shared GPU runner. Copy to gpu/menu.json in atwine/afrinorm. tests/test_menu.py checks it gives the same flags and values as the old AfriNorm-only runner.",
+  "package": "afrinorm",
+  "tasks": {
+    "train_3seed": {
+      "script": "scripts/train_3seed_server.py",
+      "options": {
+        "languages": {"type": "choices", "values": ["bbj", "fon", "ibo", "wol", "yor"], "flag": "--languages", "required": true},
+        "seeds": {"type": "ints", "min": 0, "max": 100000, "max_items": 10, "flag": "--seeds", "required": true},
+        "epochs": {"type": "number", "above": 0, "max": 50, "flag": "--epochs"},
+        "save_predictions": {"type": "switch", "flag": "--predictions-dir", "gives": "results_dir", "subdir": "predictions"},
+        "keep_checkpoint": {"type": "switch", "flag": "--keep-checkpoint-dir", "gives": "keep_dir"},
+        "model": {"type": "choice", "values": {"byt5-small": "google/byt5-small", "byt5-base": "google/byt5-base"}, "flag": "--model-name"}
+      }
+    },
+    "train_ext": {
+      "script": "scripts/train_ext_server.py",
+      "options": {
+        "languages": {"type": "choices", "values": ["ewe"], "flag": "--languages", "required": true},
+        "epochs": {"type": "number", "above": 0, "max": 50, "flag": "--epochs"},
+        "save_predictions": {"type": "switch", "flag": "--predictions-dir", "gives": "results_dir", "subdir": "predictions"},
+        "seed": {"type": "int", "min": 0, "max": 100000, "flag": "--seed"}
+      }
+    },
+    "train_joint": {
+      "script": "scripts/train_joint_server.py",
+      "options": {
+        "languages": {"type": "choices", "values": ["bbj", "fon", "ibo", "wol", "yor"], "flag": "--languages", "required": true},
+        "seeds": {"type": "ints", "min": 0, "max": 100000, "max_items": 10, "flag": "--seeds", "required": true},
+        "epochs": {"type": "number", "above": 0, "max": 50, "flag": "--epochs"},
+        "save_predictions": {"type": "switch", "flag": "--predictions-dir", "gives": "results_dir", "subdir": "predictions"},
+        "keep_checkpoint": {"type": "switch", "flag": "--keep-checkpoint-dir", "gives": "keep_dir"}
+      }
+    }
+  }
+}
