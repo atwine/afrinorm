@@ -2514,3 +2514,41 @@ formatting change. After that, the user picks the next section.
 - Still deferred until after the review (entry 63): the 8.1 placeholders, journal formatting,
   the 8.3 ethics question, Appendix A's GPU and vLLM versions, syncing the Word text into the
   repository, the server models and the GitHub push.
+
+## 65. 2026-12-08: shorter README, training-script fix, docs site live, repos moved to D:
+
+Claude (Claude Code). Snapshot of where things stand.
+
+- **Repos moved out of OneDrive** at the user's request. Everything now lives in
+  `D:\GitHub Repos\AfriNorm\`:
+  - `afrinorm\`: this repository (was `C:\Users\ic\OneDrive\Desktop\AfriNorm`), copied whole,
+    including the gitignored `build\` folder with the paper's Word files and locked copies.
+  - `afrinorm-worktrees\`: the linked worktrees, kept beside it so `../afrinorm-worktrees/`
+    still works. `git worktree repair` re-pointed all three; each was clean after the copy.
+    `codex-t4-skeleton-projection` is an untracked leftover folder, moved as it was.
+  - `afrinorm-docs\`: the new documentation repository (below).
+  - The `.venv` moved with it: the editable install, the 47 console launchers and the activate
+    scripts were re-pointed to the new path; 47 tests passed from the new location.
+  - Not moved: `afrinorm-gpu-mailbox` (copies exist in `D:\GitHub Repos` and on the OneDrive
+    desktop), `afrinorm_local_runs` and the Kaggle folders.
+- **README shortened** on branch `docs/readme-slim` (pushed, not merged into `development`):
+  install, train, restore, score, add a language. Detail moved to `docs/ADD_A_LANGUAGE.md` and a
+  new "Installing", "Status and roadmap" part of `docs/DEVELOPMENT.md`. Reviewed (two axes plus a
+  manual security check). The same branch has its own top-of-file handoff note for this work.
+- **Code fix on that branch:** `scripts/train_byt5.py` now picks the checkpoint by validation
+  CER (as published) instead of loss; `--select-by {cer,der,loss}`. New test
+  `tests/test_train_byt5_script.py` failed before the fix and passes after; the full suite
+  passed (265 passed, 2 skipped).
+- **Documentation site live** at https://atwine.github.io/afrinorm-docs/ (repo
+  `atwine/afrinorm-docs`, PR #1 merged by the user). Design A ("logo colours") out of seven
+  directions in the Paper file "AfriNorm docs site - design options". Three reader paths,
+  macOS/Linux and Windows command tabs, one page per language, results, trials and lessons, the
+  paper citation marked "under review". Search works on the live site; all 25 sitemap pages load.
+  No visitor analytics: the user follows GitHub's numbers for this repository instead.
+- **Decisions still with the user:**
+  - Author list: the docs site cites the paper's seven authors; `CITATION.cff` here lists six,
+    in another order, without Kintu Timothy, and with the older title. Fix whichever is wrong.
+  - Whether to skip the full security audit for the static docs site.
+  - Merging `docs/readme-slim` into `development`.
+- **Unchanged:** the paper is still out for review (entry 64); no paper edits were made.
+- **Gotcha:** `gpu-runs` is 1 commit ahead of and 5 behind GitHub, as it was before the move.

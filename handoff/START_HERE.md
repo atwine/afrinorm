@@ -7,6 +7,15 @@ The full history lives in `handoff/HANDOFF.md`; you do not need to read all of i
 Everything in this file was checked against the repository on the snapshot date, not recalled.
 If something here disagrees with the repository, trust the repository and fix this file.
 
+## Update 2026-12-08: repos moved to D:, docs site live (start here)
+
+- **New location.** This repository is now `D:\GitHub Repos\AfriNorm\afrinorm`, beside
+  `afrinorm-worktrees` and `afrinorm-docs`. The old OneDrive copy is retired. Details: HANDOFF.md
+  entry 65.
+- **Docs site live:** https://atwine.github.io/afrinorm-docs/ (repo `atwine/afrinorm-docs`).
+- **Open for the user:** author list (paper's seven vs `CITATION.cff`'s six), merging
+  `docs/readme-slim` into `development`, and the reviews of the paper (still out, entry 64).
+
 ## Update 2026-10-28, evening: first draft sent for review (start here)
 
 - **The paper is out for review.** The user shared it on Google Drive with colleagues on
