@@ -5,6 +5,14 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed (2026-12-08)
+- `scripts/train_byt5.py` now picks the saved checkpoint by validation CER, as the published
+  results did, instead of by validation loss. `--select-by loss` restores the old behaviour;
+  `--select-by der` is also available.
+- README shortened to what a new user needs: install, train, restore, score, add a language.
+  The detailed add-a-language guide moved to `docs/ADD_A_LANGUAGE.md`; extra install options
+  and the paper-rebuild commands moved to `docs/DEVELOPMENT.md`.
+
 ### Added
 - Project scaffolding: package layout, config template, CI/test/docs directories.
 - Phase 0: eval harness (`afrinorm.eval.metrics` — CER, WER, DER, WDER, BLEU, ChrF), with

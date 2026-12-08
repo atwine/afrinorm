@@ -13,6 +13,27 @@ for working here. This log is the detailed history behind it.
 
 ---
 
+## 2026-12-08 (65) — Claude (Claude Code) — shorter README, CER default in train_byt5.py
+
+**Branch:** `docs/readme-slim`, a worktree at `../afrinorm-worktrees/docs-readme-slim`, cut from
+`origin/development` (746e749). Not pushed. Entries 56-64 live on `paper/figure-fixes`, so this
+branch does not show them.
+
+**What changed.** The user asked for a README a new user can act on. It now covers install,
+train, restore, score and add a language, with a short DER table. Nothing was dropped: the
+add-a-language steps moved to `docs/ADD_A_LANGUAGE.md`; the CPU-only install, Python training
+and paper-rebuild commands moved to a new "Installing" section of `docs/DEVELOPMENT.md`. Links in
+`CONTRIBUTING.md` and the new-language issue template now point at the new places.
+
+**Code fix (user chose it).** `scripts/train_byt5.py` picked checkpoints by validation loss,
+unlike the published results (CER). It now defaults to CER, with `--select-by {cer,der,loss}`.
+Test: `tests/test_train_byt5_script.py` (failed with `['loss'] == ['cer']` before the fix).
+
+**Next.** User review, code and security review, then the user's yes before any push. After
+that: documentation-site ideas in Paper, then a public docs site with SEO for NLP researchers.
+
+---
+
 ## 2026-10-18 (41) — Claude (Claude Code) — extra GPU runs done: joint model, ByT5-base, Ewe seeds
 
 **Branch:** `development`. Not pushed. The code ran from `gpu-approved` 8077dc0, after the

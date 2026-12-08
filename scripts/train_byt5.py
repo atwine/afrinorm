@@ -47,6 +47,9 @@ def main() -> None:
     parser.add_argument("--max-test-samples", type=int, default=None,
                          help="Cap on the held-out test set used for final evaluation.")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--select-by", choices=("cer", "der", "loss"), default="cer",
+                        help="Validation metric that picks the saved checkpoint. 'cer' matches "
+                             "the published results; 'loss' is the older behaviour.")
     args = parser.parse_args()
 
     print(f"Loading AfriADR splits for '{args.lang}' ...")
@@ -70,6 +73,7 @@ def main() -> None:
         max_train_samples=args.max_train_samples,
         max_eval_samples=args.max_eval_samples,
         seed=args.seed,
+        metric_for_best_model=args.select_by,
     )
 
     print(f"Training {config.model_name} on '{args.lang}' "

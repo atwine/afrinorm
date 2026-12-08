@@ -8,8 +8,8 @@ checked before either gets reviewed.
 Useful issues are specific. A few shapes that are especially welcome:
 
 - **A new language.** Say which language, which script, and where the aligned corpus (text ↔
-  correctly diacritized target) would come from. See [Add a language](README.md#add-a-language) in
-  the README for what "adding a language" actually involves — a config file, a data loader and
+  correctly diacritized target) would come from. See [Add a language](docs/ADD_A_LANGUAGE.md) for
+  what "adding a language" actually involves — a config file, a data loader and
   a run script, not new model code.
 - **A metric or eval-harness bug.** Include the exact input that produces the wrong output. If
   you're not sure it's wrong, say what you expected and why.
@@ -66,7 +66,7 @@ and `tests/test_byt5.py` for the existing patterns:
 - **Don't overclaim.** If a result is mixed, say so — see how `PHASE1_SMOKE_TEST.md` reports a
   model that isn't good yet, plainly, rather than only reporting the parts that look good.
 - **Cite what you're building on.** This project extends `masakhane/AfriADR` and
-  `MAFAND-MT` — see the [Attribution](README.md#attribution) section in the README. New data
+  `MAFAND-MT` — see the [Credits](README.md#credits) section in the README. New data
   sources need the same treatment.
 
 ## Code style

@@ -24,6 +24,40 @@ For how to file an issue or open a PR, see [CONTRIBUTING.md](../CONTRIBUTING.md)
 | `handoff/` | Multi-agent coordination: `HANDOFF.md` (narrative log, read the top entry first), `TASKS.md` (task board), `PAPER_REVISION_PLAN.md` (paper issues list). |
 | `docs/` | `design.html` (full design doc), `presentation.html`, `proposed-updates.html` (a historical project audit), this file. |
 
+## Installing
+
+The README covers the basic install. The other cases:
+
+- **Evaluation harness and data tooling only, no training.** A CPU-only `torch` is smaller and
+  enough:
+  ```bash
+  pip install torch --index-url https://download.pytorch.org/whl/cpu
+  pip install -e ".[dev]"
+  ```
+- **Training on a GPU.** Install the CUDA build of `torch` for your driver first, then
+  `pip install -e .`. The versions behind the reported results are pinned in
+  [`scripts/server_requirements_pin.txt`](../scripts/server_requirements_pin.txt).
+- **Training from Python instead of the script:**
+  ```python
+  from afrinorm.data.afriadr import load_split
+  from afrinorm.models.byt5 import TrainConfig, train_byt5
+
+  train = load_split("yor", "train")
+  val = load_split("yor", "validation")
+  config = TrainConfig(lang="yor", output_dir="outputs", num_train_epochs=5,
+                       metric_for_best_model="cer")   # pick checkpoints by quality, not loss
+  model, tokenizer, checkpoint_dir = train_byt5(config, train, val)
+  ```
+  Ewe, Bambara and Twi load through `afrinorm.data.mafand_mt`.
+- **Rebuilding the paper's tables, figures and HTML reading copy** from `results/`:
+  ```bash
+  pip install -e ".[paper]"
+  python scripts/make_paper_tables.py
+  python scripts/make_paper_figures.py
+  python scripts/index_paper_figures.py
+  python scripts/render_paper_html.py
+  ```
+
 ## Running the tests
 
 Always use the project venv's interpreter explicitly — the package is installed editable into
