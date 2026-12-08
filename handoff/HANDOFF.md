@@ -20,9 +20,11 @@ for working here. This log is the detailed history behind it.
 branch does not show them.
 
 **What changed.** The user asked for a README a new user can act on. It now covers install,
-train, restore, score and add a language, with a short DER table. Nothing was dropped: the
-add-a-language steps moved to `docs/ADD_A_LANGUAGE.md`; the CPU-only install, Python training
-and paper-rebuild commands moved to a new "Installing" section of `docs/DEVELOPMENT.md`. Links in
+train, restore, score and add a language, with a short DER table. The detail moved rather
+than vanished: add-a-language steps to `docs/ADD_A_LANGUAGE.md`; install options, Python
+training, paper rebuild and the roadmap to `docs/DEVELOPMENT.md`; per-language CER and F1 are
+linked at `paper_tables/table2_main.md`. Dropped on purpose: three badges and direct links to
+individual result JSONs (`results/README.md` lists them). Links in
 `CONTRIBUTING.md` and the new-language issue template now point at the new places.
 
 **Code fix (user chose it).** `scripts/train_byt5.py` picked checkpoints by validation loss,

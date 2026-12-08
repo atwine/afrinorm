@@ -24,7 +24,8 @@ ByT5 model, a shared evaluation harness, and a short recipe for each new languag
 Use it to:
 
 - **Restore diacritics** in Yorùbá, Igbo, Wolof, Fon or Ghomálá' text.
-- **Score any restoration system** (your model, a baseline, an LLM) on nine standard metrics.
+- **Score any restoration system** (your model, a baseline, an LLM) on nine standard metrics
+  plus a sanity check.
 - **Add your own language** with a config file and a data loader, without writing model code.
 
 > **Status: research code, pre-release.** There is no published model yet, so you train one
@@ -77,8 +78,10 @@ print(scores["der"])                            # diacritic error rate; lower is
 ```
 
 `scores` also holds CER, WER, word-level DER, BLEU, chrF, and diacritic precision, recall and
-F1, plus `skeleton_violation_rate`: the share of outputs that changed base letters. Read DER
-alongside it, because DER is inflated where base letters changed.
+F1, plus `skeleton_violation_rate`: the share of sentences whose base letters differ from the
+reference. Read DER alongside it, because DER is inflated where they differ. For AfriNorm's own
+output it only reflects the data: zero for three languages, 1.8% for Wolof and 0.3% for
+Yorùbá, where some inputs already differ from their references.
 
 ### 4. Add your language
 
@@ -98,10 +101,14 @@ Diacritic error rate (DER, lower is better) on the AfriADR test sets, ByT5-small
 | Fon (`fon`) | 0.330 |
 | Ghomálá' (`bbj`) | 0.387 |
 
-Ewe, added with no change to the shared code, reaches 0.645 (three seeds). One joint model for
-all five languages has a lower DER than the separate models on every language (three seeds).
-Full numbers, spreads and baselines: [`results/README.md`](results/README.md). Why the
-languages rank this way: [`COMPLEXITY_PROFILE.md`](COMPLEXITY_PROFILE.md).
+Ewe, added with no change to the shared code, went from DER 1.0 to 0.645 ± 0.075 (three seeds;
+the spread is wide). One joint model for all five languages has a lower DER than the separate
+models on every language (three seeds); its training code is still on the `gpu-runs` branch
+and will be merged before release. Per-language CER and diacritic F1:
+[`paper_tables/table2_main.md`](paper_tables/table2_main.md). Every run and baseline:
+[`results/README.md`](results/README.md). Why the languages rank this way:
+[`COMPLEXITY_PROFILE.md`](COMPLEXITY_PROFILE.md). Status and roadmap:
+[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#status-and-roadmap).
 
 ## Learn more
 
@@ -119,10 +126,12 @@ languages rank this way: [`COMPLEXITY_PROFILE.md`](COMPLEXITY_PROFILE.md).
 Data: [AfriADR](https://huggingface.co/datasets/masakhane/AfriADR) (Ojo et al., *AfroBench*),
 built on [MAFAND-MT](https://github.com/masakhane-io/lafand-mt) (Adelani et al.). Neither is
 redistributed here; the loaders fetch them at run time. Model:
-[ByT5](https://huggingface.co/google/byt5-small) (Xue et al., 2022). Skeleton-preserving output
-follows Malik et al. (2026); complexity profiling follows Cohen & Pinter (2026). Thanks to
-[Masakhane](https://www.masakhane.io/), whose participatory approach this project follows.
-Full citations are in [`PAPER_DRAFT.md`](PAPER_DRAFT.md).
+[ByT5](https://huggingface.co/google/byt5-small) (Xue et al., 2022); AfriNorm packages this
+proven approach as reusable tooling and does not claim the architecture. Skeleton-preserving
+output follows Malik et al. (2026); complexity profiling follows Cohen & Pinter (2026).
+Thanks to [Masakhane](https://www.masakhane.io/), whose participatory approach this project
+follows; language coverage added here is meant to be contributed back. Full citations are in
+[`PAPER_DRAFT.md`](PAPER_DRAFT.md).
 
 ## Cite and license
 

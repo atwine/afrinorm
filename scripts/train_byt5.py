@@ -8,8 +8,9 @@ For a fast local smoke run (a couple of examples, one epoch, proves the
 pipeline runs end-to-end without waiting for a real result):
     python scripts/train_byt5.py --lang yor --max-train-samples 4 --max-eval-samples 4 --epochs 1
 
-The real run belongs on Kaggle (see scripts/kaggle/train/), not this laptop --
-this script is the same code either way, just invoked with different sizes.
+A full run wants a GPU. The published multi-seed runs used
+scripts/train_3seed_server.py, which shares this code and the same CER-based
+checkpoint selection.
 """
 
 from __future__ import annotations

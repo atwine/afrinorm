@@ -37,26 +37,51 @@ The README covers the basic install. The other cases:
 - **Training on a GPU.** Install the CUDA build of `torch` for your driver first, then
   `pip install -e .`. The versions behind the reported results are pinned in
   [`scripts/server_requirements_pin.txt`](../scripts/server_requirements_pin.txt).
-- **Training from Python instead of the script:**
-  ```python
-  from afrinorm.data.afriadr import load_split
-  from afrinorm.models.byt5 import TrainConfig, train_byt5
 
-  train = load_split("yor", "train")
-  val = load_split("yor", "validation")
-  config = TrainConfig(lang="yor", output_dir="outputs", num_train_epochs=5,
-                       metric_for_best_model="cer")   # pick checkpoints by quality, not loss
-  model, tokenizer, checkpoint_dir = train_byt5(config, train, val)
-  ```
-  Ewe, Bambara and Twi load through `afrinorm.data.mafand_mt`.
-- **Rebuilding the paper's tables, figures and HTML reading copy** from `results/`:
-  ```bash
-  pip install -e ".[paper]"
-  python scripts/make_paper_tables.py
-  python scripts/make_paper_figures.py
-  python scripts/index_paper_figures.py
-  python scripts/render_paper_html.py
-  ```
+## Training from Python
+
+Instead of `scripts/train_byt5.py`:
+
+```python
+from afrinorm.data.afriadr import load_split
+from afrinorm.models.byt5 import TrainConfig, train_byt5
+
+train = load_split("yor", "train")
+val = load_split("yor", "validation")
+config = TrainConfig(lang="yor", output_dir="outputs", num_train_epochs=5,
+                     metric_for_best_model="cer")   # pick checkpoints by quality, not loss
+model, tokenizer, checkpoint_dir = train_byt5(config, train, val)
+```
+
+`TrainConfig.metric_for_best_model` still defaults to `"loss"` so older scripts keep their
+behaviour; the README's script and the published results use `"cer"`. Ewe, Bambara and Twi
+load through `afrinorm.data.mafand_mt`.
+
+## Rebuilding the paper's tables and figures
+
+From `results/`, into `paper_tables/` and `paper_figures/` (what each figure shows and which
+script draws it: [`paper_figures/README.md`](../paper_figures/README.md)):
+
+```bash
+pip install -e ".[paper]"
+python scripts/make_paper_tables.py
+python scripts/make_paper_figures.py
+python scripts/index_paper_figures.py
+python scripts/render_paper_html.py
+```
+
+## Status and roadmap
+
+- [x] Evaluation harness, validated against real data ([`VALIDATION.md`](../VALIDATION.md))
+- [x] ByT5 on all 5 AfriADR languages, 5 seeds, CER-based checkpoint selection
+- [x] Comparison baselines: BiLSTM-CRF, zero-shot Llama 3.3 70B, published-number calibration
+- [x] Language extension: Ewe done (three seeds); Bambara and Twi blocked on data (their
+  MAFAND-MT text carries almost no diacritic marks)
+- [x] Joint multilingual model, three seeds; training code to be merged from `gpu-runs`
+- [x] Larger model check: ByT5-base on Yorùbá lowers DER from 0.0946 to 0.0890 (three seeds),
+  same ranking
+- [ ] Journal paper: drafted ([`PAPER_DRAFT.md`](../PAPER_DRAFT.md)), under review
+- [ ] `pip install afrinorm`, HuggingFace checkpoints and model cards
 
 ## Running the tests
 

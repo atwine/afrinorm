@@ -5,8 +5,9 @@ change to the shared training, decoding or scoring code. Ewe was added this way.
 
 ## What you need first
 
-An aligned corpus: sentences in your language with their correct diacritics. AfriNorm makes the
-undiacritized input itself by stripping the marks, so clean, correctly marked text is enough.
+An aligned corpus: sentences in your language with their correct diacritics. Clean, correctly
+marked text is enough, because your loader can make the undiacritized input by stripping the
+marks (`afrinorm.data.mafand_mt` shows how).
 
 ## Steps
 
