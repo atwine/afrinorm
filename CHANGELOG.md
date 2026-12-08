@@ -19,6 +19,9 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   (Yorùbá highest, Wolof lowest).
 
 ### Changed (2026-12-08)
+- `CITATION.cff` now cites the paper under review: its title and its seven authors in order,
+  names as the paper writes them. The old file listed six authors and did not pass the CFF
+  schema check; the new one does (`cffconvert --validate`).
 - `scripts/train_byt5.py` now picks the saved checkpoint by validation CER, as the published
   results did, instead of by validation loss. `--select-by loss` restores the old behaviour;
   `--select-by der` is also available.

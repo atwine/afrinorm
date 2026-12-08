@@ -1,22 +1,21 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below. A paper citation will replace/supplement this once one exists (see README.md, Status / roadmap, Phase 4)."
-title: "AfriNorm: An Open, Language-Agnostic Toolkit for African-Language Text Normalization and Diacritic Restoration"
+message: "If you use AfriNorm, please cite the paper below. It is under review; this file will carry the journal and DOI once it is published."
+title: "AfriNorm: An Open, Extensible System for Diacritic Restoration in African Languages"
 type: software
+# Authors in the paper's order, each written as one name exactly as the paper writes it.
+# CFF needs a person's given and family names split; that split is not confirmed for every
+# author, so each is entered as a single name until it is. The paper does not yet say which
+# author belongs to which institution, so no affiliations are listed.
 authors:
   - name: "Mugume Twinamatsiko Atwine"
-    affiliation: "Africa Centers of Excellence (ACE)"
-  - name: "Dr Galiwango Ronald"
-    affiliation: "Africa Centers of Excellence (ACE)"
-  - name: "Grace Kebirungi"
-    affiliation: "Africa Centers of Excellence (ACE)"
-  - name: "Lawrence Muwonge"
-    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Muwonge Lawrence"
+  - name: "Kintu Timothy"
   - name: "Khalifan Muwonge"
-    affiliation: "Africa Centers of Excellence (ACE)"
-  - name: "Dr Daudi Jjingo"
-    affiliation: "Africa Centers of Excellence (ACE)"
+  - name: "Ronald Galiwango"
+  - name: "Grace Kebirungi"
+  - name: "Daudi Jjingo"
 repository-code: "https://github.com/atwine/afrinorm"
-url: "https://github.com/atwine/afrinorm"
+url: "https://atwine.github.io/afrinorm-docs/"
 license: Apache-2.0
 version: "0.1.0"
 date-released: "2026-09-03"
@@ -27,3 +26,17 @@ keywords:
   - text-normalization
   - low-resource-languages
   - byt5
+preferred-citation:
+  type: unpublished
+  title: "AfriNorm: An Open, Extensible System for Diacritic Restoration in African Languages"
+  status: submitted
+  year: 2026
+  authors:
+    - name: "Mugume Twinamatsiko Atwine"
+    - name: "Muwonge Lawrence"
+    - name: "Kintu Timothy"
+    - name: "Khalifan Muwonge"
+    - name: "Ronald Galiwango"
+    - name: "Grace Kebirungi"
+    - name: "Daudi Jjingo"
+  repository-code: "https://github.com/atwine/afrinorm"
